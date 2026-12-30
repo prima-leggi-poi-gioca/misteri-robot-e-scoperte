@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it"><head><!--icona-testa--><script>try{if(new URLSearchParams(location.search).get('app')==='1')localStorage.setItem('misteri_aperta6','1')}catch(e){}</script>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icona-mela.png">
+<meta name="apple-mobile-web-app-title" content="Matematica">
+<meta name="theme-color" content="#1d4ed8"><!--/icona-testa-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matematica &amp; Data Analyst</title>
+<style>
+*{box-sizing:border-box}:root{--blu:#1d4ed8;--scuro:#1e3a8a;--testo:#1e293b;--riga:#cbd5e1}
+body{margin:0;font:18px/1.5 "Segoe UI",Arial,sans-serif;color:var(--testo);background:#f8fbff linear-gradient(#dbeafe 1px,transparent 1px) 0 0/100% 28px;padding-bottom:90px}
+header{background:var(--scuro);color:#fff;padding:22px 16px;text-align:center}h1{margin:0;font-size:clamp(26px,6vw,38px);line-height:1.15}header p{margin:6px auto 0;max-width:620px}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 10px;background:#eff6ff;border-bottom:2px solid var(--blu);position:sticky;top:0;z-index:5}
+button,.b{font:bold 17px "Segoe UI",Arial,sans-serif;border:2px solid var(--blu);background:#fff;color:var(--scuro);border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer}
+button.si,nav button[aria-current=page]{background:var(--blu);color:#fff}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}button:disabled{opacity:.35;cursor:default}
+main,#gioco{scroll-margin-top:84px}main{max-width:860px;margin:18px auto;padding:0 12px}.foglio{background:#fff;border:2px solid var(--riga);border-radius:18px;padding:18px;margin-bottom:16px}h2{color:var(--scuro);margin:0 0 6px;font-size:26px;line-height:1.2}h3{color:var(--scuro);margin:18px 0 8px;font-size:20px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arg{text-align:left;display:flex;gap:10px;align-items:center;width:100%}.arg i{font-style:normal;font-size:26px;min-width:38px;text-align:center}.arg small{display:block;font-weight:400;color:#475569}
+.es{border-top:2px dashed var(--riga);padding:14px 0}.sol{background:#ecfdf5;border-left:6px solid #059669;border-radius:8px;padding:10px 12px;margin-top:10px}code{background:#eef2ff;padding:2px 5px;border-radius:5px;overflow-wrap:anywhere}.tasti{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ol.cmd{list-style:none;padding:0;margin:14px 0}ol.cmd li{display:flex;align-items:center;gap:8px;border:2px solid var(--riga);border-radius:12px;padding:8px;margin:8px 0;background:#fff}ol.cmd li span{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}ol.cmd b{width:28px;text-align:center;color:#475569}ol.cmd li.ok{border-color:#059669;background:#ecfdf5}ol.cmd li.no{border-color:#dc2626;background:#fef2f2}ol.cmd button{padding:6px 12px;min-width:46px}.codice span{font-family:Consolas,monospace}
+.esito{font-weight:bold;font-size:19px;min-height:30px}input,textarea{font:20px "Segoe UI",Arial,sans-serif;width:100%;padding:12px;border:2px solid var(--blu);border-radius:12px;color:var(--testo);background:#fff}textarea{min-height:110px}label{font-weight:bold;display:block;margin:10px 0 4px}
+.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}.num div{background:#eff6ff;border-radius:12px;padding:10px;text-align:center}.num b{display:block;font-size:24px;color:var(--scuro);overflow-wrap:anywhere}svg{width:100%;height:auto;display:block}
+.tast{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.tast button{padding:8px 2px}.bit{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0}.bit button{padding:8px 0;font-size:20px}.bit button[aria-pressed=true]{background:#facc15;border-color:#a16207;color:#422006}.bit small{display:block;font-size:13px;font-weight:400}
+footer{text-align:center;color:#475569;padding:10px 14px;font-size:16px}@media(max-width:600px){nav{position:static}nav button{flex:1 1 44%}.foglio{padding:14px}}@media print{nav,.tasti,footer{display:none}}
+</style><script>try{if(localStorage.getItem('misteri_aperta6')!=='1')location.replace('../../index.html#6')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}</style>
+</head><body>
+<header><h1>Matematica &amp; Data Analyst</h1><p>Metti in ordine i comandi, fai parlare i dati e allenati con gli esercizi.</p></header>
+<nav id="menu" aria-label="Sezioni"></nav><main id="m"></main>
+<footer>Fatto da Sandra M. · Quello che scrivi resta su questo dispositivo.</footer>
+<script>
+const ESERCIZI={
+ frazioni:[
+  {q:"Calcola 2/3 + 1/4.",
+   sol:"Minimo comune denominatore 12: 2/3 = 8/12, 1/4 = 3/12 → 8/12 + 3/12 = <b>11/12</b>."},
+  {q:"Un prezzo di 80 € aumenta del 15%. Nuovo prezzo?",
+   sol:"Aumento = 80 · 15/100 = 12 → 80 + 12 = <b>92 €</b>. (Oppure 80 · 1,15 = 92.)"},
+  {q:"Semplifica: 2⁵ · 2³ : 2⁴.",
+   sol:"Stessa base: si sommano/sottraggono gli esponenti → 2^(5+3−4) = 2⁴ = <b>16</b>."},
+ ],
+ geopiana:[
+  {q:"Un rettangolo ha base 8 e altezza 5. Area e perimetro?",
+   sol:"Area = base · altezza = 8 · 5 = <b>40</b>. Perimetro = 2·(8+5) = <b>26</b>."},
+  {q:"Triangolo rettangolo con cateti 3 e 4. Quanto vale l'ipotenusa?",
+   sol:"Teorema di Pitagora: ipotenusa = √(3² + 4²) = √(9+16) = √25 = <b>5</b>."},
+ ],
+ equaz:[
+  {q:"Risolvi: 3x − 7 = 11.",
+   sol:"3x = 18 → x = <b>6</b>."},
+  {q:"Risolvi l'equazione di 2° grado: x² − 5x + 6 = 0.",
+   sol:"Δ = 25 − 24 = 1; x = (5 ± 1)/2 → x = <b>3</b> oppure x = <b>2</b>. (Oppure scomponendo: (x−2)(x−3)=0.)"},
+  {q:"Risolvi la disequazione: 2x − 4 > 0.",
+   sol:"2x > 4 → x > <b>2</b>."},
+ ],
+ probab:[
+  {q:"Lanci un dado a 6 facce. Probabilità di ottenere un numero pari?",
+   sol:"Casi favorevoli {2, 4, 6} = 3, casi possibili 6 → P = 3/6 = <b>1/2</b>."},
+  {q:"In quanti modi diversi puoi mettere in fila 4 persone?",
+   sol:"Permutazioni di 4: 4! = 4·3·2·1 = <b>24</b>."},
+  {q:"Estrai 2 carte da un mazzo di 40 senza rimetterle. P(entrambe assi)?",
+   sol:"P = (4/40) · (3/39) = (1/10) · (1/13) = <b>1/130</b> ≈ 0,77%."},
+ ],
+ retta:[
+  {q:"Scrivi l'equazione della retta di coefficiente angolare 2 passante per (0, −1).",
+   sol:"Forma y = mx + q con m = 2 e q = −1 → <b>y = 2x − 1</b>."},
+  {q:"Le rette y = 3x + 1 e y = 3x − 4 sono parallele, perpendicolari o incidenti?",
+   sol:"Stesso coefficiente angolare (3) → sono <b>parallele</b> (e distinte, perché q diverso)."},
+  {q:"Trova il punto di intersezione tra y = x + 2 e y = −x + 4.",
+   sol:"x + 2 = −x + 4 → 2x = 2 → x = 1, y = 3 → <b>(1, 3)</b>."},
+ ],
+ monomi:[
+  {q:"Sviluppa il prodotto notevole (x + 3)².",
+   sol:"Quadrato di binomio: (a+b)² = a² + 2ab + b² → x² + 2·x·3 + 9 = <b>x² + 6x + 9</b>."},
+  {q:"Scomponi in fattori: x² − 9.",
+   sol:"È una differenza di quadrati a² − b² = (a−b)(a+b) → <b>(x − 3)(x + 3)</b>."},
+  {q:"Scomponi: x² + 5x + 6.",
+   sol:"Trinomio di 2° grado: cerco due numeri con somma 5 e prodotto 6 → 2 e 3 → <b>(x + 2)(x + 3)</b>."},
+ ],
+ radicali:[
+  {q:"Semplifica √50.",
+   sol:"50 = 25 · 2 → √50 = √25 · √2 = <b>5√2</b>."},
+  {q:"Razionalizza 1/√3.",
+   sol:"Moltiplico sopra e sotto per √3: 1/√3 = √3/(√3·√3) = <b>√3 / 3</b>."},
+  {q:"Risolvi: √(x + 1) = 3.",
+   sol:"Elevo al quadrato: x + 1 = 9 → x = <b>8</b>. Verifica: √9 = 3. ✓"},
+ ],
+ valass:[
+  {q:"Risolvi: |x − 2| = 5.",
+   sol:"x − 2 = 5  oppure  x − 2 = −5 → x = <b>7</b>  oppure  x = <b>−3</b>."},
+  {q:"Risolvi: |x| < 4.",
+   sol:"Significa −4 < x < 4, cioè <b>l'intervallo (−4, 4)</b>."},
+ ],
+ esplog:[
+  {q:"Risolvi: 2ˣ = 32.",
+   sol:"32 = 2⁵ → x = <b>5</b>."},
+  {q:"Quanto vale log₂ 8?",
+   sol:"È l'esponente da dare a 2 per ottenere 8: 2³ = 8 → <b>3</b>."},
+  {q:"Usa le proprietà: log(2) + log(50) (logaritmo in base 10).",
+   sol:"log(a) + log(b) = log(a·b) → log(2 · 50) = log(100) = <b>2</b>."},
+ ],
+ parabcirc:[
+  {q:"Trova il vertice della parabola y = x² − 4x + 3.",
+   sol:"x_V = −b/(2a) = 4/2 = 2; y_V = 4 − 8 + 3 = −1 → vertice <b>(2, −1)</b>."},
+  {q:"Qual è centro e raggio della circonferenza x² + y² = 25?",
+   sol:"Centro <b>(0, 0)</b>, raggio <b>5</b> (r² = 25)."},
+ ],
+ gonio:[
+  {q:"Quanto valgono sen 30°, cos 60°, tan 45°?",
+   sol:"sen 30° = <b>1/2</b> · cos 60° = <b>1/2</b> · tan 45° = <b>1</b>."},
+  {q:"Converti 180° in radianti.",
+   sol:"180° corrisponde a <b>π</b> radianti (mezza circonferenza)."},
+  {q:"Risolvi in [0°, 360°): sen x = 0.",
+   sol:"x = <b>0°</b>, <b>180°</b> (e 360° escluso)."},
+ ],
+ statistica:[
+  {q:"Dati: 4, 8, 8, 10, 20. Calcola media, mediana e moda.",
+   sol:"<b>Media</b> = (4+8+8+10+20)/5 = 50/5 = <b>10</b>. <b>Mediana</b> = valore centrale dei dati ordinati = <b>8</b>. <b>Moda</b> = valore più frequente = <b>8</b> (compare due volte)."},
+  {q:"Sugli stessi dati (4, 8, 8, 10, 20) calcola varianza e deviazione standard.",
+   sol:"Scarti dalla media 10: −6, −2, −2, 0, +10. Quadrati: 36, 4, 4, 0, 100 → somma 144. <b>Varianza</b> = 144/5 = <b>28,8</b>. <b>Dev. standard</b> = √28,8 ≈ <b>5,37</b>."},
+  {q:"Un dato vale 130. La media è 100 e la deviazione standard 15. Qual è il suo punteggio z? È un valore raro?",
+   sol:"z = (130 − 100)/15 = 30/15 = <b>2</b>. È a 2 deviazioni standard sopra la media: rientra nel ~5% dei valori più estremi (regola 95% entro μ±2σ), quindi <b>abbastanza raro</b>."},
+  {q:"Un test dà p-value = 0,03 e usi α = 0,05. Cosa concludi?",
+   sol:"p (0,03) &lt; α (0,05) → <b>rifiuti H₀</b>: il risultato è statisticamente significativo. Se fosse stato p = 0,08 non avresti potuto rifiutare H₀."},
+ ],
+ binario:[
+  {q:"Converti 45 in binario (metodo delle divisioni per 2).",
+   sol:"45:2=22 r1 · 22:2=11 r0 · 11:2=5 r1 · 5:2=2 r1 · 2:2=1 r0 · 1:2=0 r1 → leggo i resti dal basso: <b>101101</b>. Verifica: 32+8+4+1 = 45. ✓"},
+  {q:"Quanto vale 11010 (binario) in decimale?",
+   sol:"Posizioni: 16 8 4 2 1. Accese: 16, 8, 2 → 16+8+2 = <b>26</b>."},
+  {q:"Somma in binario: 1011 + 111.",
+   sol:"1011 (11) + 0111 (7): colonna per colonna con i riporti → <b>10010</b> (18). Verifica: 11+7 = 18. ✓"},
+  {q:"Scrivi 200 in base 16 (esadecimale).",
+   sol:"200:16 = 12 con resto 8; 12:16 = 0 con resto 12 → 12 = C. Leggo dal basso: <b>C8</b>. Verifica: 12·16 + 8 = 200. ✓"},
+  {q:"La lettera 'C' vale 67 in ASCII. Scrivila come byte (8 bit).",
+   sol:"67 = 64 + 2 + 1 → posizioni 64, 2, 1 accese → <b>01000011</b>."},
+ ],
+ excel:[
+  {q:"In A1:A10 hai dei numeri. Formula per la loro somma e per la media?",
+   sol:"<code>=SOMMA(A1:A10)</code> e <code>=MEDIA(A1:A10)</code>."},
+  {q:"In B1 c'è un'età. Scrivi una formula che mostri «maggiorenne» o «minorenne».",
+   sol:"<code>=SE(B1&gt;=18; \"maggiorenne\"; \"minorenne\")</code>"},
+  {q:"Devi moltiplicare ogni prezzo in colonna A per l'IVA che sta nella cella E1, trascinando la formula. Come la scrivi in B2?",
+   sol:"<code>=A2*$E$1</code> — i simboli <b>$</b> bloccano E1 (riferimento assoluto), così trascinando resta sempre E1 mentre A2 diventa A3, A4…"},
+  {q:"Hai 5000 righe di vendite con data e importo e vuoi il totale per mese. Quale strumento usi?",
+   sol:"Una <b>Tabella Pivot</b>: trascini la data (raggruppata per mese) nelle righe e l'importo nei valori (come Somma). In pochi clic hai il riepilogo."},
+ ],
+ pythonbase:[
+  {q:"Cosa stampa?  <code>x = 5 ; y = x * 2 ; print(x + y)</code>",
+   sol:"y vale 10, quindi print(5 + 10) stampa <b>15</b>."},
+  {q:"Scrivi un ciclo che stampa i numeri da 1 a 5.",
+   sol:"<code>for i in range(1, 6):<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i)</code> — range(1,6) genera 1,2,3,4,5 (l'estremo 6 è escluso)."},
+  {q:"Hai la lista voti = [7, 6, 8, 5]. Come calcoli la media senza librerie?",
+   sol:"<code>media = sum(voti) / len(voti)</code> → 26 / 4 = <b>6,5</b>."},
+  {q:"Scrivi una funzione che, dato un nome, restituisce «Ciao &lt;nome&gt;».",
+   sol:"<code>def saluta(nome):<br>&nbsp;&nbsp;&nbsp;&nbsp;return \"Ciao \" + nome</code> — poi <code>saluta(\"Sara\")</code> dà «Ciao Sara»."},
+ ],
+ sqlquery:[
+  {q:"Scrivi la query: nome e prezzo dei prodotti che costano meno di 20 €, dal più caro al più economico.",
+   sol:"<code>SELECT nome, prezzo FROM prodotti WHERE prezzo &lt; 20 ORDER BY prezzo DESC;</code>"},
+  {q:"Quanti clienti ci sono in tabella? E qual è il prezzo medio dei prodotti?",
+   sol:"<code>SELECT COUNT(*) FROM clienti;</code> e <code>SELECT AVG(prezzo) FROM prodotti;</code>"},
+  {q:"Totale speso per ogni categoria di prodotto.",
+   sol:"<code>SELECT categoria, SUM(prezzo) FROM prodotti GROUP BY categoria;</code> — GROUP BY raggruppa le righe per categoria e SUM somma dentro ogni gruppo."},
+  {q:"Mostra l'id di ogni ordine con il nome del cliente che l'ha fatto.",
+   sol:"<code>SELECT ordini.id, clienti.nome FROM ordini JOIN clienti ON ordini.id_cliente = clienti.id;</code> — il JOIN segue la chiave esterna id_cliente."},
+ ],
+ database:[
+  {q:"Testo: «Un reparto ha molti dipendenti; ogni dipendente lavora in un solo reparto». Entità, relazione, cardinalità?",
+   sol:"Entità: <b>Reparto</b> e <b>Dipendente</b>. Relazione: «lavora in». Cardinalità: <b>uno-a-molti</b> (1 reparto ↔ N dipendenti). Si risolve mettendo <code>id_reparto</code> come <b>chiave esterna</b> nella tabella Dipendente."},
+  {q:"Testo: «Uno studente segue molti corsi e un corso ha molti studenti». Come si traduce in tabelle?",
+   sol:"È un <b>molti-a-molti</b>: serve una <b>tabella ponte</b> Iscrizione(id_studente FK, id_corso FK, [voto]) con chiave primaria la coppia (id_studente, id_corso). Studente e Corso restano tabelle a sé."},
+  {q:"Scrivi il CREATE TABLE per: Cliente(id, nome, email).",
+   sol:"<code>CREATE TABLE Cliente ( id INT PRIMARY KEY, nome VARCHAR(50), email VARCHAR(100) );</code>"},
+  {q:"Nel diagramma di flusso di «registra un ordine», dove metti il controllo «prodotto disponibile?»",
+   sol:"Subito dopo aver inserito prodotto e quantità: è un blocco <b>decisione</b> (rombo). Ramo No → messaggio «non disponibile» → fine. Ramo Sì → crea riga ordine → scala la giacenza → conferma."},
+ ],
+};
+const GRUPPI=[["Per cominciare",[["frazioni","➗","Frazioni e percentuali"],["geopiana","📏","Geometria piana"],["equaz","🟰","Equazioni"],["probab","🎲","Probabilità"],["retta","📈","La retta"]]],
+["Più difficili",[["monomi","🔤","Calcolo con le lettere"],["radicali","√","Radicali"],["valass","│x│","Valore assoluto"],["esplog","2ˣ","Esponenziali e logaritmi"],["parabcirc","⊃","Parabola e circonferenza"],["gonio","🌀","Seno, coseno e tangente"]]],
+["Data Analyst",[["statistica","📊","Statistica"],["binario","🔢","Numeri binari"],["excel","📗","Foglio di calcolo"],["pythonbase","🐍","Python"],["sqlquery","🔎","SQL"],["database","🗄️","Database"]]]];
+const LIV=[{t:"VerdeBot innaffia",d:"La piantina ha sete. Metti in ordine i comandi del robot-giardiniere.",r:["Accendi il sensore","Misura l'umidità della terra","Se la terra è asciutta, apri la pompa","Aspetta cinque secondi","Chiudi la pompa"],k:"Perfetto! La piantina ha bevuto il giusto."},
+{t:"La media dei voti",d:"Questo programma calcola una media. In che ordine vanno le righe?",c:1,r:["somma = 0","per ogni voto della lista:","    somma = somma + voto","media = somma / numero dei voti","mostra la media"],k:"Funziona! Prima si parte da zero, poi si somma, alla fine si divide."},
+{t:"Il lavoro del Data Analyst",d:"Dal dubbio alla risposta: quali passi fa chi analizza i dati?",r:["Scegli la domanda a cui rispondere","Raccogli i dati che servono","Togli gli errori e i doppioni","Fai i calcoli e disegna il grafico","Racconta agli altri che cosa hai scoperto"],k:"Bravissimi tutti: così lavora una vera squadra di analisi!"}];
+const M=document.getElementById('m'),leggi=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch(e){return v}},scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const el=(t,a={},...f)=>{const e=document.createElement(t);for(const k in a)k==='html'?e.innerHTML=a[k]:k.startsWith('on')?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...f);return e},n=x=>x.toLocaleString('it-IT',{maximumFractionDigits:4});
+const foglio=(t,p,...f)=>el('section',{class:'foglio'},el('h2',{tabindex:'-1'},t),el('p',{},p),...f);
+const SEZ={ordine:["🤖 Sequenza",ordine],dati:["📊 Dati",dati],esercizi:["✏️ Esercizi",esercizi],binario:["🔢 Binario",binario],calcola:["🧮 Calcolatrice",calcola],quaderno:["📓 Quaderno",quaderno]};
+function vai(k,sposta){document.getElementById('menu').replaceChildren(...Object.entries(SEZ).map(([i,[t]])=>{const b=el('button',{type:'button',onclick:()=>vai(i,1)},t);if(i===k)b.setAttribute('aria-current','page');return b}));M.replaceChildren();SEZ[k][1]();if(sposta)punta()}
+function punta(){const h=M.querySelector('h2');h.focus({preventScroll:true});M.scrollIntoView({block:'start'})}
+function ordine(){const fatti=leggi('livelli',[]);M.append(foglio("Rimetti in ordine la sequenza","Un computer esegue i comandi uno dopo l'altro, esattamente come li scrivi. Basta una riga al posto sbagliato e VerdeBot impazzisce!",el('div',{class:'tasti'},...LIV.map((l,i)=>el('button',{type:'button',onclick:()=>gioca(i,1)},(fatti.includes(i)?'✅ ':'')+(i+1)+'. '+l.t)))),el('div',{id:'gioco'}));gioca(Math.max(0,LIV.findIndex((_,i)=>!fatti.includes(i))))}
+function gioca(i,f){const l=LIV[i],box=document.getElementById('gioco');let o=l.r.map((_,x)=>x);do{for(let a=o.length-1;a;a--){const b=Math.floor(Math.random()*(a+1));[o[a],o[b]]=[o[b],o[a]]}}while(o.every((x,y)=>x===y));
+ const lista=el('ol',{class:'cmd'+(l.c?' codice':'')}),es=el('p',{class:'esito',role:'status'});const sposta=(p,d)=>{[o[p],o[p+d]]=[o[p+d],o[p]];es.textContent='';disegna();const b=lista.children[p+d].querySelectorAll('button');(b[d<0?0:1].disabled?b[d<0?1:0]:b[d<0?0:1]).focus()};
+ const disegna=()=>lista.replaceChildren(...o.map((x,p)=>{const su=el('button',{type:'button','aria-label':'Sposta su: '+l.r[x].trim(),onclick:()=>sposta(p,-1)},'▲'),giu=el('button',{type:'button','aria-label':'Sposta giù: '+l.r[x].trim(),onclick:()=>sposta(p,1)},'▼');su.disabled=!p;giu.disabled=p===o.length-1;return el('li',{},el('b',{},String(p+1)),el('span',{},l.r[x]),su,giu)}));
+ const prova=()=>{const k=o.findIndex((x,y)=>x!==y);[...lista.children].forEach((r,y)=>r.className=k<0||y<k?'ok':y===k?'no':'');if(k<0){es.textContent='🎉 '+l.k;const s=new Set(leggi('livelli',[]));s.add(i);scrivi('livelli',[...s]);const b=document.querySelectorAll('.foglio .tasti')[0].children[i];if(!b.textContent.startsWith('✅'))b.prepend('✅ ')}else es.textContent='🚨 Il programma si blocca alla riga '+(k+1)+'. Che cosa deve succedere prima?'};
+ disegna();box.replaceChildren(foglio((i+1)+'. '+l.t,l.d,lista,es,el('div',{class:'tasti'},el('button',{type:'button',class:'si',onclick:prova},'▶ Prova il programma'),el('button',{type:'button',onclick:()=>gioca(i)},'🔀 Mescola'))));if(f)box.scrollIntoView({block:'start'})}
+function dati(){const v=leggi('numeri','4 8 8 10 20 6 7'),t=el('textarea',{id:'numeri'}),out=el('div',{role:'status'});t.value=v;
+ const esempio=x=>{t.value=x;fai()};const fai=()=>{scrivi('numeri',t.value);const p=t.value.trim().split(/[\s;]+/).filter(Boolean),d=p.map(x=>/^-?\d+([.,]\d+)?$/.test(x)?+x.replace(',','.'):NaN);
+ if(!d.length||d.some(isNaN)){out.replaceChildren(el('p',{class:'esito'},d.length?'Non riconosco «'+p[d.findIndex(isNaN)]+'». Scrivi solo numeri, con uno spazio tra l\'uno e l\'altro.':'Scrivi almeno un numero.'));return}if(d.length>40){out.replaceChildren(el('p',{class:'esito'},'Al massimo 40 numeri, così il grafico si legge bene.'));return}
+ const s=[...d].sort((a,b)=>a-b),q=s.length,media=d.reduce((a,b)=>a+b,0)/q,med=q%2?s[(q-1)/2]:(s[q/2-1]+s[q/2])/2,c={};d.forEach(x=>c[x]=(c[x]||0)+1);const mx=Math.max(...Object.values(c)),moda=mx<2?'nessuna':Object.keys(c).filter(k=>c[k]===mx).map(Number).sort((a,b)=>a-b).map(n).join(' e '),dev=Math.sqrt(d.reduce((a,b)=>a+(b-media)**2,0)/q);
+ out.replaceChildren(el('div',{class:'num'},...[['Quanti',n(q)],['Media',n(media)],['Mediana',n(med)],['Moda',moda],['Minimo',n(s[0])],['Massimo',n(s[q-1])],['Dev. standard',n(dev)]].map(([a,b])=>el('div',{},a,el('b',{},b)))),grafico(d,media),el('p',{},Math.abs(media-med)>dev*.3?'👀 La media e la mediana sono lontane: forse c\'è un numero molto diverso dagli altri che tira la media verso di sé.':'👍 La media e la mediana sono vicine: i numeri sono abbastanza equilibrati.'))};
+ M.append(foglio('Fai parlare i dati','Scrivi i tuoi numeri con uno spazio tra l\'uno e l\'altro: voti, passi, gradi, minuti di lettura.',el('label',{for:'numeri'},'I tuoi numeri'),t,el('div',{class:'tasti'},el('button',{type:'button',class:'si',onclick:fai},'📊 Calcola'),el('button',{type:'button',onclick:()=>esempio('7 6 8 5 9 7')},'Esempio: voti'),el('button',{type:'button',onclick:()=>esempio('12 14 13 15 14 40 13')},'Esempio: un numero strano')),out),
+ foglio('Che cosa vogliono dire?','Quattro parole da Data Analyst.',el('ul',{html:'<li><b>Media</b>: sommi tutto e dividi per quanti sono.</li><li><b>Mediana</b>: metti i numeri in fila dal più piccolo al più grande e guardi quello in mezzo.</li><li><b>Moda</b>: il numero che compare più volte.</li><li><b>Deviazione standard</b>: dice quanto i numeri sono lontani dalla media.</li>'})));fai()}
+function grafico(d,m){const W=700,H=260,N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),mk=(t,a,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e)};s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('role','img');s.setAttribute('aria-label','Grafico a barre dei numeri, con la linea della media a '+n(m));
+ const hi=Math.max(0,...d),lo=Math.min(0,...d),y=v=>30+(hi-v)/((hi-lo)||1)*(H-60),b=W/d.length;d.forEach((v,i)=>{mk('rect',{x:i*b+b*.14,y:Math.min(y(v),y(0)),width:b*.72,height:Math.max(1,Math.abs(y(v)-y(0))),rx:4,fill:'#3b82f6'});});mk('line',{x1:0,x2:W,y1:y(0),y2:y(0),stroke:'#475569','stroke-width':2});mk('line',{x1:0,x2:W,y1:y(m),y2:y(m),stroke:'#c2410c','stroke-width':3,'stroke-dasharray':'9 6'});if(d.length<=16)d.forEach((v,i)=>mk('text',{x:i*b+b/2,y:v<0?y(v)+20:y(v)-7,'text-anchor':'middle','font-size':18,fill:'#1e293b',stroke:'#fff','stroke-width':6,'paint-order':'stroke'},n(v)));mk('text',{x:W/2,y:H-6,'text-anchor':'middle','font-size':18,fill:'#c2410c','font-weight':'bold'},'- - -  media '+n(m));return s}
+function esercizi(){const f=leggi('capiti',{});M.append(foglio('Esercizi con la soluzione','Prova prima sul quaderno, poi apri la soluzione e controlla i passaggi.',...GRUPPI.flatMap(([g,a])=>[el('h3',{},g),el('div',{class:'griglia'},...a.map(([k,e,t])=>{const tot=ESERCIZI[k].length,ok=(f[k]||[]).length;return el('button',{type:'button',class:'arg',onclick:()=>tema(k,e,t)},el('i',{},e),el('span',{},t,el('small',{},ok===tot?'✅ tutti capiti':ok+' capiti su '+tot)))}))])))}
+function tema(k,e,t){M.replaceChildren(foglio(e+' '+t,'Risolvi, controlla e segna quelli che hai capito.',el('div',{class:'tasti'},el('button',{type:'button',onclick:()=>vai('esercizi',1)},'◀ Tutti gli argomenti')),...ESERCIZI[k].map((x,i)=>{const s=el('div',{class:'sol',hidden:'',html:x.sol}),c=()=>(leggi('capiti',{})[k]||[]).includes(i),b=el('button',{type:'button','aria-expanded':'false',onclick:()=>{s.hidden=!s.hidden;b.textContent=s.hidden?'Mostra la soluzione':'Nascondi la soluzione';b.setAttribute('aria-expanded',!s.hidden)}},'Mostra la soluzione'),g=el('button',{type:'button',onclick:()=>{const f=leggi('capiti',{}),z=new Set(f[k]||[]);z.has(i)?z.delete(i):z.add(i);f[k]=[...z];scrivi('capiti',f);agg()}}),agg=()=>{g.textContent=c()?'✅ Capito':'Segna come capito';g.setAttribute('aria-pressed',c())};agg();return el('div',{class:'es'},el('div',{html:'<b>'+(i+1)+'.</b> '+x.q}),el('div',{class:'tasti'},b,g),s)})));punta()}
+function binario(){let v=leggi('byte',45);const PV=[128,64,32,16,8,4,2,1],i=el('input',{id:'dec',type:'number',min:0,max:255,inputmode:'numeric'}),b=el('div',{class:'bit'}),o=el('p',{class:'esito',role:'status'});const fai=(sc)=>{scrivi('byte',v);if(sc)i.value=v;if(!b.children.length)PV.forEach(p=>b.append(el('button',{type:'button',onclick:()=>{v^=p;fai(1)}},el('span',{}),el('small',{},String(p)))));PV.forEach((p,x)=>{const k=b.children[x],s=!!(v&p);k.firstChild.textContent=s?'1':'0';k.setAttribute('aria-pressed',s);k.setAttribute('aria-label','Lampadina da '+p+(s?', accesa':', spenta'))});const a=PV.filter(p=>v&p);o.textContent=(a.length?a.join(' + ')+' = ':'Tutte spente: ')+v+'. In binario: '+v.toString(2).padStart(8,'0')+'. In esadecimale: '+v.toString(16).toUpperCase()};
+ i.oninput=()=>{v=Math.max(0,Math.min(255,Math.round(+i.value||0)));if(+i.value>255||+i.value<0)i.value=v;fai()};M.append(foglio('Otto lampadine: i numeri binari','Il computer conta solo con 0 e 1. Accendi e spegni le lampadine e guarda quale numero viene fuori.',el('label',{for:'dec'},'Un numero da 0 a 255'),i,b,o));fai(1)}
+const numero=x=>(Math.round(x*1e10)/1e10).toLocaleString('it-IT',{maximumFractionDigits:10});
+function calcEval(expr){
+  // tokenizza
+  if(!expr.trim()||/[^0-9a-zπ√×÷−+\-*/^().,\s]/i.test(expr)) throw Error('conto'); const s=expr.replace(/−/g,'-').replace(/π/g,'PI').replace(/√/g,'sqrt').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/');
+  const re=/\s*([0-9]*\.?[0-9]+|[A-Za-z]+|\*\*|[+\-*/^()])/g;
+  let m, toks=[];
+  while((m=re.exec(s))!==null){ toks.push(m[1]==='**'?'^':m[1]); }
+  const prec={'+':2,'-':2,'*':3,'/':3,'^':4,'u-':3.5};
+  const right={'^':1,'u-':1};
+  const funcs={sqrt:x=>Math.sqrt(x),ln:x=>Math.log(x),log:x=>Math.log10(x),
+    sin:x=>Math.sin(x*Math.PI/180),cos:x=>Math.cos(x*Math.PI/180),tan:x=>Math.abs(Math.cos(x*Math.PI/180))<1e-12?NaN:Math.tan(x*Math.PI/180)};
+  const consts={PI:Math.PI,e:Math.E,pi:Math.PI};
+  const out=[], ops=[]; let prev=null;
+  for(let t of toks){
+    if(/^[0-9.]+$/.test(t)){ out.push(parseFloat(t)); prev='n'; }
+    else if(t in consts){ out.push(consts[t]); prev='n'; }
+    else if(t in funcs){ ops.push(t); prev='f'; }
+    else if(t==='('){ ops.push(t); prev='('; }
+    else if(t===')'){
+      while(ops.length && ops[ops.length-1]!=='(') out.push(ops.pop());
+      ops.pop();
+      if(ops.length && ops[ops.length-1] in funcs) out.push(ops.pop());
+      prev='n';
+    } else if(/^[a-z]+$/i.test(t)) throw Error('conto'); else { // operatore
+      let op=t;
+      if(t==='-' && (prev===null||prev==='('||prev==='op')) op='u-';
+      while(op!=='u-' && ops.length){
+        const top=ops[ops.length-1];
+        if(top==='(') break;
+        const pt=(top in funcs)?6:prec[top];
+        if(pt>prec[op] || (pt===prec[op] && !right[op])) out.push(ops.pop()); else break;
+      }
+      ops.push(op); prev='op';
+    }
+  }
+  while(ops.length) out.push(ops.pop());
+  // valuta RPN con tracciamento
+  const st=[], steps=[]; const fmt=numero;
+  for(let t of out){
+    if(typeof t==='number'){ st.push(t); continue; }
+    if(t==='u-'){ const a=st.pop(); const r=-a; steps.push(`−(${fmt(a)}) = ${fmt(r)}`); st.push(r); continue; }
+    if(t in funcs){ const a=st.pop(); const r=funcs[t](a); steps.push(`${t}(${fmt(a)}) = ${fmt(r)}`); st.push(r); continue; }
+    const b=st.pop(), a=st.pop(); let r;
+    if(t==='+')r=a+b; else if(t==='-')r=a-b; else if(t==='*')r=a*b; else if(t==='/'){if(b===0)throw Error('zero');r=a/b;} else if(t==='^')r=Math.pow(a,b);
+    const sym={'+':'+','-':'−','*':'×','/':'÷','^':'^'}[t];
+    steps.push(`${fmt(a)} ${sym} ${fmt(b)} = ${fmt(r)}`);
+    st.push(r);
+  }
+  if(st.length!==1||!Number.isFinite(st[0])||(expr.match(/\(/g)||[]).length!==(expr.match(/\)/g)||[]).length) throw Error('conto');
+  return {result:st[0], steps};
+}
+
+function calcola(){const i=el('input',{id:'calc',autocomplete:'off',placeholder:'es. 3 + 4 × 2'}),o=el('div',{role:'status'});i.value=leggi('conto','(3 + 4) × 2');const fai=()=>{scrivi('conto',i.value);try{const {result:r,steps:s}=calcEval(i.value);o.replaceChildren(el('p',{class:'esito'},'Risultato: '+numero(r)),el('ol',{},...s.map(x=>el('li',{},x))))}catch(e){o.replaceChildren(el('p',{class:'esito'},e.message==='zero'?'Non si può dividere per zero.':'Questo conto non è completo: controlla numeri, segni e parentesi.'))}};
+ const add=t=>{const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;i.setRangeText(t,a,b,'end')};i.onkeydown=e=>{if(e.key==='Enter')fai()};M.append(foglio('Calcolatrice che spiega i passaggi','Scrivi un conto e guarda in che ordine si risolve. Anche qui la sequenza conta!',el('label',{for:'calc'},'Il tuo conto'),i,el('div',{class:'tast'},...['7','8','9','÷','C','4','5','6','×','⌫','1','2','3','−','(','0',',','^','+',')','√(','π','sin(','cos(','tan('].map(t=>el('button',{type:'button','aria-label':({'C':'Cancella tutto','⌫':'Cancella un carattere','√(':'Radice quadrata','^':'Elevato a'})[t]||t,onclick:()=>{if(t==='C'){i.value='';o.replaceChildren()}else if(t==='⌫')i.value=i.value.slice(0,-1);else add('÷×−+'.includes(t)?' '+t+' ':t)}},t))),el('div',{class:'tasti'},el('button',{type:'button',class:'si',onclick:fai},'= Calcola')),o));fai()}
+function quaderno(){const t=el('textarea',{id:'quad',style:'min-height:320px'}),s=el('p',{role:'status'});t.value=leggi('quaderno','');t.oninput=()=>{scrivi('quaderno',t.value);s.textContent='Salvato su questo dispositivo.'};M.append(foglio('Il mio quaderno','Scrivi qui i passaggi e gli appunti: si salvano da soli.',el('label',{for:'quad'},'I miei appunti'),t,s,el('div',{class:'tasti'},el('button',{type:'button',onclick:()=>{const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+t.value],{type:'text/plain;charset=utf-8'})),download:'Il mio quaderno di matematica.txt'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}},'⬇ Scarica in un file'))))}
+vai('ordine');
+</script><a id="tornaLibro" href="../../index.html#6">◀ Libro</a>
+<!--icona-corpo--><script>/* tasto «Salva l'app» */(()=>{
+const NOME="Matematica & Data Analyst",WEB=/^http/.test(location.protocol),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let invito=null,gia=false;
+const motore=()=>{if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('salva.js').catch(()=>{})};
+if(SOLA){motore();return}
+const S=document.createElement('style');S.textContent='#salvaApp{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid #1d4ed8;background:#fff;font:22px/1 "Segoe UI Emoji",sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0005}#salvaApp:focus-visible,#salvaBox button:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}#salvaBox{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:#fff;color:#1e293b;font:18px/1.45 "Segoe UI",Arial,sans-serif;text-align:center}#salvaBox::backdrop{background:#000a}#salvaBox img{width:96px;height:96px}#salvaBox h2{margin:6px 0;font:bold 22px/1.2 "Segoe UI",Arial,sans-serif;color:#1e3a8a;letter-spacing:0;text-transform:none}#salvaBox p{margin:8px 0;font-size:18px;color:#1e293b}#salvaBox ol{text-align:left;margin:8px 0;padding-left:26px}#salvaBox li{margin:6px 0;color:#1e293b}#salvaBox button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1e3a8a;font:bold 18px "Segoe UI",Arial,sans-serif;cursor:pointer}#salvaBox button.si{background:#1d4ed8;color:#fff}@media print{#salvaApp{display:none}}';
+document.head.append(S);const b=document.createElement('button');b.id='salvaApp';b.type='button';b.textContent='📲';b.title="Salva l'app";b.setAttribute('aria-label',"Salva l'app con la sua icona");
+const D=document.createElement('dialog');D.id='salvaBox';D.setAttribute('aria-labelledby','salvaTit');document.body.append(b,D);
+['pointerdown','mousedown','touchstart','keydown','keyup'].forEach(e=>{D.addEventListener(e,x=>x.stopPropagation());b.addEventListener(e,x=>x.stopPropagation())});
+const posto=()=>{const f=document.getElementById('tornaLibro'),t=f||document.querySelector('a.back'),r=t&&t.getBoundingClientRect(),s=b.style;s.position=t&&!f&&getComputedStyle(t).position!=='fixed'?'absolute':'fixed';const giu=s.position==='absolute'?scrollY:0;s.left=s.right=s.top=s.bottom='auto';if(!r||!r.width){s.right='12px';s.bottom='12px';return}s.top=Math.round(r.top+giu+r.height/2-22)+'px';if(r.left<innerWidth/2)s.left=Math.round(r.right+8)+'px';else s.right=Math.round(innerWidth-r.left+8)+'px'};
+posto();addEventListener('resize',posto);addEventListener('load',posto);document.addEventListener('click',()=>setTimeout(posto,60));
+const p=(q,t)=>{const e=document.createElement(q);e.textContent=t;return e},lista=v=>{const o=document.createElement('ol');v.forEach(x=>o.append(p('li',x)));return o};
+function apri(){D.replaceChildren();const i=new Image();i.src='icona-192.png';i.alt='';const h=p('h2','Salva «'+NOME+'»');h.id='salvaTit';D.append(i,h);
+ if(!WEB)D.append(p('p',"Questa è l'icona dell'app. Per salvarla serve la versione online del libro."));
+ else if(gia)D.append(p('p',"Fatto! Cerca questa icona tra le tue app."));
+ else if(invito){D.append(p('p',"Avrai la sua icona, come una vera app. Si apre anche senza internet."));const s=p('button',"📲 Salva l'app");s.className='si';s.onclick=async()=>{const v=invito;invito=null;D.close();v.prompt();const r=await v.userChoice;if(r.outcome==='accepted'){gia=true;motore()}};D.append(s)}
+ else if(IOS)D.append(lista(["Tocca il tasto Condividi (il quadrato con la freccia in su).","Scegli «Aggiungi alla schermata Home».","Tocca «Aggiungi»."]));
+ else D.append(p('p',"Se l'hai già salvata, cerca questa icona tra le tue app. Se no:"),lista(["Apri il menu del browser (i tre puntini in alto).","Scegli «Installa app» oppure «Aggiungi a schermata Home».","Conferma."]));
+ const c=p('button','Chiudi');c.onclick=()=>D.close();D.append(c);D.showModal()}
+b.onclick=e=>{e.stopPropagation();apri()};addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{gia=true;motore();b.remove()});
+})()</script><!--/icona-corpo-->
+</body></html>
