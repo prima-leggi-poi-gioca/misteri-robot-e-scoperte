@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Patente - Per argomento</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<script>try{if(localStorage.getItem('misteri_aperta8')!=='1')location.replace('../../index.html#8')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚦</text></svg>">
+<style>#tornaLibro{position:fixed;right:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#16324f,#0e2444) fixed!important}@media(max-width:640px){.topbar{padding:14px}.topbar a{font-size:.95rem}.hero h1{font-size:1.45rem}}.topbar a{font-size:1rem}.contenitore{padding-bottom:90px}</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Quiz <span>Patente B</span></div>
+  <a href="index.html">← Torna al menu</a>
+</div>
+
+<div class="contenitore">
+  <div class="hero hero-compatto"><h1 id="titolo">Scegli l'argomento</h1></div>
+  <div class="home-grid" id="argomenti"></div>
+  <div id="quiz"></div>
+  <div class="avviso">
+    Domande originali sulle regole della strada, ognuna con la sua scenetta. Servono per ripassare: non sostituiscono il manuale ufficiale.
+  </div>
+</div>
+
+<script src="scene.js"></script>
+<script src="dati-animate.js"></script>
+<script src="progressi.js"></script>
+<script src="quiz-engine.js"></script>
+<script>
+  const nomi = [...new Set(DOMANDE_ANIMATE.map(d => d.categoria))], quale = new URLSearchParams(location.search).get("a"), box = document.getElementById("argomenti");
+  if (quale !== null && nomi[quale]) {
+    document.getElementById("titolo").textContent = nomi[quale]; box.remove();
+    avviaQuiz(DOMANDE_ANIMATE.filter(d => d.categoria === nomi[quale]), { modalita: "argomento", titolo: nomi[quale] });
+  } else nomi.forEach((nome, i) => {
+    const a = document.createElement("a"), h = document.createElement("h2"), p = document.createElement("p"), q = DOMANDE_ANIMATE.filter(d => d.categoria === nome).length;
+    a.className = "home-card"; a.href = "?a=" + i; h.textContent = nome; p.textContent = q + (q === 1 ? " domanda" : " domande"); a.append(h, p); box.appendChild(a);
+  });
+</script>
+<a id="tornaLibro" href="../../index.html#8">◀ Libro</a>
+</body>
+</html>

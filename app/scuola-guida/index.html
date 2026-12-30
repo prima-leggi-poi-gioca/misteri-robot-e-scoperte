@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!--icona-testa--><script>try{if(new URLSearchParams(location.search).get('app')==='1')localStorage.setItem('misteri_aperta5','1')}catch(e){}</script>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icona-mela.png">
+<meta name="apple-mobile-web-app-title" content="Scuola Guida">
+<meta name="theme-color" content="#27406e"><!--/icona-testa-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Scuola Guida 2026.0</title>
+
+<style>
+:root{
+  --panel:#111923;
+  --panel2:#1b2733;
+  --line:#3d5266;
+  --text:#f4f7fa;
+  --muted:#aebdca;
+  --green:#32d583;
+  --amber:#ffbd2e;
+  --red:#ff5b63;
+  --blue:#42a5ff;
+  --dashboard-color:#ef3340;
+}
+*{box-sizing:border-box}
+button,#wheel,.phone-steer,.phone-knob,.phone-track,.steer-key,.pedal,.phone-pedal,.phone-quick-btn{
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
+html,body{margin:0;height:100%;overflow:hidden;background:#080d12;color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+button{font:inherit}
+.start-screen{
+  position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:
+    radial-gradient(circle at 18% 20%,#1584a955,transparent 35%),
+    radial-gradient(circle at 82% 76%,#7b32b955,transparent 38%),
+    linear-gradient(145deg,#07121b,#111529 58%,#080c13);
+  transition:opacity .7s ease,visibility .7s ease
+}
+.start-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.start-video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;
+  filter:saturate(1.15) contrast(1.08)
+}
+.start-screen::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,10,18,.34),rgba(5,7,16,.78));
+  pointer-events:none
+}
+.start-glow{position:absolute;width:55vw;height:55vw;border-radius:50%;background:#48c7ff33;filter:blur(80px);animation:floatGlow 7s ease-in-out infinite alternate}
+@keyframes floatGlow{to{transform:translate(90px,-45px) scale(1.18)}}
+.start-content{position:relative;width:min(820px,94vw);text-align:center;z-index:2}
+.zigzag-title{display:flex;justify-content:center;flex-wrap:wrap;margin-bottom:8px;min-height:62px}
+.zigzag-title span{
+  display:inline-block;font-size:clamp(29px,7vw,66px);font-weight:1000;color:#84dcff;
+  text-shadow:0 0 18px #38bdf8aa;opacity:0;
+  transform:translate(var(--zx),var(--zy)) rotate(var(--zr));
+  animation:zigIn .72s cubic-bezier(.2,1.35,.4,1) forwards;animation-delay:var(--zd)
+}
+@keyframes zigIn{to{opacity:1;transform:translate(0,0) rotate(0)}}
+.start-sub{color:#b8cbd9;margin:0 0 22px;font-weight:600}
+.glass-nav{
+  display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 auto 22px;padding:8px;
+  width:max-content;max-width:94vw;border:1px solid #ffffff66;border-radius:999px;
+  background:#ffffff20;backdrop-filter:blur(18px) saturate(180%);box-shadow:0 18px 45px #0008,inset 0 1px #ffffff88
+}
+.glass-nav button{border:0;border-radius:999px;background:transparent;color:#eef8ff;padding:10px 15px;font-weight:800;cursor:pointer}
+.glass-nav button.active,.glass-nav button:hover{background:#ffffff35;box-shadow:inset 0 1px #fff8}
+.start-curtain{
+  position:relative;margin:auto;width:min(520px,90vw);max-height:0;overflow:hidden;
+  border-radius:17px;background:linear-gradient(155deg,#e9f5ff,#a9c8dc);
+  color:#102433;box-shadow:0 25px 70px #000b;transition:max-height .85s cubic-bezier(.16,.9,.3,1),padding .6s;
+  padding:0 28px
+}
+.start-screen.open .start-curtain{max-height:min(620px,78vh);padding:24px 28px 28px;overflow-y:auto}
+.start-curtain h2{font-family:inherit;text-shadow:none;color:#12364b;margin:0 0 8px;font-size:24px}
+.start-curtain p{margin:5px 0 14px;color:#365466;font-weight:700}
+.start-checks{
+  width:100%;border-collapse:separate;border-spacing:0;margin:13px 0 17px;
+  overflow:hidden;border:1px solid #7898ab;border-radius:11px;background:#f8fcff;
+  text-align:left;font-size:13px;font-weight:700
+}
+.start-checks th{background:#174b68;color:#fff;padding:8px 10px;text-transform:uppercase;letter-spacing:.7px;font-size:11px}
+.start-checks td{padding:8px 10px;border-top:1px solid #c5d7e2;color:#18394c}
+.start-checks td:first-child{width:42%;color:#0d6e4b;font-weight:900}
+.start-checks tr:nth-child(even) td{background:#eaf4f9}
+.start-colors{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 17px}
+.start-colors strong{width:100%;font-size:13px;color:#153c53}
+.start-colors .color-btn{width:36px;height:36px}
+.apri-scelta{display:block;margin:2px auto 8px;padding:11px 26px;border:none;border-radius:12px;cursor:pointer;background:#153c53;color:#fff;font-weight:800;font-size:15px;letter-spacing:1px;box-shadow:0 4px 12px #0005}
+.apri-scelta:hover{background:#1f5577}
+.start-cord{
+  position:fixed;right:calc(50% - 355px);top:0;width:72px;height:min(610px,72vh);
+  border:0;background:none;cursor:pointer;color:#fff
+}
+.start-cord::before{
+  content:"";position:absolute;left:35px;top:0;width:4px;height:calc(100% - 61px);
+  background:repeating-linear-gradient(#dceaf4 0 7px,#647b8c 7px 13px);
+  box-shadow:0 0 8px #64d8ff
+}
+.cord-knob{
+  position:absolute;left:0;bottom:0;width:72px;height:72px;border-radius:50%;
+  border:11px solid #15191d;
+  background:
+    radial-gradient(circle,#b9c7d1 0 13%,#34414a 14% 27%,transparent 28%),
+    repeating-conic-gradient(#b9c7d1 0 12deg,#34414a 12deg 42deg);
+  box-shadow:0 0 0 4px #71818c,0 0 25px #62cfff;
+  animation:electricWheel .55s steps(2,end) infinite
+}
+.cord-knob::after{
+  content:"";position:absolute;inset:-17px;border-radius:50%;border:3px dashed #65e8ff;
+  filter:drop-shadow(0 0 7px #39cfff);animation:electricRing .7s linear infinite
+}
+@keyframes electricWheel{
+  0%,100%{box-shadow:0 0 0 4px #71818c,8px -5px 4px #74ecff,-7px 6px 7px #318cff,0 0 26px #62cfff}
+  50%{box-shadow:0 0 0 4px #9ad9ff,-9px -4px 5px #fff,7px 7px 5px #3eeaff,0 0 42px #2aa8ff;transform:rotate(4deg) scale(1.06)}
+}
+@keyframes electricRing{to{transform:rotate(360deg)}}
+.cord-label-start{position:absolute;right:78px;bottom:25px;white-space:nowrap;color:#d9f7ff;font-size:12px;font-weight:900;text-shadow:0 0 8px #32cfff}
+.start-go{
+  --progress:0deg;width:118px;height:118px;border:0;border-radius:50%;cursor:pointer;color:#fff;
+  background:conic-gradient(#39df92 var(--progress),#284357 0);position:relative;font-weight:900;box-shadow:0 10px 25px #0007
+}
+.start-go::before{content:"";position:absolute;inset:10px;border-radius:50%;background:#126ea0}
+.start-go span{position:relative;z-index:1}.start-go.done::before{background:#16864e}
+.phone-note{font-size:12px;color:#426175;margin-top:12px}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.view{position:relative;min-height:0;overflow:hidden;background:#8ac6ef}
+#city,#city3d{display:block;width:100%;height:100%;touch-action:none}
+#city3d{position:absolute;inset:0;z-index:1}
+#rainCanvas{position:absolute;inset:0;z-index:2;pointer-events:none;display:none}
+#rainCanvas.show{display:block}
+.topbar{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;z-index:5;
+  align-items:flex-start;justify-content:space-between;pointer-events:none
+}
+.lesson,.status{
+  pointer-events:auto;background:rgba(8,14,20,.88);border:1px solid rgba(255,255,255,.2);
+  border-radius:13px;padding:10px 13px;box-shadow:0 4px 20px #0008
+}
+.lesson{
+  position:absolute;left:50%;bottom:128px;transform:translateX(-50%);z-index:7;
+  width:min(570px,72vw);max-width:none;text-align:center
+}
+.lesson strong{display:block;color:#8cddff;font-size:16px}
+.lesson span{display:block;color:#e9f0f5;font-size:13px;margin-top:3px}
+.status{display:grid;grid-template-columns:auto auto;gap:3px 10px;text-align:right;font-size:12px}
+.status b{color:var(--green)}
+.traffic-light{
+  position:absolute;right:20px;top:100px;z-index:5;width:48px;padding:7px;background:#1c2228;
+  border:2px solid #090c0e;border-radius:12px;box-shadow:0 5px 12px #0008
+}
+.gps-panel{
+  position:absolute;left:12px;top:92px;z-index:7;width:190px;overflow:hidden;
+  border:3px solid #9edcff;border-radius:14px;background:#08131d;color:#fff;
+  box-shadow:0 6px 20px #0009
+}
+.gps-head{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#123c58;font-size:10px}
+.gps-head span{background:#31a9ef;border-radius:5px;padding:3px 5px;font-weight:1000}.gps-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#miniMap{display:block;width:184px;height:150px;background:#0a141d}
+.gps-foot{display:grid;grid-template-columns:1fr 1fr 52px;gap:3px;padding:6px;background:#101d27;text-align:center}
+.gps-foot div{border-right:1px solid #334b5c}.gps-foot div:last-child{border:0}
+.gps-foot b{display:block;color:#7be9b2;font-size:13px}.gps-foot small{color:#9db0bd;font-size:8px;text-transform:uppercase}
+.speed-limit{width:37px;height:37px;margin:auto;border:4px solid #e5343d;border-radius:50%;display:grid!important;place-items:center;background:#fff;color:#111!important;font-size:13px!important}
+}
+.bulb{width:27px;height:27px;margin:4px auto;border-radius:50%;background:#333;box-shadow:inset 0 0 8px #000}
+.bulb.red.on{background:#ff3038;box-shadow:0 0 18px #ff3038}
+.bulb.amber.on{background:#ffbe25;box-shadow:0 0 18px #ffbe25}
+.bulb.green.on{background:#36db73;box-shadow:0 0 18px #36db73}
+.mirror{
+  position:absolute;top:68px;z-index:5;width:22%;height:72px;border:6px solid #111;border-radius:45% 45% 35% 35%;
+  overflow:hidden;background:linear-gradient(#80bde3 0 45%,#596b55 46% 58%,#444 59% 64%,#8d8d8d 65%);
+  box-shadow:0 4px 12px #0008
+}
+.mirror::after{content:"";position:absolute;left:45%;top:48%;width:20%;height:80%;background:#ddd;transform:perspective(80px) rotateX(55deg)}
+.mirror.left{left:16px;transform:skewY(3deg)}
+.mirror.right{right:16px;transform:skewY(-3deg)}
+.dashboard{
+  position:absolute;left:0;right:0;bottom:0;height:120px;z-index:5;
+  background:linear-gradient(180deg,var(--dashboard-color) 0,#0d1217 72%);
+  border-top:3px solid var(--dashboard-color);
+  clip-path:polygon(0 25%,20% 4%,80% 4%,100% 25%,100% 100%,0 100%);
+  pointer-events:none
+}
+.cluster{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:250px;height:87px;
+  border:3px solid #4a5863;border-radius:50% 50% 16px 16px;background:#05090c;
+  display:flex;align-items:center;justify-content:center;gap:20px
+}
+.gauge{width:72px;height:72px;border:3px solid #647789;border-radius:50%;display:grid;place-items:center;color:#fff}
+.gauge b{font-size:25px}.gauge small{display:block;text-align:center;color:#99adbc;font-size:9px}
+.gear{font-size:30px;color:var(--green);font-weight:900}
+.warning{
+  background:rgba(8,14,20,.9);border:2px solid var(--amber);
+  border-radius:12px;padding:9px 14px;text-align:center;font-weight:700;font-size:14px;
+  transition:.2s
+}
+.warning.good{border-color:var(--green);color:#baffd8}
+.controls{
+  position:relative;z-index:5;background:linear-gradient(#18232e,#0d141c);
+  border-top:2px solid #34495b;padding:10px;display:grid;
+  grid-template-columns:minmax(175px,250px) minmax(280px,1fr) minmax(180px,260px);
+  gap:10px;align-items:center
+}
+.pedal-panel{grid-column:1;grid-row:1}
+.command-panel{grid-column:2;grid-row:1}
+.wheel-panel{grid-column:3;grid-row:1}
+.control-panel{
+  background:#0a1016;border:1px solid #354657;border-radius:14px;padding:9px;
+  box-shadow:inset 0 0 20px #0008
+}
+.panel-title{text-align:center;color:#9db0c0;text-transform:uppercase;font-size:10px;letter-spacing:1.5px;margin-bottom:6px}
+.wheel-box{height:152px;display:grid;place-items:center;position:relative}
+#wheel{
+  width:132px;height:132px;border:15px solid #242d35;border-radius:50%;position:relative;
+  cursor:default;touch-action:none;box-shadow:0 0 0 4px #687681,inset 0 0 0 4px #05080a,0 8px 18px #000;
+  transition:filter .15s
+}
+#wheel:active{filter:brightness(1.2)}
+#wheel::before,#wheel::after{content:"";position:absolute;left:50%;top:50%;background:#424f59;transform-origin:left center}
+#wheel::before{width:54px;height:13px;transform:translateY(-50%) rotate(25deg);box-shadow:-54px 0 #424f59}
+#wheel::after{width:50px;height:13px;transform:translateY(-50%) rotate(155deg);box-shadow:-50px 0 #424f59}
+.wheel-center{
+  position:absolute;left:50%;top:50%;width:51px;height:51px;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle,#62717e,#202930 68%);z-index:2;
+  display:grid;place-items:center;font-size:10px;font-weight:bold;color:#dce6ed
+}
+.wheel-note{position:absolute;bottom:1px;font-size:10px;color:#91a4b4}
+.steer-key{
+  position:absolute;bottom:7px;width:46px;height:35px;border:2px solid #61cfff;border-radius:8px;
+  background:#15354b;color:#fff;font-size:12px;font-weight:1000;cursor:pointer;z-index:4;touch-action:none
+}
+.steer-key.left{left:7px}.steer-key.right{right:7px}
+.steer-key.pressed{background:#1f8ac5;transform:translateY(2px)}
+.buttons{display:grid;grid-template-columns:repeat(5,minmax(70px,1fr));gap:7px}
+.cmd{
+  min-height:52px;border:1px solid #506273;border-radius:10px;background:linear-gradient(#2a3946,#18232d);
+  color:#fff;font-weight:800;font-size:12px;padding:5px;cursor:pointer;box-shadow:0 4px 0 #080d12;
+  touch-action:none
+}
+.cmd .icon{display:block;font-size:21px;line-height:22px}.cmd:active,.cmd.pressed{transform:translateY(3px);box-shadow:0 1px 0 #080d12}
+.cmd.active{background:linear-gradient(#178c58,#0d5737);border-color:#5ff4a2;box-shadow:0 0 13px #24cb7370}
+.cmd.warn.active{background:linear-gradient(#9c7114,#604508);border-color:#ffd45f;box-shadow:0 0 13px #ffc32d70}
+.cmd.danger.active{background:linear-gradient(#a42e35,#661d22);border-color:#ff8187;box-shadow:0 0 13px #ff404870}
+.pedals{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:152px}
+.pedal{
+  border:2px solid #65788a;border-radius:12px;background:repeating-linear-gradient(90deg,#26333e 0 8px,#1b252e 8px 14px);
+  color:white;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 7px 0 #05080b;touch-action:none
+}
+.pedal:active,.pedal.pressed{transform:translateY(5px);box-shadow:0 2px 0 #05080b}
+.pedal.gas{border-color:#2fc27b;color:#85ffc0}.pedal.brake{border-color:#e05259;color:#ff989d}
+.mobile-steer{display:none}
+.route-modal{
+  position:fixed;inset:0;z-index:30;background:rgba(3,7,11,.88);display:none;
+  align-items:center;justify-content:center;padding:18px
+}
+.route-modal.open{display:flex}
+.route-card{
+  width:min(900px,96vw);max-height:90vh;overflow:auto;background:#111b25;
+  border:2px solid #4f687d;border-radius:18px;padding:18px;box-shadow:0 18px 60px #000
+}
+.route-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.route-head h2{font-family:inherit;font-size:23px;margin:0;text-align:left;color:#fff;text-shadow:none}
+.route-close{background:#9f3038;color:#fff;border:0;border-radius:9px;padding:10px 16px;font-weight:800;cursor:pointer}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.route-choice{
+  min-height:70px;text-align:left;border:1px solid #4c6072;border-radius:11px;padding:10px;
+  color:#fff;background:linear-gradient(145deg,#273746,#16212b);cursor:pointer
+}
+.route-choice:hover,.route-choice.selected{border-color:#50dc96;background:linear-gradient(145deg,#176b49,#123e2e)}
+.route-choice b{display:block;color:#8de7ba;font-size:14px}.route-choice span{display:block;color:#bdcad4;font-size:11px;margin-top:4px}
+.car-config{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:center}
+.car-preview{
+  --car-color:#ef3340;position:relative;height:150px;border-radius:18px;
+  background:linear-gradient(#8cd3f7 0 48%,#879b72 49% 58%,#444 59%);overflow:hidden
+}
+.car-body{
+  position:absolute;left:24px;right:24px;bottom:25px;height:63px;background:var(--car-color);
+  border-radius:45% 45% 17px 17px;box-shadow:inset 0 -10px #0002,0 8px 12px #0006
+}
+.car-body::before{
+  content:"";position:absolute;left:24%;right:24%;top:-35px;height:43px;
+  background:linear-gradient(135deg,#bde8fa,#496d84);border:7px solid var(--car-color);
+  border-bottom:0;border-radius:28px 28px 0 0
+}
+.car-body::after{content:"";position:absolute;left:12px;right:12px;bottom:-13px;height:18px;border-radius:8px;background:#171b1f}
+.car-lamp{position:absolute;top:23px;width:28px;height:13px;border-radius:50%;background:#fff4b1;box-shadow:0 0 10px #fff4b1}
+.car-lamp.left{left:15px}.car-lamp.right{right:15px}
+.model-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.model-btn{padding:13px 7px;border:1px solid #52697d;border-radius:10px;background:#1b2a36;color:#fff;font-weight:800;cursor:pointer}
+.model-btn.selected{background:#176b49;border-color:#62efa9}
+.color-options{display:flex;flex-wrap:wrap;gap:10px}
+.color-btn{width:42px;height:42px;border-radius:50%;border:3px solid #fff7;cursor:pointer;box-shadow:0 4px 8px #0008}
+.color-btn.selected{outline:3px solid #72eeb0;outline-offset:3px}
+.car-note{color:#a9bbc8;font-size:12px;margin-top:15px}
+.hud-top-center{
+  position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;
+  width:min(410px,70vw);display:flex;flex-direction:column;align-items:stretch;gap:8px
+}
+.nav-arrow{
+  text-align:center;padding:8px 14px;border-radius:12px;
+  background:rgba(9,20,31,.91);border:2px solid #42a5ff;color:#fff;font-weight:900;
+  box-shadow:0 5px 18px #0008
+}
+.nav-arrow b{color:#8ed0ff}.nav-symbol{font-size:26px;vertical-align:middle;margin-right:8px}
+.route-name{font-size:10px;color:#b9cbd8;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.route-progress{height:5px;background:#263b4c;border-radius:5px;overflow:hidden;margin-top:6px}
+.route-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#43aaff,#45e79a);transition:width .3s}
+.finish-banner{
+  position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.8);z-index:20;
+  display:none;width:min(440px,88vw);padding:25px;text-align:center;border-radius:20px;
+  background:rgba(7,18,27,.94);border:3px solid #55eda4;box-shadow:0 15px 50px #000b,0 0 35px #48df9990
+}
+.finish-banner.show{display:block;animation:finishIn .55s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes finishIn{to{transform:translate(-50%,-50%) scale(1)}}
+.finish-banner strong{display:block;color:#76f2b3;font-size:31px}.finish-banner span{display:block;margin:8px 0 17px;color:#dceaf2}
+.finish-banner button{background:#37cd81;color:#052919;border:0;border-radius:10px;padding:11px 20px;font-weight:900;cursor:pointer}
+.phone-drive{display:none}
+.quiz-progress-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#7fa6c2;margin-bottom:6px}
+.quiz-question{font-size:18px;font-weight:800;color:#fff;margin-bottom:14px;line-height:1.35}
+.quiz-options{display:grid;gap:8px}
+.quiz-option{
+  text-align:left;border:1px solid #4c6072;border-radius:11px;padding:11px 13px;
+  color:#fff;background:linear-gradient(145deg,#273746,#16212b);cursor:pointer;font-weight:700;font-size:14px
+}
+.quiz-option:hover:not(:disabled){border-color:#61b6ff}
+.quiz-option.correct{border-color:#50dc96;background:linear-gradient(145deg,#176b49,#123e2e)}
+.quiz-option.wrong{border-color:#ff6670;background:linear-gradient(145deg,#7a2a30,#4a1a1e)}
+.quiz-option:disabled{cursor:default}
+.quiz-feedback{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:#1c2733;color:#ffd6d8;font-weight:700;font-size:13px;border:1px solid #ff6670}
+.quiz-feedback.good{color:#c8ffe3;border-color:#50dc96}
+.quiz-result{text-align:center}
+.quiz-score-big{font-size:44px;font-weight:1000;color:#68e6a8;text-align:center;margin:6px 0}
+.quiz-footnote{color:#7f93a3;font-size:11px;margin-top:14px;text-align:center}
+.quiz-footnote a{color:#61b6ff}
+.finish-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.finish-actions button#quizRouteBtn{background:#2f7fd6;color:#fff}
+.help-table{font-size:14px}
+.help-table td:first-child{white-space:nowrap}
+.key-pill{
+  display:inline-block;min-width:22px;text-align:center;margin:0 2px;padding:3px 8px;
+  border-radius:7px;background:#174b68;color:#fff;font-weight:900;box-shadow:0 2px 0 #0a2c3f
+}
+.park-exit{
+  display:none;position:absolute;left:50%;top:82px;transform:translateX(-50%);z-index:6;
+  border:2px solid #ff6670;border-radius:999px;padding:8px 16px;background:rgba(9,20,31,.91);
+  color:#ffd6d8;font-weight:900;cursor:pointer
+}
+.park-exit.show{display:block}
+.legal-links{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+.legal-links button{
+  border:1px solid #6d8fa4;border-radius:999px;background:#17384b;color:#e9f7ff;
+  padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer
+}
+.legal-credit{margin-top:9px;color:#284f64;font-size:12px;font-weight:900}
+.app-credit{
+  position:fixed;right:8px;bottom:6px;z-index:23;border:1px solid #6d8fa4;border-radius:999px;
+  background:rgba(7,18,27,.88);color:#dff6ff;padding:5px 10px;font-size:10px;font-weight:900;
+  cursor:pointer
+}
+.legal-copy{color:#d7e5ee;line-height:1.55}
+.legal-copy h3{color:#82dcff;margin:18px 0 5px}
+.legal-copy h3:first-child{margin-top:0}
+.legal-copy p{margin:5px 0}
+@media(max-width:850px){
+  #app{grid-template-rows:minmax(280px,45vh) minmax(0,55vh)}
+  .mirror{height:48px;top:58px}.traffic-light{top:116px;right:8px;transform:scale(.78)}
+  .gps-panel{width:100px;left:2px;top:58px;border-width:2px}
+  #miniMap{width:96px;height:74px}.gps-head{padding:3px;font-size:7px}.gps-foot{grid-template-columns:1fr 1fr 30px;padding:2px}
+  .gps-foot b{font-size:10px}.gps-foot small{font-size:6px}
+  .speed-limit{width:30px;height:30px;border-width:3px;font-size:11px!important}
+  .dashboard{height:78px}.cluster{height:61px;width:190px;bottom:4px}.gauge{width:51px;height:51px}.gauge b{font-size:18px}
+  .controls{grid-template-columns:150px 1fr;grid-template-rows:auto auto;padding:6px;gap:6px;overflow:auto}
+  .wheel-box{height:125px}#wheel{width:105px;height:105px;border-width:12px}.wheel-note{display:none}
+  .pedal-panel{grid-column:1;grid-row:1}
+  .wheel-panel{grid-column:2;grid-row:1}
+  .command-panel{grid-column:1/3;grid-row:2}
+  .pedals{height:125px;gap:5px}.pedal{font-size:14px}.buttons{grid-template-columns:repeat(5,1fr)}
+  .cmd{min-height:48px;font-size:10px;padding:3px}.cmd .icon{font-size:19px}
+  .lesson{bottom:84px;width:min(570px,72vw);padding:7px 9px}.lesson strong{font-size:13px}.lesson span{font-size:11px}
+  .status{display:none}.warning{font-size:9px;padding:4px 7px}
+  .hud-top-center{top:66px;width:min(230px,60vw)}
+  .nav-arrow{font-size:9px;padding:4px 7px}.nav-symbol{font-size:14px;margin-right:4px}
+  .route-name{font-size:7px}.route-progress{height:3px;margin-top:3px}
+}
+@media(max-width:520px){
+  .buttons{grid-template-columns:repeat(3,1fr)}
+  .car-config{grid-template-columns:1fr}
+  .car-preview{height:125px}
+  .start-cord{right:4px;top:0;height:68vh;transform:scale(.82);transform-origin:top right}
+  .controls{grid-template-columns:150px 1fr}
+  .mirror{width:25%;top:52px}
+}
+@media(max-width:850px) and (pointer:coarse){
+  .commands-toggle{
+    display:block;position:fixed;left:0;top:50%;width:26px;transform:translateY(-50%);z-index:24;
+    background:#123c58;color:#fff;border:2px solid #42a5ff;border-left:0;border-radius:0 12px 12px 0;
+    padding:8px 1px;font-size:9px;font-weight:900;writing-mode:vertical-rl;text-orientation:mixed;cursor:pointer
+  }
+  .controls-backdrop{display:none;position:fixed;inset:0;background:rgba(3,7,11,.6);z-index:24}
+  .controls-backdrop.show{display:block}
+  .controls{
+    display:block;position:fixed;left:0;top:0;bottom:0;width:min(88vw,340px);
+    transform:translateX(-100%);transition:transform .28s ease;z-index:25;overflow-y:auto;
+    padding:12px 10px 20px;box-shadow:6px 0 26px #000c;border-right:2px solid #34495b
+  }
+  .controls.open{transform:translateX(0)}
+  .pedal-panel,.wheel-panel{display:none}
+  .command-panel{padding:0;border:0;background:none}
+  .buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .cmd{min-height:50px;font-size:10px;padding:4px 2px}
+  .cmd .icon{font-size:18px;line-height:19px}
+  #app{grid-template-rows:100vh;grid-template-rows:100dvh}
+  .phone-drive{
+    position:absolute;left:8px;right:8px;bottom:70px;z-index:12;display:flex;
+    justify-content:space-between;align-items:flex-end;gap:8px;filter:drop-shadow(0 7px 12px #0009)
+  }
+  .phone-left-dock{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-left:78px}
+  .phone-steer{
+    width:150px;height:76px;border:2px solid #9ecce8;border-radius:17px;
+    background:rgba(8,22,34,.72);backdrop-filter:blur(8px);position:relative;touch-action:none
+  }
+  .phone-steer::before{content:"STERZO  ←  SCORRI  →";position:absolute;left:0;right:0;top:7px;text-align:center;color:#d9f1ff;font-size:10px;font-weight:900}
+  .phone-track{position:absolute;left:14px;right:14px;bottom:13px;height:12px;background:#314b5d;border-radius:9px}
+  .phone-knob{
+    position:absolute;left:50%;bottom:4px;width:39px;height:39px;transform:translateX(-50%);
+    border-radius:50%;background:radial-gradient(circle at 35% 30%,#dff7ff,#45a8db 62%,#145071);
+    border:2px solid white;box-shadow:0 3px 9px #000
+  }
+  .phone-pedals{display:flex;gap:8px}
+  .phone-pedal{
+    width:70px;height:72px;border-radius:15px;border:2px solid;color:#fff;font-weight:1000;
+    background:rgba(8,22,34,.78);touch-action:none
+  }
+  .phone-pedal.brake{border-color:#ff6670;color:#ff8b92}
+  .phone-pedal.gas{border-color:#50e69b;color:#72ffb6}
+  .phone-pedal.reverse{width:52px;font-size:11px;border-color:#ffbe25;color:#ffe19b}
+  .phone-pedal.active{background:#5a4310;filter:brightness(1.3)}
+  .phone-pedal.pressed{transform:translateY(3px);filter:brightness(1.5)}
+  .dashboard{height:88px}.cluster{left:38%;width:180px}
+  .phone-quick{display:flex;gap:10px;justify-content:center;margin:0 0 8px;transform:translateX(90px)}
+  .phone-quick-btn{
+    width:44px;height:44px;border-radius:50%;border:2px solid #61cfff;background:rgba(8,22,34,.78);
+    color:#fff;font-size:18px;touch-action:none;box-shadow:0 3px 9px #000
+  }
+  .phone-quick-btn.active{background:#9c7114;border-color:#ffd45f}
+}
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta5')!=='1')location.replace('../../index.html#5')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚘</text></svg>">
+<style>#tornaLibro{position:fixed;left:8px;top:8px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}.start-screen{background:radial-gradient(circle at 50% 20%,#27406e,#0a1020 75%)}</style>
+</head>
+<body>
+<div class="start-screen" id="startScreen">
+  
+  
+  <div class="start-glow"></div>
+  <div class="start-content">
+    <div class="zigzag-title" id="zigzagTitle" aria-label="SCUOLA GUIDA 2026"></div>
+    <p class="start-sub">Impara a guidare in città, un comando alla volta</p>
+    <nav class="glass-nav">
+      <button class="active" type="button">🚘 SIMULATORE</button>
+    </nav>
+    <div class="start-curtain">
+      <h2>Posto di guida pronto</h2>
+      <p>Controlli preliminari prima di iniziare la simulazione</p>
+      <table class="start-checks">
+        <thead><tr><th>Controllo</th><th>Comando</th></tr></thead>
+        <tbody>
+          <tr><td>🔒 Cintura</td><td>Allacciare prima della partenza</td></tr>
+          <tr><td>🪞 Specchietti</td><td>Controllare destra, sinistra e centro</td></tr>
+          <tr><td>🔑 Accensione</td><td>Avviare il motore</td></tr>
+          <tr><td>Ⓟ Freno a mano</td><td>Disinserire prima di muoversi</td></tr>
+          <tr><td>📱 Telefono</td><td>Sterzo e pedali sul lato destro</td></tr>
+        </tbody>
+      </table>
+      <div class="start-colors">
+        <strong>SCEGLI IL COLORE DELLA TUA AUTO</strong>
+        <button type="button" class="apri-scelta" id="apriScelta">🚗 Apri per scelta</button>
+        <button class="color-btn selected" data-color="#ef3340" style="background:#ef3340" aria-label="Rosso"></button>
+        <button class="color-btn" data-color="#2788e6" style="background:#2788e6" aria-label="Blu"></button>
+        <button class="color-btn" data-color="#f4f4f0" style="background:#f4f4f0" aria-label="Bianco"></button>
+        <button class="color-btn" data-color="#1d2329" style="background:#1d2329" aria-label="Nero"></button>
+        <button class="color-btn" data-color="#d8a51e" style="background:#d8a51e" aria-label="Giallo"></button>
+        <button class="color-btn" data-color="#55a96d" style="background:#55a96d" aria-label="Verde"></button>
+      </div>
+      <button class="start-go" id="startGo" type="button"><span id="startGoText">AVVIA<br>0%</span></button>
+      <div class="legal-links">
+        <button type="button" onclick="openLegal()">PRIVACY</button>
+        <button type="button" onclick="openLegal()">COOKIE</button>
+        <button type="button" onclick="openLegal()">COPYRIGHT</button>
+      </div>
+      <div class="legal-credit">Fatto da Sandra.M · © 2026</div>
+    </div>
+    <button class="start-cord" id="startCord" type="button" aria-label="Tira la tendina">
+      <span class="cord-label-start">TIRA LA RUOTA</span><span class="cord-knob"></span>
+    </button>
+  </div>
+</div>
+<div id="app">
+  <section class="view">
+    <canvas id="city"></canvas>
+    <canvas id="city3d"></canvas>
+    <canvas id="rainCanvas"></canvas>
+    <div class="mirror left"></div>
+    <div class="mirror right"></div>
+    <div class="gps-panel" aria-label="Navigatore">
+      <div class="gps-head"><span>GPS</span><b id="gpsStreet">Via del Centro</b></div>
+      <canvas id="miniMap" width="368" height="300" aria-label="Mappa del percorso"></canvas>
+      <div class="gps-foot">
+        <div><b id="gpsRemain">5,0 km</b><small>mancano</small></div>
+        <div><b id="gpsTime">-- min</b><small>arrivo</small></div>
+        <b class="speed-limit">50</b>
+      </div>
+    </div>
+    <div class="topbar">
+      <div class="status">
+        <span>CINTURA</span><b id="seatStatus">NO</b>
+        <span>LUCI</span><b id="lightStatus">SPENTE</b>
+        <span>FRECCE</span><b id="turnStatus">—</b>
+      </div>
+    </div>
+    <div class="lesson">
+      <strong id="lessonTitle">LEZIONE 1 · Preparazione alla partenza</strong>
+      <span id="lessonText">Allaccia la cintura, accendi il motore, scegli D e togli il freno a mano.</span>
+    </div>
+    <div class="traffic-light" aria-label="Semaforo">
+      <div class="bulb red on" id="redLight"></div>
+      <div class="bulb amber" id="amberLight"></div>
+      <div class="bulb green" id="greenLight"></div>
+    </div>
+    <div class="hud-top-center">
+      <div class="nav-arrow">
+        <div class="route-name" id="routeName">Percorso 1 · Centro città</div>
+        <span class="nav-symbol" id="navSymbol">⬆️</span><b id="navText">Prosegui diritto · svolta tra 500 m · traguardo 5,0 km</b>
+        <div class="route-progress"><span id="routeProgress"></span></div>
+      </div>
+      <div class="warning" id="message">Prima di partire: allaccia la cintura.</div>
+    </div>
+    <div class="finish-banner" id="finishBanner">
+      <strong>🏁 TRAGUARDO!</strong>
+      <span id="finishText">Percorso completato correttamente.</span>
+      <div class="finish-actions">
+        <button type="button" id="quizRouteBtn">📘 QUIZ DEL PERCORSO</button>
+        <button type="button" id="nextRouteBtn">SCEGLI UN ALTRO PERCORSO</button>
+      </div>
+    </div>
+    <button type="button" class="park-exit" id="exitParkBtn">✖️ ESCI DALL’ESERCIZIO</button>
+    <div class="finish-banner" id="parkBanner">
+      <strong>🅿️ PARCHEGGIO RIUSCITO!</strong>
+      <span>Ottimo lavoro, sei parcheggiata correttamente.</span>
+      <div class="finish-actions">
+        <button type="button" id="parkRetryBtn">RIPROVA</button>
+        <button type="button" id="parkExitBtn">TORNA A GUIDARE</button>
+      </div>
+    </div>
+    <div class="phone-drive" aria-label="Comandi di guida per telefono">
+      <div class="phone-left-dock">
+        <div class="phone-quick">
+          <button type="button" class="phone-quick-btn" id="phoneLeftBtn">⬅️</button>
+          <button type="button" class="phone-quick-btn" id="phoneHornBtn">📣</button>
+          <button type="button" class="phone-quick-btn" id="phoneRightBtn">➡️</button>
+        </div>
+        <div class="phone-pedals">
+          <button class="phone-pedal brake" id="phoneBrake">A<br>FRENO</button>
+          <button class="phone-pedal gas" id="phoneGas">D<br>GAS</button>
+          <button type="button" class="phone-pedal reverse" id="phoneReverse">R<br>RETRO</button>
+        </div>
+      </div>
+      <div class="phone-steer" id="phoneSteer">
+        <div class="phone-track"></div><div class="phone-knob" id="phoneKnob"></div>
+      </div>
+    </div>
+    <div class="dashboard">
+      <div class="cluster">
+        <div class="gauge"><div><b id="speed">0</b><small>km/h</small></div></div>
+        <div class="gear" id="gearDisplay">P</div>
+        <div class="gauge"><div><b id="rpm">0</b><small>giri x1000</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" class="commands-toggle" id="commandsToggle">MENU</button>
+  <div class="controls-backdrop" id="controlsBackdrop"></div>
+  <section class="controls">
+    <div class="control-panel wheel-box wheel-panel">
+      <div class="panel-title" style="position:absolute;top:7px">Volante · H sinistra · K destra</div>
+      <div id="wheel" role="slider" aria-label="Volante" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+        <div class="wheel-center">GUIDA</div>
+      </div>
+      <button class="steer-key left" id="steerLeft">H<br>←</button>
+      <button class="steer-key right" id="steerRight">K<br>→</button>
+    </div>
+
+    <div class="control-panel command-panel">
+      <div class="panel-title">Comandi della macchina</div>
+      <div class="buttons">
+        <button class="cmd" id="backQrBtn"><span class="icon">🏠</span>SCHERMATA INIZIALE</button>
+        <button class="cmd danger" id="seatBtn"><span class="icon">🔒</span>CINTURA</button>
+        <button class="cmd" id="engineBtn"><span class="icon">🔑</span><span id="engineLabel">ACCENSIONE</span></button>
+        <button class="cmd warn active" id="handbrakeBtn"><span class="icon">Ⓟ</span>FRENO MANO</button>
+        <button class="cmd" id="gearBtn"><span class="icon">D</span>MARCIA D/R</button>
+        <button class="cmd" id="lightsBtn"><span class="icon">💡</span>LUCI</button>
+        <button class="cmd warn" id="leftBtn"><span class="icon">⬅️</span>FRECCIA SX</button>
+        <button class="cmd warn" id="rightBtn"><span class="icon">➡️</span>FRECCIA DX</button>
+        <button class="cmd" id="hornBtn"><span class="icon">📣</span>CLACSON</button>
+        <button class="cmd" id="wiperBtn"><span class="icon">🌧️</span>TERGICRISTALLI</button>
+        <button class="cmd" id="helpBtn"><span class="icon">❓</span>ISTRUZIONI</button>
+        <button class="cmd active" id="routesBtn"><span class="icon">🗺️</span>20 PERCORSI</button>
+        <button class="cmd" id="quizBtn"><span class="icon">📘</span>QUIZ PATENTE</button>
+        <button class="cmd" id="carBtn"><span class="icon">🚗</span>LA MIA AUTO</button>
+        <button class="cmd active" id="voiceBtn"><span class="icon">🗣️</span>VOCE GUIDA</button>
+        <button class="cmd" id="progressBtn"><span class="icon">📊</span>PROGRESSI</button>
+        <button class="cmd" id="parkBtn"><span class="icon">🅿️</span>PARCHEGGIO</button>
+        <button class="cmd active" id="viewBtn"><span class="icon">📷</span><span id="viewLabel">VISTA DAL VOLANTE</span></button>
+      </div>
+    </div>
+
+    <div class="control-panel pedal-panel">
+      <div class="panel-title">Pedali · tieni premuto A oppure D</div>
+      <div class="pedals">
+        <button class="pedal brake" id="brakeBtn">A<br>FRENO</button>
+        <button class="pedal gas" id="gasBtn">D<br>GAS</button>
+      </div>
+    </div>
+  </section>
+</div>
+<button type="button" class="app-credit" onclick="openLegal()">Fatto da Sandra.M · Privacy · Cookie · Copyright</button>
+
+<div class="route-modal" id="routeModal" role="dialog" aria-modal="true" aria-labelledby="routeTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="routeTitle">Scegli uno dei 20 percorsi in città</h2>
+      <button class="route-close" id="routeClose">CHIUDI</button>
+    </div>
+    <div class="route-grid" id="routeGrid"></div>
+  </div>
+</div>
+
+<div class="route-modal" id="carModal" role="dialog" aria-modal="true" aria-labelledby="carTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="carTitle">Scegli la tua automobile</h2>
+      <button class="route-close" id="carClose">CHIUDI</button>
+    </div>
+    <div class="car-config">
+      <div class="car-preview" id="carPreview">
+        <div class="car-body"><span class="car-lamp left"></span><span class="car-lamp right"></span></div>
+      </div>
+      <div>
+        <div class="panel-title" style="text-align:left">Modello</div>
+        <div class="model-options">
+          <button class="model-btn selected" data-model="city">CITY CAR</button>
+          <button class="model-btn" data-model="sedan">BERLINA</button>
+          <button class="model-btn" data-model="suv">SUV</button>
+        </div>
+        <div class="panel-title" style="text-align:left">Colore</div>
+        <div class="color-options" id="colorOptions">
+          <button class="color-btn selected" data-color="#ef3340" style="background:#ef3340" aria-label="Rosso"></button>
+          <button class="color-btn" data-color="#2788e6" style="background:#2788e6" aria-label="Blu"></button>
+          <button class="color-btn" data-color="#f4f4f0" style="background:#f4f4f0" aria-label="Bianco"></button>
+          <button class="color-btn" data-color="#1d2329" style="background:#1d2329" aria-label="Nero"></button>
+          <button class="color-btn" data-color="#d8a51e" style="background:#d8a51e" aria-label="Giallo"></button>
+          <button class="color-btn" data-color="#55a96d" style="background:#55a96d" aria-label="Verde"></button>
+        </div>
+        <p class="car-note" id="carDescription">City car: compatta, facile da manovrare e adatta alla città.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="route-modal" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="quizTitle">Quiz patente B</h2>
+      <button class="route-close" id="quizClose">CHIUDI</button>
+    </div>
+    <div id="quizBody"></div>
+    
+  </div>
+</div>
+
+<div class="route-modal" id="progressModal" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="progressTitle">I tuoi progressi</h2>
+      <button class="route-close" id="progressClose">CHIUDI</button>
+    </div>
+    <div id="progressBody"></div>
+  </div>
+</div>
+
+<div class="route-modal" id="parkModal" role="dialog" aria-modal="true" aria-labelledby="parkTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="parkTitle">Scegli un esercizio di parcheggio</h2>
+      <button class="route-close" id="parkClose">CHIUDI</button>
+    </div>
+    <div class="route-grid">
+      <button type="button" class="route-choice" id="parkBayChoice">
+        <b>🅿️ Parcheggio in area</b>
+        <span>Entra nell’area delimitata e allinea l’auto dentro le righe.</span>
+      </button>
+      <button type="button" class="route-choice" id="parkParallelChoice">
+        <b>↔️ Parcheggio a esse</b>
+        <span>Manovra tra due auto parcheggiate senza toccarle.</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="route-modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="helpTitle">Come si guida</h2>
+      <button class="route-close" id="helpClose">CHIUDI</button>
+    </div>
+    <table class="start-checks help-table">
+      <thead><tr><th>Comando</th><th>Cosa fa</th><th>Come si usa</th></tr></thead>
+      <tbody>
+        <tr><td>🔒 Cintura</td><td>Allacciala prima di partire</td><td>Pulsante CINTURA</td></tr>
+        <tr><td>🔑 Accensione</td><td>Avvia il motore</td><td>Pulsante ACCENSIONE</td></tr>
+        <tr><td>D · Marcia</td><td>Metti la marcia D (solo da fermo)</td><td>Pulsante MARCIA D/R</td></tr>
+        <tr><td>Ⓟ Freno a mano</td><td>Disinseriscilo prima di muoverti</td><td>Pulsante FRENO MANO</td></tr>
+        <tr><td>🚗 Volante</td><td>Gira l’auto</td><td><span class="key-pill">H</span> sinistra · <span class="key-pill">K</span> destra</td></tr>
+        <tr><td>⛽ Gas</td><td>Accelera</td><td><span class="key-pill">D</span> oppure pedale GAS</td></tr>
+        <tr><td>🛑 Freno</td><td>Rallenta e ti fermi</td><td><span class="key-pill">A</span> oppure pedale FRENO</td></tr>
+        <tr><td>⬅️➡️ Frecce</td><td>Segnala la svolta prima di girare</td><td>FRECCIA SX / FRECCIA DX</td></tr>
+        <tr><td>💡 Luci</td><td>Accende i fari</td><td>Pulsante LUCI</td></tr>
+        <tr><td>🌧️ Tergicristalli</td><td>Pulisce il parabrezza dalla pioggia</td><td>Pulsante TERGICRISTALLI</td></tr>
+        <tr><td>📣 Clacson</td><td>Avvisa gli altri, es. un pedone che attraversa</td><td>Pulsante CLACSON</td></tr>
+        <tr><td>🅿️ Parcheggio</td><td>Esercizio di parcheggio in area o a esse</td><td>Pulsante PARCHEGGIO</td></tr>
+        <tr><td>📷 Vista</td><td>Cambia tra vista dal volante e vista da dietro</td><td>Pulsante VISTA DAL VOLANTE</td></tr>
+        <tr><td>📘 Quiz</td><td>Domande di teoria della patente</td><td>Pulsante QUIZ PATENTE</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="route-modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+  <div class="route-card">
+    <div class="route-head">
+      <h2 id="legalTitle">Privacy, Cookie e Copyright</h2>
+      <button class="route-close" id="legalClose">CHIUDI</button>
+    </div>
+    <div class="legal-copy">
+      <h3>Privacy</h3>
+      <p>Scuola Guida 2026.0 non richiede registrazione e non raccoglie nome, indirizzo, posizione, contatti o altri dati personali. I progressi dei quiz restano memorizzati soltanto sul dispositivo dell’utente.</p>
+      <h3>Cookie e memoria locale</h3>
+      <p>L’app non usa cookie pubblicitari o di profilazione. Utilizza esclusivamente la memoria locale del dispositivo per conservare i risultati dei quiz. I collegamenti a siti esterni sono soggetti alle informative dei rispettivi gestori.</p>
+      <h3>Copyright</h3>
+      <p>© 2026 Sandra.M. Applicazione “Scuola Guida 2026.0”. Tutti i diritti sul progetto originale sono riservati. I componenti di terze parti mantengono le rispettive licenze e attribuzioni.</p>
+      <p><strong>Fatto da Sandra.M</strong></p>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+const canvas = document.getElementById('city');
+const ctx = canvas.getContext('2d');
+const wheel = document.getElementById('wheel');
+const state = {
+  engine:false, seatbelt:false, handbrake:true, lights:false, wipers:false,
+  gear:'P', indicator:0, gas:false, brake:false, speed:0, steering:0,
+  distance:0, laneOffset:.46, trafficPhase:0, hornUntil:0, route:0, routeStart:0,
+  carModel:'city',carColor:'#ef3340',routeCompleted:false,voice:true,lastVoiceKey:'',started:false,
+  raining:false,rainClock:0
+};
+let audioCtx = null;
+let engineOscillator = null;
+let engineGain = null;
+let lastIndicatorTick = 0;
+let lastBrakeNoise = 0;
+let dragging = false;
+let wheelAngle = 0;
+let lastPointerX = 0;
+let lastTime = performance.now();
+
+const zigzagTitle=document.getElementById('zigzagTitle');
+[...'SCUOLA GUIDA 2026'].forEach((letter,index)=>{
+  const span=document.createElement('span');
+  span.textContent=letter===' '?'\u00a0':letter;
+  span.style.setProperty('--zx',(index%2?1:-1)*(35+Math.random()*65)+'px');
+  span.style.setProperty('--zy',(index%3?1:-1)*(35+Math.random()*55)+'px');
+  span.style.setProperty('--zr',(index%2?1:-1)*(15+Math.random()*28)+'deg');
+  span.style.setProperty('--zd',(index*.045)+'s');
+  zigzagTitle.appendChild(span);
+});
+document.getElementById('startCord').onclick=()=>{
+  document.getElementById('startScreen').classList.add('open');
+};
+if(new URLSearchParams(location.search).has('guida')){
+  state.started=true;
+  document.getElementById('startScreen').classList.add('hidden');
+}
+document.getElementById('startGo').onclick=()=>{
+  const button=document.getElementById('startGo');
+  const label=document.getElementById('startGoText');
+  if(button.dataset.running)return;
+  button.dataset.running='1';
+  state.started=true;state.lastVoiceKey='';
+  speakNavigation('Ti do il benvenuto in Scuola Guida 2026. Allaccia la cintura e prepara la macchina.');
+  let value=0;
+  const timer=setInterval(()=>{
+    value=Math.min(100,value+5);
+    button.style.setProperty('--progress',(value*3.6)+'deg');
+    label.innerHTML='AVVIA<br>'+value+'%';
+    if(value===100){
+      clearInterval(timer);button.classList.add('done');label.innerHTML='✓<br>PRONTO';
+      setTimeout(()=>{
+        document.getElementById('startScreen').classList.add('hidden');
+      },450);
+    }
+  },35);
+};
+function openLegal(){document.getElementById('legalModal').classList.add('open')}
+document.getElementById('legalClose').onclick=()=>document.getElementById('legalModal').classList.remove('open');
+
+const routes = [
+  {name:'Centro città',desc:'Incroci, semafori e attraversamenti',steps:[['⬆️','Prosegui diritto verso il centro'],['➡️','Svolta a destra dopo il semaforo'],['⬅️','Svolta a sinistra in Piazza Municipio'],['🏁','Arrivo nel centro città']]},
+  {name:'Stazione ferroviaria',desc:'Corsie urbane e zona di sosta',steps:[['⬆️','Segui Viale della Repubblica'],['⬅️','Svolta a sinistra alla rotonda'],['➡️','Entra nella corsia della stazione'],['🏁','Accosta nell’area partenze']]},
+  {name:'Ospedale',desc:'Precedenze e accesso di emergenza',steps:[['➡️','Svolta a destra in Via Salute'],['⬆️','Prosegui rispettando il limite 30'],['⬅️','Svolta a sinistra dopo la farmacia'],['🏁','Arrivo al parcheggio ospedale']]},
+  {name:'Scuola',desc:'Zona 30 e attraversamenti pedonali',steps:[['⬆️','Prosegui verso la zona scolastica'],['⚠️','Rallenta: attraversamento pedonale'],['➡️','Svolta a destra davanti alla scuola'],['🏁','Fermati nell’area consentita']]},
+  {name:'Ufficio postale',desc:'Senso unico e parcheggio',steps:[['⬅️','Prendi la prima strada a sinistra'],['⬆️','Continua nel senso unico'],['➡️','Svolta a destra dopo la banca'],['🅿️','Parcheggia vicino all’ufficio postale']]},
+  {name:'Supermercato',desc:'Rotatoria e parcheggio a pettine',steps:[['⬆️','Prosegui fino alla rotatoria'],['↻','Prendi la seconda uscita'],['➡️','Entra nel parcheggio a destra'],['🅿️','Esegui il parcheggio a pettine']]},
+  {name:'Municipio',desc:'Centro storico e zona pedonale',steps:[['⬅️','Svolta a sinistra al prossimo incrocio'],['⚠️','Rallenta vicino alla zona pedonale'],['➡️','Segui la deviazione a destra'],['🏁','Arrivo davanti al Municipio']]},
+  {name:'Zona industriale',desc:'Strada larga e mezzi pesanti',steps:[['⬆️','Mantieni la corsia sulla strada principale'],['⚠️','Attenzione ai mezzi pesanti'],['➡️','Svolta a destra in Via dell’Industria'],['🏁','Arrivo al cancello aziendale']]},
+  {name:'Centro commerciale',desc:'Doppia corsia e grande rotatoria',steps:[['⬆️','Procedi sulla corsia di destra'],['↻','Alla rotatoria prendi la terza uscita'],['⬅️','Entra nel parcheggio a sinistra'],['🅿️','Cerca un posto libero']]},
+  {name:'Parco pubblico',desc:'Ciclisti, pedoni e limite 30',steps:[['➡️','Svolta a destra verso il parco'],['⚠️','Dai precedenza alla pista ciclabile'],['⬆️','Continua a velocità ridotta'],['🏁','Accosta vicino all’ingresso']]},
+  {name:'Aeroporto',desc:'Tangenziale e corsie di uscita',steps:[['⬆️','Segui le indicazioni Aeroporto'],['➡️','Immettiti nella corsia di destra'],['➡️','Prendi l’uscita Terminal'],['🏁','Arrivo area partenze']]},
+  {name:'Autostazione',desc:'Corsie riservate e autobus',steps:[['⬅️','Svolta a sinistra in Via Trasporti'],['⚠️','Non entrare nella corsia autobus'],['➡️','Segui l’accesso visitatori'],['🏁','Arrivo autostazione']]},
+  {name:'Biblioteca',desc:'Strade strette e precedenza a destra',steps:[['⬆️','Entra nel quartiere residenziale'],['⚠️','Dai precedenza a destra'],['⬅️','Svolta a sinistra dopo la piazza'],['🏁','Arrivo alla biblioteca']]},
+  {name:'Palazzetto sportivo',desc:'Traffico intenso e parcheggio',steps:[['➡️','Prendi Viale dello Sport'],['⬆️','Mantieni la distanza di sicurezza'],['⬅️','Svolta al cartello Parcheggio'],['🅿️','Parcheggia negli spazi indicati']]},
+  {name:'Mercato',desc:'Pedoni, bancarelle e strada stretta',steps:[['⬅️','Svolta verso Piazza Mercato'],['⚠️','Procedi a passo d’uomo'],['➡️','Segui l’uscita obbligatoria'],['🏁','Fermati dopo la piazza']]},
+  {name:'Collina',desc:'Salita, discesa e tornanti',steps:[['⬆️','Inizia la salita senza perdere velocità'],['⬅️','Affronta il tornante a sinistra'],['➡️','Affronta il tornante a destra'],['🏁','Arrivo al punto panoramico']]},
+  {name:'Quartiere residenziale',desc:'Precedenze e bambini',steps:[['➡️','Entra nella zona residenziale'],['⚠️','Velocità massima 30 km/h'],['⬅️','Dai precedenza e svolta a sinistra'],['🏁','Arrivo in Via dei Tigli']]},
+  {name:'Distributore',desc:'Cambio corsia e ingresso sicuro',steps:[['⬆️','Prosegui sulla strada principale'],['➡️','Metti la freccia e passa a destra'],['➡️','Entra lentamente nel distributore'],['🏁','Fermati vicino alla pompa']]},
+  {name:'Parcheggio multipiano',desc:'Rampe e spazi stretti',steps:[['⬅️','Svolta verso il parcheggio'],['⬆️','Sali sulla rampa lentamente'],['➡️','Segui la corsia del primo piano'],['🅿️','Parcheggia in retromarcia']]},
+  {name:'Esame completo',desc:'Percorso misto deciso dall’istruttore',steps:[['⬆️','Parti quando è sicuro'],['➡️','Prima svolta a destra'],['↻','Rotatoria: seconda uscita'],['🅿️','Concludi con un parcheggio parallelo']]}
+];
+const ROUTE_LENGTH=5000;
+const MANEUVER_DISTANCE=500;
+const FINISH_APPROACH=300;
+
+const trafficCars = [
+  {position:150,lane:.46,speed:32,color:'#2f78d0'},
+  {position:330,lane:-.44,speed:46,color:'#ededeb'},
+  {position:520,lane:.44,speed:27,color:'#e0a21c'},
+  {position:720,lane:-.46,speed:52,color:'#33404b'},
+  {position:980,lane:.42,speed:38,color:'#a83743'},
+  {position:1280,lane:-.43,speed:56,color:'#59a56b'}
+];
+
+const routeTopics=[
+  'semafori','sosta','precedenza','pedoni','parcheggio','rotatorie','pedoni','precedenza',
+  'rotatorie','pedoni','segnaletica','segnaletica','precedenza','parcheggio','pedoni','salita',
+  'precedenza','segnaletica','parcheggio','misto'
+];
+const quizBank={
+  semafori:[
+    {q:'Al semaforo con luce gialla lampeggiante devi:',a:['Fermarti sempre','Procedere con prudenza, dando comunque la precedenza','Accelerare per liberare l’incrocio','Suonare il clacson prima di passare'],c:1,e:'Il giallo lampeggiante invita alla massima prudenza, non impone l’arresto.'},
+    {q:'La luce gialla fissa del semaforo indica che:',a:['Puoi accelerare per passare','Devi fermarti se puoi farlo in sicurezza, altrimenti liberare l’incrocio','Equivale al verde','Devi suonare il clacson'],c:1,e:'Il giallo prepara all’arresto: ci si ferma se si può farlo senza pericolo.'},
+    {q:'In un incrocio con semaforo spento o guasto devi comportarti come se:',a:['Avessi sempre la precedenza','Non ci fosse alcuna regola','Valessero le regole ordinarie di precedenza (e i segnali di stop/dare precedenza presenti)','Dovessi fermarti sempre per un minuto'],c:2,e:'In assenza di indicazioni funzionanti valgono le regole generali di precedenza.'},
+    {q:'Con il verde acceso, puoi svoltare a destra anche se un pedone sta già attraversando?',a:['Sì, sempre','No, devi dare la precedenza al pedone che sta già attraversando','Solo se suoni il clacson','Solo di notte'],c:1,e:'Il pedone che ha iniziato l’attraversamento ha sempre la precedenza sulla svolta.'},
+    {q:'Semaforo con freccia verde accesa insieme alla luce rossa: cosa significa?',a:['Puoi procedere solo nella direzione indicata dalla freccia','Devi fermarti comunque','È un guasto, ignora il segnale','Puoi girare in qualsiasi direzione'],c:0,e:'La freccia verde autorizza il movimento solo in quella direzione, il resto resta vietato.'}
+  ],
+  precedenza:[
+    {q:'In un incrocio senza alcuna segnalazione, chi ha la precedenza?',a:['Chi arriva da sinistra','Chi arriva da destra','Chi è più veloce','Chi suona prima il clacson'],c:1,e:'In assenza di segnali vale la regola della precedenza a destra.'},
+    {q:'Al segnale di STOP devi:',a:['Fermarti solo se c’è traffico','Fermarti sempre, poi ripartire quando è sicuro','Rallentare senza fermarti','Fermarti solo di notte'],c:1,e:'Lo STOP impone l’arresto totale, indipendentemente dal traffico presente.'},
+    {q:'Il segnale “dare precedenza” (triangolo con punta in giù) impone di:',a:['Fermarsi sempre anche se la strada è libera','Dare la precedenza ai veicoli della strada che si incrocia, senza obbligo di arresto se libera','Suonare il clacson','Accendere gli abbaglianti'],c:1,e:'Non è un obbligo di arresto: ci si ferma solo se serve per dare la precedenza.'},
+    {q:'Chi deve dare la precedenza quando un veicolo esce da un passo carrabile su strada?',a:['Chi è sulla strada principale','Chi esce dal passo carrabile','Si decide a turno','Chi è più grande'],c:1,e:'Chi si immette da un accesso privato deve sempre dare la precedenza ai veicoli sulla strada.'},
+    {q:'Due veicoli si incontrano in salita su una strada stretta: chi ha generalmente la precedenza?',a:['Il veicolo in discesa','Il veicolo in salita','Il più veloce','Il più grande'],c:1,e:'Chi sale ha la precedenza perché è più difficile ripartire in salita.'}
+  ],
+  rotatorie:[
+    {q:'Nelle rotatorie, in generale, chi ha la precedenza?',a:['Chi entra','Chi è già in rotatoria','Chi viene da destra sempre','Chi ha il motore più potente'],c:1,e:'Chi è già dentro la rotatoria ha la precedenza su chi vuole entrare.'},
+    {q:'Prima di entrare in rotatoria devi:',a:['Accelerare per inserirti velocemente','Guardare a sinistra e dare la precedenza a chi è già in rotatoria','Suonare il clacson','Fermarti sempre anche se è libera'],c:1,e:'Si entra solo quando la rotatoria è libera dal lato da cui arrivano i veicoli già in movimento.'},
+    {q:'In rotatoria, per uscire, devi:',a:['Mettere la freccia destra prima dell’uscita','Non serve alcuna segnalazione','Sterzare bruscamente senza freccia','Fermarti sempre prima di uscire'],c:0,e:'La freccia destra segnala per tempo agli altri l’intenzione di uscire.'},
+    {q:'Se devi percorrere quasi tutta la rotatoria (ultima uscita) e ci sono più corsie, quale conviene impegnare?',a:['La corsia esterna destra','La corsia interna sinistra','È indifferente','La corsia centrale sempre'],c:1,e:'La corsia interna evita di dover attraversare altre corsie durante il giro.'},
+    {q:'All’interno della rotatoria è consentito il sorpasso?',a:['Sì, sempre','No, generalmente non è consentito','Solo ai mezzi pesanti','Solo di notte'],c:1,e:'Il sorpasso in rotatoria è generalmente vietato per la sicurezza di tutti.'}
+  ],
+  parcheggio:[
+    {q:'Le strisce blu sulle strade indicano:',a:['Parcheggio gratuito senza limiti','Parcheggio a pagamento','Divieto di parcheggio','Parcheggio riservato ai residenti sempre gratuito'],c:1,e:'Le strisce blu segnalano stalli a pagamento (salvo eccezioni indicate).'},
+    {q:'Le strisce gialle indicano generalmente:',a:['Parcheggio riservato (es. disabili, forze dell’ordine) o divieto','Parcheggio libero e gratuito','Parcheggio a pagamento per tutti','Solo carico e scarico merci'],c:0,e:'Il giallo indica stalli riservati a categorie specifiche o soggetti a divieto.'},
+    {q:'Nel parcheggio “a pettine” l’auto va posizionata:',a:['Parallela al marciapiede','Ad angolo, seguendo le strisce disegnate a terra','In qualsiasi modo','Solo in retromarcia'],c:1,e:'Le strisce a pettine indicano l’angolazione corretta di ingresso allo stallo.'},
+    {q:'Prima di aprire la portiera dopo aver parcheggiato devi:',a:['Aprirla subito senza controllare','Controllare che non arrivino pedoni, ciclisti o veicoli','Suonare il clacson','Accendere sempre le luci di emergenza'],c:1,e:'Un controllo prima di aprire evita di colpire chi sopraggiunge.'},
+    {q:'È corretto parcheggiare in doppia fila?',a:['Sì, se per pochi minuti','No, è vietato: crea intralcio ed è pericoloso','Sì, se accendi le luci di emergenza','Sì, solo di notte'],c:1,e:'La doppia fila resta un divieto anche se ci si allontana per poco tempo.'}
+  ],
+  pedoni:[
+    {q:'Vicino alle strisce pedonali, con un pedone in attesa di attraversare, devi:',a:['Accelerare per passare prima','Rallentare e, se necessario, fermarti per farlo attraversare','Suonare il clacson per farlo desistere','Ignorarlo se non è ancora sulla strada'],c:1,e:'Il pedone in attesa alle strisce va sempre fatto attraversare in sicurezza.'},
+    {q:'Nelle zone 30 il limite di velocità serve principalmente a:',a:['Far risparmiare carburante','Aumentare la sicurezza di pedoni e ciclisti in aree residenziali o scolastiche','Evitare multe','Ridurre il traffico'],c:1,e:'A 30 km/h lo spazio di frenata e i tempi di reazione tutelano meglio chi è più vulnerabile.'},
+    {q:'Vicino a una scuola, in presenza di attraversamento pedonale, devi:',a:['Prestare massima attenzione e rallentare','Suonare il clacson per avvisare i bambini','Accelerare per liberare la zona','Non serve alcuna precauzione particolare'],c:0,e:'Nelle zone scolastiche il rischio di attraversamenti improvvisi è più alto.'},
+    {q:'Puoi superare un autobus fermo alla fermata con le porte aperte?',a:['Sì, sempre a velocità moderata','No: occorre attendere o procedere con estrema cautela per i pedoni che scendono','Sì, se suoni il clacson','Sì, solo se l’autobus è vuoto'],c:1,e:'I passeggeri che scendono possono attraversare senza guardare: massima prudenza.'},
+    {q:'Un pedone su una strada senza marciapiede dove dovrebbe camminare?',a:['Al centro della strada','Sul lato sinistro, in senso contrario al traffico','Sul lato destro sempre','Dove preferisce'],c:1,e:'Camminare in senso contrario al traffico permette di vedere i veicoli in arrivo.'}
+  ],
+  segnaletica:[
+    {q:'Il segnale triangolare con il punto esclamativo indica:',a:['Divieto generico','Pericolo generico, richiede attenzione','Obbligo di svolta','Fine di ogni divieto'],c:1,e:'È il segnale di pericolo generico, usato quando non esiste un simbolo specifico.'},
+    {q:'I segnali circolari di colore blu indicano generalmente:',a:['Divieto','Obbligo (es. direzione obbligatoria, percorso ciclabile)','Pericolo','Precedenza'],c:1,e:'Il blu è il colore tipico dei segnali di obbligo e di indicazione.'},
+    {q:'I segnali circolari con bordo rosso indicano generalmente:',a:['Obbligo','Divieto','Indicazione','Pericolo'],c:1,e:'Il cerchio con bordo rosso è la forma classica dei segnali di divieto.'},
+    {q:'Il segnale di “senso unico” indica che nella strada:',a:['Si può circolare solo in una direzione','Si può circolare in entrambe le direzioni','È vietato l’accesso a tutti','È obbligatorio svoltare'],c:0,e:'Il senso unico vieta la circolazione nella direzione opposta a quella indicata.'},
+    {q:'I cartelli di colore marrone indicano di solito:',a:['Divieti','Indicazioni turistiche o di interesse culturale','Obblighi','Pericoli'],c:1,e:'Il marrone è riservato alla segnaletica turistica e di interesse storico-culturale.'}
+  ],
+  salita:[
+    {q:'In salita, prima di ripartire da fermo, è utile:',a:['Usare il freno a mano per evitare di scivolare all’indietro mentre accosti gas e frizione','Tenere il piede sul freno destro fino all’ultimo istante','Metter la retromarcia','Spegnere il motore'],c:0,e:'Il freno di stazionamento evita l’indietreggiamento durante la fase di partenza.'},
+    {q:'In discesa, per controllare la velocità senza scaldare troppo i freni, è utile:',a:['Usare una marcia bassa (freno motore)','Tenere sempre la folle','Spegnere il motore','Frenare solo con il freno a mano'],c:0,e:'Il freno motore aiuta a contenere la velocità senza affidarsi solo ai freni.'},
+    {q:'Su un tornante in salita con scarsa visibilità devi:',a:['Accelerare per superare velocemente il tratto','Tenere la propria carreggiata, moderare la velocità e prestare attenzione','Tagliare la curva se non arriva nessuno','Spegnere le luci per vedere meglio'],c:1,e:'La scarsa visibilità richiede prudenza e il rispetto rigoroso della propria corsia.'},
+    {q:'Su una strada di montagna stretta, chi generalmente deve favorire il passaggio incrociando un mezzo pesante?',a:['Il veicolo più leggero e manovrabile','Il mezzo pesante sempre','Chi arriva da destra','Nessuno, si decide col clacson'],c:0,e:'Chi ha un veicolo più maneggevole può accostare più facilmente per lasciar passare.'},
+    {q:'Perché è importante non tenere inutilmente la frizione a metà in salita?',a:['Per risparmiare benzina','Per evitare di consumarla e perdere il controllo della partenza','Per far rumore','Non ha alcuna importanza'],c:1,e:'Un uso prolungato e scorretto della frizione la usura e rende la partenza meno controllata.'}
+  ],
+  sosta:[
+    {q:'La differenza tra sosta e fermata è che la sosta:',a:['È sempre vietata','È la sospensione della marcia con possibilità di allontanarsi dal veicolo','Dura sempre solo pochi secondi','Richiede sempre il pagamento'],c:1,e:'Nella sosta il conducente può allontanarsi; nella fermata resta nei pressi del veicolo.'},
+    {q:'In prossimità di un incrocio, a quale distanza minima è generalmente vietato sostare?',a:['Nessuna distanza minima','A meno di 5 metri dall’intersezione','Solo se c’è il vigile','È sempre consentito'],c:1,e:'Sostare troppo vicino all’incrocio riduce la visibilità e la sicurezza per tutti.'},
+    {q:'È consentito sostare sulle strisce pedonali o in modo da ostacolarle?',a:['Sì, se per poco tempo','No, è vietato','Sì, di notte','Sì, se non ci sono pedoni in quel momento'],c:1,e:'Le strisce pedonali devono restare sempre libere per chi attraversa.'},
+    {q:'Le luci di emergenza (quattro frecce) durante una sosta imprevista servono a:',a:['Decorare il veicolo','Segnalare agli altri utenti una situazione di pericolo o sosta non prevista','Sostituire il triangolo','Accendere i fari anteriori'],c:1,e:'Avvisano chi arriva che il veicolo è fermo in una condizione non abituale.'},
+    {q:'Parcheggiare davanti a un passo carrabile è:',a:['Consentito sempre','Vietato, perché ostacola l’accesso','Consentito se per pochi minuti','Consentito solo di giorno'],c:1,e:'Il passo carrabile deve restare sempre libero per chi deve entrare o uscire.'}
+  ]
+};
+const quizState={questions:[],index:0,correct:0,topic:''};
+function shuffleArray(list){
+  const copy=list.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function pickQuizQuestions(topic,count){
+  const pool=(topic==='misto'||!quizBank[topic])?Object.values(quizBank).flat():quizBank[topic];
+  return shuffleArray(pool).slice(0,Math.min(count,pool.length));
+}
+function loadQuizProgress(){
+  try{
+    const raw=localStorage.getItem('sg2026_quiz');
+    if(raw)return JSON.parse(raw);
+  }catch(e){}
+  return {topics:{},totalAsked:0,totalCorrect:0,history:[]};
+}
+function saveQuizResult(topic,total,correct){
+  const data=loadQuizProgress();
+  if(!data.topics[topic])data.topics[topic]={asked:0,correct:0,best:0};
+  data.topics[topic].asked+=total;
+  data.topics[topic].correct+=correct;
+  data.topics[topic].best=Math.max(data.topics[topic].best,Math.round(correct/total*100));
+  data.totalAsked+=total;data.totalCorrect+=correct;
+  data.history.unshift({date:new Date().toLocaleDateString('it-IT'),topic,correct,total});
+  data.history=data.history.slice(0,15);
+  localStorage.setItem('sg2026_quiz',JSON.stringify(data));
+}
+function startQuiz(topic,count){
+  quizState.questions=pickQuizQuestions(topic,count);
+  quizState.index=0;quizState.correct=0;quizState.topic=topic;
+  document.getElementById('quizModal').classList.add('open');
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  const body=document.getElementById('quizBody');
+  if(quizState.index>=quizState.questions.length){
+    saveQuizResult(quizState.topic,quizState.questions.length,quizState.correct);
+    const pct=Math.round(quizState.correct/quizState.questions.length*100);
+    const comment=pct>=80?'Ottimo lavoro! Sei pronta su questo argomento.':pct>=50?'Buon lavoro, ripassa ancora qualche punto.':'Ripassa questo argomento prima di riprovare.';
+    body.innerHTML=`<div class="quiz-result">
+      <div class="quiz-score-big">${quizState.correct}/${quizState.questions.length}</div>
+      <p>${comment}</p>
+      <button type="button" class="route-choice" id="quizRetryBtn" style="text-align:center">RIPROVA</button>
+    </div>`;
+    document.getElementById('quizRetryBtn').onclick=()=>startQuiz(quizState.topic,quizState.questions.length);
+    speakNavigation('Quiz completato. Punteggio '+quizState.correct+' su '+quizState.questions.length+'.');
+    return;
+  }
+  const question=quizState.questions[quizState.index];
+  body.innerHTML=`
+    <div class="quiz-progress-label">Domanda ${quizState.index+1} di ${quizState.questions.length}</div>
+    <div class="quiz-question">${question.q}</div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>`;
+  const optionsBox=document.getElementById('quizOptions');
+  question.a.forEach((text,i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='quiz-option';button.textContent=text;
+    button.onclick=()=>answerQuiz(i);
+    optionsBox.appendChild(button);
+  });
+}
+function answerQuiz(i){
+  const question=quizState.questions[quizState.index];
+  const buttons=document.querySelectorAll('#quizOptions .quiz-option');
+  buttons.forEach(button=>button.disabled=true);
+  buttons[i].classList.add(i===question.c?'correct':'wrong');
+  if(i!==question.c)buttons[question.c].classList.add('correct');
+  const feedback=document.getElementById('quizFeedback');
+  const correct=i===question.c;
+  if(correct){quizState.correct++;beep(700,.1);feedback.textContent='✅ Corretto! '+question.e;feedback.classList.add('good')}
+  else{beep(220,.18,'square');feedback.textContent='❌ Sbagliato. '+question.e;feedback.classList.remove('good')}
+  feedback.style.display='block';
+  const nextButton=document.createElement('button');
+  nextButton.type='button';nextButton.className='route-choice';
+  nextButton.style.marginTop='10px';nextButton.style.textAlign='center';
+  nextButton.textContent=quizState.index+1<quizState.questions.length?'DOMANDA SUCCESSIVA':'VEDI RISULTATO';
+  nextButton.onclick=()=>{quizState.index++;renderQuizQuestion()};
+  document.getElementById('quizBody').appendChild(nextButton);
+}
+function renderProgress(){
+  const data=loadQuizProgress();
+  const topicLabels={semafori:'Semafori',precedenza:'Precedenze',rotatorie:'Rotatorie',parcheggio:'Parcheggio',pedoni:'Pedoni e zone 30',segnaletica:'Segnaletica',salita:'Salite e discese',sosta:'Sosta e fermata'};
+  const pct=data.totalAsked?Math.round(data.totalCorrect/data.totalAsked*100):0;
+  let html=`<div class="quiz-score-big">${pct}%</div><p style="text-align:center;color:#bcd0dc">${data.totalCorrect} risposte corrette su ${data.totalAsked} domande</p>`;
+  html+='<table class="start-checks"><thead><tr><th>Argomento</th><th>Corrette</th><th>Migliore</th></tr></thead><tbody>';
+  for(const key of Object.keys(topicLabels)){
+    const topicData=data.topics[key];
+    html+=`<tr><td>${topicLabels[key]}</td><td>${topicData?topicData.correct+'/'+topicData.asked:'—'}</td><td>${topicData?topicData.best+'%':'—'}</td></tr>`;
+  }
+  html+='</tbody></table>';
+  if(!data.totalAsked)html+='<p class="car-note">Fai un percorso oppure premi QUIZ PATENTE per iniziare a costruire le tue statistiche.</p>';
+  document.getElementById('progressBody').innerHTML=html;
+}
+document.getElementById('quizBtn').onclick=()=>startQuiz('misto',10);
+document.getElementById('quizClose').onclick=()=>document.getElementById('quizModal').classList.remove('open');
+document.getElementById('quizModal').addEventListener('click',e=>{if(e.target===document.getElementById('quizModal'))document.getElementById('quizModal').classList.remove('open')});
+document.getElementById('progressBtn').onclick=()=>{renderProgress();document.getElementById('progressModal').classList.add('open')};
+document.getElementById('progressClose').onclick=()=>document.getElementById('progressModal').classList.remove('open');
+document.getElementById('progressModal').addEventListener('click',e=>{if(e.target===document.getElementById('progressModal'))document.getElementById('progressModal').classList.remove('open')});
+document.getElementById('quizRouteBtn').onclick=()=>{
+  document.getElementById('finishBanner').classList.remove('show');
+  startQuiz(routeTopics[state.route],3);
+};
+
+const parkModal=document.getElementById('parkModal');
+let lastParkType='bay';
+const parkTexts={
+  bay:{title:'ESERCIZIO · Parcheggio in area',text:'Entra nell’area delimitata e allinea l’auto dentro le righe, poi fermati.'},
+  parallel:{title:'ESERCIZIO · Parcheggio a esse',text:'Avvicinati alle due auto parcheggiate e infilati nello spazio libero senza toccarle.'}
+};
+let viewBeforePark=0;
+function launchParkExercise(type){
+  lastParkType=type;
+  parkModal.classList.remove('open');
+  document.getElementById('finishBanner').classList.remove('show');
+  document.getElementById('parkBanner').classList.remove('show');
+  if(window.startParkingExercise)window.startParkingExercise(type);
+  document.getElementById('lessonTitle').textContent=parkTexts[type].title;
+  document.getElementById('lessonText').textContent=parkTexts[type].text;
+  setMessage(parkTexts[type].text);
+  speakNavigation(parkTexts[type].text);
+  document.getElementById('exitParkBtn').classList.add('show');
+  document.querySelector('.gps-panel').style.visibility='hidden';
+  document.querySelector('.nav-arrow').style.display='none';
+  viewBeforePark=viewIndex;
+  applyViewMode(1);
+}
+function exitParkExercise(){
+  document.getElementById('parkBanner').classList.remove('show');
+  document.getElementById('exitParkBtn').classList.remove('show');
+  applyViewMode(viewBeforePark);
+  document.querySelector('.gps-panel').style.visibility='visible';
+  document.querySelector('.nav-arrow').style.display='';
+  if(window.endParkingExercise)window.endParkingExercise();
+  updateLesson();
+}
+window.onParkingSuccess=()=>{
+  document.getElementById('parkBanner').classList.add('show');
+  beep(660,.15);setTimeout(()=>beep(880,.22),170);
+};
+document.getElementById('parkBtn').onclick=()=>{window.location.href='parcheggio-gioco.html'};
+document.getElementById('parkClose').onclick=()=>parkModal.classList.remove('open');
+parkModal.addEventListener('click',e=>{if(e.target===parkModal)parkModal.classList.remove('open')});
+document.getElementById('parkBayChoice').onclick=()=>launchParkExercise('bay');
+document.getElementById('parkParallelChoice').onclick=()=>launchParkExercise('parallel');
+document.getElementById('exitParkBtn').onclick=exitParkExercise;
+document.getElementById('parkExitBtn').onclick=exitParkExercise;
+document.getElementById('parkRetryBtn').onclick=()=>{
+  document.getElementById('parkBanner').classList.remove('show');
+  if(window.startParkingExercise)window.startParkingExercise(lastParkType);
+};
+
+const viewModes=[
+  {mode:'cockpit',label:'VISTA DAL VOLANTE'},
+  {mode:'top',label:'VISTA DALL’ALTO'},
+  {mode:'chase',label:'VISTA DA DIETRO'}
+];
+let viewIndex=0;
+function applyViewMode(index){
+  viewIndex=(index+viewModes.length)%viewModes.length;
+  const view=viewModes[viewIndex];
+  toggleButton('viewBtn',view.mode==='cockpit');
+  document.getElementById('viewLabel').textContent=view.label;
+  if(window.setCameraMode)window.setCameraMode(view.mode);
+}
+document.getElementById('viewBtn').onclick=()=>{applyViewMode(viewIndex+1);beep(600,.08)};
+
+const controlsDrawer=document.querySelector('.controls');
+const controlsBackdrop=document.getElementById('controlsBackdrop');
+function toggleCommandsDrawer(){
+  controlsDrawer.classList.toggle('open');
+  controlsBackdrop.classList.toggle('show',controlsDrawer.classList.contains('open'));
+}
+document.getElementById('commandsToggle').onclick=toggleCommandsDrawer;
+controlsBackdrop.onclick=toggleCommandsDrawer;
+
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.round(rect.width*dpr));
+  canvas.height = Math.max(1, Math.round(rect.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  rainCanvas.width=Math.max(1,Math.round(rect.width*dpr));
+  rainCanvas.height=Math.max(1,Math.round(rect.height*dpr));
+  rainCtx.setTransform(dpr,0,0,dpr,0,0);
+  rainDrops=Array.from({length:140},()=>({x:Math.random()*rect.width,y:Math.random()*rect.height,len:14+Math.random()*22,speed:9+Math.random()*7}));
+}
+const rainCanvas=document.getElementById('rainCanvas');
+const rainCtx=rainCanvas.getContext('2d');
+let rainDrops=[];
+function drawRain(dt){
+  rainCanvas.classList.toggle('show',state.raining);
+  if(!state.raining)return;
+  const width=rainCanvas.clientWidth,height=rainCanvas.clientHeight;
+  const wiped=state.wipers?.16:.5;
+  rainCtx.clearRect(0,0,width,height);
+  rainCtx.fillStyle=`rgba(9,16,24,${wiped*.55})`;
+  rainCtx.fillRect(0,0,width,height);
+  rainCtx.strokeStyle=`rgba(200,225,245,${wiped})`;
+  rainCtx.lineWidth=1.4;
+  for(const drop of rainDrops){
+    drop.y+=drop.speed*60*dt;drop.x-=1.2*60*dt;
+    if(drop.y>height){drop.y=-10;drop.x=Math.random()*width}
+    if(drop.x<0)drop.x=width;
+    rainCtx.beginPath();rainCtx.moveTo(drop.x,drop.y);rainCtx.lineTo(drop.x-4,drop.y+drop.len);rainCtx.stroke();
+  }
+}
+addEventListener('resize', resize);
+resize();
+
+function beep(frequency=440,duration=.12,type='sine',volume=.08){
+  audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+  const oscillator=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  oscillator.type=type; oscillator.frequency.value=frequency;
+  gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+  oscillator.connect(gain).connect(audioCtx.destination);
+  oscillator.start(); oscillator.stop(audioCtx.currentTime+duration);
+}
+
+function startEngineSound(){
+  audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+  if(engineOscillator)return;
+  engineOscillator=audioCtx.createOscillator();
+  const second=audioCtx.createOscillator();
+  engineGain=audioCtx.createGain();
+  const filter=audioCtx.createBiquadFilter();
+  engineOscillator.type='sawtooth';second.type='triangle';
+  engineOscillator.frequency.value=42;second.frequency.value=84;
+  engineGain.gain.value=.025;filter.type='lowpass';filter.frequency.value=420;
+  engineOscillator.connect(filter);second.connect(filter);filter.connect(engineGain).connect(audioCtx.destination);
+  engineOscillator.start();second.start();engineOscillator.second=second;
+}
+
+function stopEngineSound(){
+  if(!engineOscillator)return;
+  engineOscillator.stop();engineOscillator.second.stop();
+  engineOscillator=null;engineGain=null;
+}
+
+function updateEngineSound(){
+  if(!engineOscillator||!audioCtx)return;
+  const frequency=42+state.speed*1.45+(state.gas?18:0);
+  engineOscillator.frequency.setTargetAtTime(frequency,audioCtx.currentTime,.08);
+  engineOscillator.second.frequency.setTargetAtTime(frequency*2.03,audioCtx.currentTime,.08);
+  engineGain.gain.setTargetAtTime(.022+state.speed*.00035,audioCtx.currentTime,.08);
+}
+
+function brakeNoise(){
+  audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+  const length=Math.floor(audioCtx.sampleRate*.16);
+  const buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  source.buffer=buffer;filter.type='bandpass';filter.frequency.value=950;gain.gain.value=.045;
+  source.connect(filter).connect(gain).connect(audioCtx.destination);source.start();
+}
+
+function hornSound(){
+  audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+  [311,392].forEach(frequency=>{
+    const oscillator=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    oscillator.type='sawtooth';oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.08,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.42);
+    oscillator.connect(gain).connect(audioCtx.destination);
+    oscillator.start();oscillator.stop(audioCtx.currentTime+.42);
+  });
+}
+
+function setMessage(text,good=false){
+  const box=document.getElementById('message');
+  box.textContent=text; box.classList.toggle('good',good);
+}
+
+function speakNavigation(text){
+  if(!state.voice)return;
+  if(window.AndroidTts&&typeof window.AndroidTts.speak==='function'){
+    window.AndroidTts.speak(text);
+    return;
+  }
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const message=new SpeechSynthesisUtterance(text);
+  message.lang='it-IT';message.rate=.95;message.pitch=1;
+  speechSynthesis.speak(message);
+}
+
+function toggleButton(id,value){
+  document.getElementById(id).classList.toggle('active',value);
+}
+
+document.getElementById('seatBtn').onclick=()=>{
+  state.seatbelt=!state.seatbelt; toggleButton('seatBtn',state.seatbelt);
+  document.getElementById('seatStatus').textContent=state.seatbelt?'SÌ':'NO';
+  beep(state.seatbelt?700:300,.12);
+  updateLesson();
+};
+document.getElementById('engineBtn').onclick=()=>{
+  state.engine=!state.engine; toggleButton('engineBtn',state.engine);
+  document.getElementById('engineLabel').textContent=state.engine?'MOTORE ACCESO':'ACCENSIONE';
+  if(state.engine)startEngineSound();
+  else{state.speed=0;stopEngineSound()}
+  beep(state.engine?150:95,.25,'sawtooth',.06); updateLesson();
+};
+document.getElementById('handbrakeBtn').onclick=()=>{
+  if(state.speed>2){setMessage('Fermati prima di inserire il freno a mano.');return}
+  state.handbrake=!state.handbrake; toggleButton('handbrakeBtn',state.handbrake);
+  beep(state.handbrake?300:520,.1); updateLesson();
+};
+function setGear(gear){
+  if(state.speed>1){setMessage('Cambia marcia soltanto a veicolo fermo.');return}
+  state.gear=gear;
+  document.querySelector('#gearBtn .icon').textContent=state.gear;
+  document.getElementById('gearDisplay').textContent=state.gear;
+  toggleButton('phoneReverse',state.gear==='R');
+  beep(480,.08); updateLesson();
+}
+document.getElementById('gearBtn').onclick=()=>{
+  setGear(state.gear==='P'?'D':state.gear==='D'?'R':'P');
+};
+function toggleReverseGear(){setGear(state.gear==='R'?'D':'R')}
+document.getElementById('phoneReverse').onclick=toggleReverseGear;
+document.getElementById('lightsBtn').onclick=()=>{
+  state.lights=!state.lights; toggleButton('lightsBtn',state.lights);
+  document.getElementById('lightStatus').textContent=state.lights?'ACCESE':'SPENTE';
+  beep(600,.08);
+};
+document.getElementById('wiperBtn').onclick=()=>{
+  state.wipers=!state.wipers; toggleButton('wiperBtn',state.wipers); beep(360,.08);
+};
+function setIndicator(value){
+  state.indicator=state.indicator===value?0:value;
+  toggleButton('leftBtn',state.indicator===-1);
+  toggleButton('rightBtn',state.indicator===1);
+  toggleButton('phoneLeftBtn',state.indicator===-1);
+  toggleButton('phoneRightBtn',state.indicator===1);
+  document.getElementById('turnStatus').textContent=state.indicator===-1?'SINISTRA':state.indicator===1?'DESTRA':'—';
+  beep(760,.07);
+}
+document.getElementById('leftBtn').onclick=()=>setIndicator(-1);
+document.getElementById('rightBtn').onclick=()=>setIndicator(1);
+document.getElementById('phoneLeftBtn').onclick=()=>setIndicator(-1);
+document.getElementById('phoneRightBtn').onclick=()=>setIndicator(1);
+document.getElementById('hornBtn').onclick=()=>{state.hornUntil=performance.now()+420;hornSound()};
+document.getElementById('phoneHornBtn').onclick=()=>{state.hornUntil=performance.now()+420;hornSound()};
+document.getElementById('helpBtn').onclick=()=>document.getElementById('helpModal').classList.add('open');
+document.getElementById('helpClose').onclick=()=>document.getElementById('helpModal').classList.remove('open');
+document.getElementById('helpModal').addEventListener('click',e=>{if(e.target===document.getElementById('helpModal'))document.getElementById('helpModal').classList.remove('open')});
+document.getElementById('voiceBtn').onclick=()=>{
+  state.voice=!state.voice;toggleButton('voiceBtn',state.voice);
+  document.getElementById('voiceBtn').lastChild.textContent=state.voice?'VOCE GUIDA':'VOCE SPENTA';
+  if(state.voice)speakNavigation('Navigatore vocale attivato.');
+  else{
+    if(window.AndroidTts&&typeof window.AndroidTts.stop==='function')window.AndroidTts.stop();
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+  }
+};
+
+const routeModal=document.getElementById('routeModal');
+const routeGrid=document.getElementById('routeGrid');
+routes.forEach((route,index)=>{
+  const button=document.createElement('button');
+  button.className='route-choice'+(index===0?' selected':'');
+  button.innerHTML='<b>'+(index+1)+'. '+route.name+'</b><span>'+route.desc+'</span>';
+  button.onclick=()=>selectRoute(index);
+  routeGrid.appendChild(button);
+});
+document.getElementById('routesBtn').onclick=()=>routeModal.classList.add('open');
+document.getElementById('routeClose').onclick=()=>routeModal.classList.remove('open');
+routeModal.addEventListener('click',e=>{if(e.target===routeModal)routeModal.classList.remove('open')});
+
+const carModal=document.getElementById('carModal');
+const carPreview=document.getElementById('carPreview');
+document.getElementById('carBtn').onclick=()=>carModal.classList.add('open');
+document.getElementById('carClose').onclick=()=>carModal.classList.remove('open');
+carModal.addEventListener('click',e=>{if(e.target===carModal)carModal.classList.remove('open')});
+document.querySelectorAll('.model-btn').forEach(button=>button.onclick=()=>{
+  state.carModel=button.dataset.model;
+  document.querySelectorAll('.model-btn').forEach(item=>item.classList.toggle('selected',item===button));
+  const descriptions={
+    city:'City car: compatta, facile da manovrare e adatta alla città.',
+    sedan:'Berlina: stabile, confortevole e adatta anche alle strade veloci.',
+    suv:'SUV: posizione di guida alta, carrozzeria grande e accelerazione più graduale.'
+  };
+  document.getElementById('carDescription').textContent=descriptions[state.carModel];
+  carPreview.querySelector('.car-body').style.left=state.carModel==='city'?'38px':'24px';
+  carPreview.querySelector('.car-body').style.right=state.carModel==='city'?'38px':'24px';
+  carPreview.querySelector('.car-body').style.height=state.carModel==='suv'?'76px':'63px';
+});
+document.querySelectorAll('.color-btn').forEach(button=>button.onclick=()=>{
+  state.carColor=button.dataset.color;
+  carPreview.style.setProperty('--car-color',state.carColor);
+  document.documentElement.style.setProperty('--dashboard-color',state.carColor);
+  document.querySelectorAll('.color-btn').forEach(item=>
+    item.classList.toggle('selected',item.dataset.color===state.carColor)
+  );
+});
+
+function selectRoute(index){
+  state.route=index;state.routeStart=state.distance;state.laneOffset=.46;state.routeCompleted=false;state.lastVoiceKey='';
+  document.getElementById('finishBanner').classList.remove('show');
+  routeGrid.querySelectorAll('.route-choice').forEach((b,i)=>b.classList.toggle('selected',i===index));
+  document.getElementById('lessonTitle').textContent='PERCORSO '+(index+1)+' · '+routes[index].name;
+  document.getElementById('lessonText').textContent=routes[index].desc;
+  routeModal.classList.remove('open');
+  if(window.reset3DRoute)window.reset3DRoute(index);
+  updateRoute();
+}
+
+function updateRoute(){
+  const route=routes[state.route];
+  const realNavigation=window.real3DActive&&window.real3DNavigation
+    ? window.real3DNavigation
+    : null;
+  const travelled=realNavigation
+    ? realNavigation.progress
+    : Math.max(0,state.distance-state.routeStart);
+  const distanceToFinish=Math.max(0,ROUTE_LENGTH-travelled);
+  const maneuverSteps=route.steps.slice(0,-1);
+  const nearFinish=distanceToFinish<=FINISH_APPROACH;
+  const step=nearFinish
+    ? route.steps.length-1
+    : realNavigation
+      ? realNavigation.step
+      : Math.floor(travelled/MANEUVER_DISTANCE)%maneuverSteps.length;
+  const instruction=route.steps[step];
+  const remainingInStep=nearFinish
+    ? Math.ceil(distanceToFinish)
+    : realNavigation
+      ? Math.ceil(realNavigation.distanceToManeuver)
+      : Math.ceil(MANEUVER_DISTANCE-(travelled%MANEUVER_DISTANCE));
+  const finishLabel=distanceToFinish>=1000
+    ? (distanceToFinish/1000).toFixed(1).replace('.',',')+' km'
+    : Math.ceil(distanceToFinish)+' m';
+  document.getElementById('navSymbol').textContent=instruction[0];
+  document.getElementById('navText').textContent=instruction[1]+' · '+remainingInStep+' m · traguardo '+finishLabel;
+  document.getElementById('routeName').textContent='Percorso '+(state.route+1)+' · '+route.name;
+  document.getElementById('routeProgress').style.width=Math.min(100,travelled/ROUTE_LENGTH*100)+'%';
+  document.getElementById('gpsStreet').textContent=instruction[1];
+  document.getElementById('gpsRemain').textContent=finishLabel;
+  const minutes=state.speed>4?Math.max(1,Math.ceil(distanceToFinish/1000/state.speed*60)):'--';
+  document.getElementById('gpsTime').textContent=minutes+' min';
+  if(realNavigation&&realNavigation.offRoute){
+    document.getElementById('navSymbol').textContent='⚠️';
+    document.getElementById('navText').textContent='PERCORSO SBAGLIATO · torna sulla linea azzurra';
+    document.getElementById('gpsStreet').textContent='FUORI PERCORSO';
+    return;
+  }
+  const voiceStage=remainingInStep<=50?'ora':remainingInStep<=150?'vicino':'lontano';
+  const voiceKey=state.route+'-'+step+'-'+voiceStage;
+  if(state.started&&state.lastVoiceKey!==voiceKey){
+    state.lastVoiceKey=voiceKey;
+    const voiceText=voiceStage==='ora'
+      ? instruction[1]+'. Esegui la manovra adesso.'
+      : instruction[1]+'. Tra '+remainingInStep+' metri.';
+    speakNavigation(voiceText);
+  }
+  if(travelled>=ROUTE_LENGTH&&!state.routeCompleted){
+    state.routeCompleted=true;state.speed=0;state.gas=false;state.handbrake=true;
+    toggleButton('handbrakeBtn',true);
+    document.getElementById('navSymbol').textContent='🏁';
+    document.getElementById('navText').textContent='Percorso completato';
+    document.getElementById('finishText').textContent=route.name+' completato. Automobile fermata in sicurezza.';
+    document.getElementById('finishBanner').classList.add('show');
+    setMessage('Traguardo raggiunto: percorso completato!',true);
+    speakNavigation('Traguardo raggiunto. Percorso completato correttamente.');
+    beep(660,.15);setTimeout(()=>beep(880,.22),170);
+  }
+}
+document.getElementById('nextRouteBtn').onclick=()=>{
+  document.getElementById('finishBanner').classList.remove('show');
+  routeModal.classList.add('open');
+};
+
+function holdButton(id,key){
+  const el=document.getElementById(id);
+  const start=e=>{e.preventDefault();state[key]=true;el.classList.add('pressed')};
+  const end=e=>{if(e)e.preventDefault();state[key]=false;el.classList.remove('pressed')};
+  el.addEventListener('pointerdown',start);
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('pointerleave',end);
+}
+addEventListener('contextmenu',e=>e.preventDefault());
+document.getElementById('backQrBtn').onclick=()=>{location.href=location.pathname};
+holdButton('gasBtn','gas');
+holdButton('brakeBtn','brake');
+holdButton('phoneGas','gas');
+holdButton('phoneBrake','brake');
+
+const phoneSteer=document.getElementById('phoneSteer');
+const phoneKnob=document.getElementById('phoneKnob');
+let phoneSteering=false;
+let keyboardSteering=false;
+function movePhoneSteer(clientX){
+  const rect=phoneSteer.getBoundingClientRect();
+  const value=Math.max(-1,Math.min(1,(clientX-(rect.left+rect.width/2))/(rect.width*.36)));
+  state.steering=value;wheelAngle=value*150;
+  phoneKnob.style.left=(50+value*36)+'%';
+  wheel.style.transform=`rotate(${wheelAngle}deg)`;
+}
+phoneSteer.addEventListener('pointerdown',e=>{phoneSteering=true;phoneSteer.setPointerCapture(e.pointerId);movePhoneSteer(e.clientX)});
+phoneSteer.addEventListener('pointermove',e=>{if(phoneSteering)movePhoneSteer(e.clientX)});
+function releasePhoneSteer(){
+  phoneSteering=false;state.steering=0;wheelAngle=0;phoneKnob.style.left='50%';wheel.style.transform='rotate(0deg)';
+}
+phoneSteer.addEventListener('pointerup',releasePhoneSteer);
+phoneSteer.addEventListener('pointercancel',releasePhoneSteer);
+
+function setKeyboardSteering(value){
+  keyboardSteering=value!==0;
+  state.steering=value;wheelAngle=value*150;
+  wheel.style.transform=`rotate(${wheelAngle}deg)`;
+  document.getElementById('steerLeft').classList.toggle('pressed',value<0);
+  document.getElementById('steerRight').classList.toggle('pressed',value>0);
+}
+for(const [id,value] of [['steerLeft',-1],['steerRight',1]]){
+  const button=document.getElementById(id);
+  button.addEventListener('pointerdown',e=>{e.preventDefault();setKeyboardSteering(value)});
+  button.addEventListener('pointerup',()=>setKeyboardSteering(0));
+  button.addEventListener('pointercancel',()=>setKeyboardSteering(0));
+  button.addEventListener('pointerleave',()=>setKeyboardSteering(0));
+}
+
+wheel.addEventListener('pointerdown',e=>{
+  if(matchMedia('(pointer:fine)').matches)return;
+  dragging=true;lastPointerX=e.clientX;wheel.setPointerCapture(e.pointerId);
+});
+wheel.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const delta=e.clientX-lastPointerX;lastPointerX=e.clientX;
+  wheelAngle=Math.max(-150,Math.min(150,wheelAngle+delta*1.8));
+  state.steering=wheelAngle/150;
+  wheel.style.transform=`rotate(${wheelAngle}deg)`;
+  wheel.setAttribute('aria-valuenow',Math.round(state.steering*100));
+});
+function releaseWheel(){
+  dragging=false;
+}
+wheel.addEventListener('pointerup',releaseWheel);
+wheel.addEventListener('pointercancel',releaseWheel);
+
+addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  if(e.key.toLowerCase()==='h')setKeyboardSteering(-1);
+  if(e.key.toLowerCase()==='k')setKeyboardSteering(1);
+  if(e.key.toLowerCase()==='d'){
+    state.gas=true;document.getElementById('gasBtn').classList.add('pressed');
+  }
+  if(e.key.toLowerCase()==='a'){
+    state.brake=true;document.getElementById('brakeBtn').classList.add('pressed');
+  }
+  if(e.key.toLowerCase()==='s')toggleReverseGear();
+  wheel.style.transform=`rotate(${wheelAngle}deg)`;
+});
+addEventListener('keyup',e=>{
+  if(e.key.toLowerCase()==='h'||e.key.toLowerCase()==='k')setKeyboardSteering(0);
+  if(e.key.toLowerCase()==='d'){
+    state.gas=false;document.getElementById('gasBtn').classList.remove('pressed');
+  }
+  if(e.key.toLowerCase()==='a'){
+    state.brake=false;document.getElementById('brakeBtn').classList.remove('pressed');
+  }
+});
+
+function updateLesson(){
+  if(!state.seatbelt){setMessage('Prima di partire: allaccia la cintura.');return}
+  if(!state.engine){setMessage('Cintura allacciata. Ora accendi il motore.');return}
+  if(state.gear==='P'){setMessage('Motore acceso. Seleziona la marcia D.');return}
+  if(state.handbrake){setMessage('Prima di muoverti, togli il freno a mano.');return}
+  setMessage('Preparazione corretta. Guarda il semaforo e parti con prudenza.',true);
+  document.getElementById('lessonTitle').textContent='LEZIONE 2 · Guida urbana';
+  document.getElementById('lessonText').textContent='Mantieni la corsia, rispetta il semaforo e usa le frecce prima di svoltare.';
+}
+
+function trafficColor(){
+  const cycle=state.trafficPhase%18;
+  if(cycle<8)return'red';
+  if(cycle<10)return'amber';
+  return'green';
+}
+
+function update(dt){
+  state.rainClock+=dt;
+  if(state.rainClock>(state.raining?45:70)){
+    state.raining=!state.raining;state.rainClock=0;
+    if(state.raining){setMessage('Comincia a piovere: usa i tergicristalli e rallenta.');speakNavigation('Sta iniziando a piovere. Attiva i tergicristalli e rallenta.')}
+    else{setMessage('Ha smesso di piovere.',true);speakNavigation('Ha smesso di piovere.')}
+  }
+  state.trafficPhase+=dt;
+  trafficCars.forEach(car=>car.position=(car.position+car.speed*dt*1.25)%1800);
+  const ready=state.engine&&state.seatbelt&&!state.handbrake&&state.gear!=='P';
+  const direction=state.gear==='R'?-1:1;
+  const parking=!!window.parkExerciseActive;
+  const acceleration=parking?4.5:(state.carModel==='city'?16:state.carModel==='sedan'?20:15);
+  const maxSpeed=parking?11:(state.carModel==='city'?55:state.carModel==='sedan'?70:60);
+  if(ready&&state.gas)state.speed+=acceleration*dt;
+  if(state.brake)state.speed-=52*dt;
+  state.speed-=1.8*dt;
+  state.speed=Math.max(0,Math.min(state.gear==='R'?(parking?8:25):maxSpeed,state.speed));
+  if(!ready)state.speed=Math.max(0,state.speed-30*dt);
+  state.distance+=state.speed*dt*1.25*direction;
+  if(!window.real3DActive){
+    state.laneOffset+=state.steering*state.speed*dt*.028*direction;
+    const roadPull=roadCurveAt(state.distance+18)-roadCurveAt(state.distance);
+    state.laneOffset-=roadPull*state.speed*dt*.12*direction;
+    state.laneOffset=Math.max(-1.25,Math.min(1.25,state.laneOffset));
+  }
+  if(!dragging&&!phoneSteering&&!keyboardSteering){
+    wheelAngle*=Math.pow(.06,dt);
+    state.steering=wheelAngle/150;
+    wheel.style.transform=`rotate(${wheelAngle}deg)`;
+  }
+  document.getElementById('speed').textContent=Math.round(state.speed);
+  document.getElementById('rpm').textContent=state.engine?Math.round((.8+state.speed/24)*10)/10:0;
+  const color=trafficColor();
+  for(const c of ['red','amber','green'])document.getElementById(c+'Light').classList.toggle('on',c===color);
+  updateEngineSound();
+  if(state.indicator&&performance.now()-lastIndicatorTick>620){
+    beep(1050,.045,'square',.035);lastIndicatorTick=performance.now();
+  }
+  if(state.brake&&state.speed>7&&performance.now()-lastBrakeNoise>420){
+    brakeNoise();lastBrakeNoise=performance.now();
+  }
+  const nearJunction=(state.distance%310)>235;
+  const carAhead=trafficCars
+    .map(car=>({car,ahead:(car.position-state.distance+1800)%1800}))
+    .filter(item=>item.ahead<55&&Math.abs(state.laneOffset-item.car.lane)<.42)
+    .sort((a,b)=>a.ahead-b.ahead)[0];
+  if(window.real3DCollision){
+    state.speed=Math.max(0,state.speed-60*dt);
+    setMessage('Troppo vicino: frena e cambia corsia prima del sorpasso.');
+  }
+  else if(carAhead&&carAhead.ahead<25&&!window.real3DActive){
+    state.speed=Math.min(state.speed,Math.max(0,carAhead.car.speed-2));
+    setMessage('Troppo vicino: frena e mantieni la distanza. Sorpassa solo a sinistra.');
+  }
+  else if(carAhead&&state.speed>carAhead.car.speed+5)setMessage('Auto davanti: controlla gli specchietti, metti la freccia e sorpassa a sinistra.');
+  else if(nearJunction&&color==='red'&&state.speed>8)setMessage('Semaforo rosso: rallenta e fermati prima della linea!');
+  else if((window.real3DActive&&window.real3DOffRoad)||(!window.real3DActive&&Math.abs(state.laneOffset)>1)){
+    state.speed=Math.min(state.speed,28);
+    setMessage('FUORI STRADA: rallenta e sterza verso la carreggiata.');
+  }
+  else if(ready&&state.speed>0)setMessage('Guida urbana: velocità '+Math.round(state.speed)+' km/h.',true);
+  updateRoute();
+}
+
+function polygon(points,fill,stroke){
+  ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+}
+
+function drawBuilding(x,y,w,h,color,side){
+  ctx.fillStyle=color;ctx.fillRect(x,y-h,w,h);
+  ctx.fillStyle='#d9efff';
+  const cols=Math.max(2,Math.floor(w/28));
+  for(let c=0;c<cols;c++)for(let r=0;r<3;r++){
+    const wx=x+8+c*(w-16)/cols,wy=y-h+14+r*24;
+    ctx.fillRect(wx,wy,Math.max(7,w/cols-10),11);
+  }
+  ctx.fillStyle='#26333b';ctx.fillRect(side==='left'?x+w-12:x,y-h,12,h);
+}
+
+function drawTrafficCar(x,y,scale,color,label='AUTO'){
+  const width=32+scale*82,height=21+scale*62;
+  ctx.fillStyle='#101418';
+  ctx.fillRect(x-width*.49,y-height*.10,width*.19,height*.34);
+  ctx.fillRect(x+width*.30,y-height*.10,width*.19,height*.34);
+  polygon([
+    [x-width*.5,y],[x-width*.47,y-height*.58],[x-width*.28,y-height*.82],
+    [x-width*.18,y-height*1.12],[x+width*.18,y-height*1.12],
+    [x+width*.28,y-height*.82],[x+width*.47,y-height*.58],[x+width*.5,y]
+  ],color);
+  polygon([
+    [x-width*.22,y-height*.84],[x-width*.14,y-height*1.06],
+    [x+width*.14,y-height*1.06],[x+width*.22,y-height*.84]
+  ],'#9ed8f0');
+  ctx.fillStyle='rgba(255,255,255,.28)';
+  ctx.fillRect(x-width*.40,y-height*.70,width*.8,Math.max(1,scale*3));
+  ctx.fillStyle='#ff3138';
+  ctx.fillRect(x-width*.39,y-height*.38,width*.15,Math.max(3,7*scale));
+  ctx.fillRect(x+width*.24,y-height*.38,width*.15,Math.max(3,7*scale));
+  if(label){
+    ctx.fillStyle='#e8edf1';
+    ctx.font=`bold ${Math.max(6,10*scale)}px Arial`;
+    ctx.textAlign='center';
+    ctx.fillText(label,x,y-height*.14);
+  }
+}
+
+function shadeColor(hex,amount){
+  const value=parseInt(hex.slice(1),16);
+  const red=Math.max(0,Math.min(255,(value>>16)+amount));
+  const green=Math.max(0,Math.min(255,((value>>8)&255)+amount));
+  const blue=Math.max(0,Math.min(255,(value&255)+amount));
+  return `rgb(${red},${green},${blue})`;
+}
+
+function roadCurveAt(distance){
+  const routePhase=state.route*1.37;
+  return Math.sin(distance/125+routePhase)*.62+
+         Math.sin(distance/310+routePhase*.45)*.78+
+         Math.sin(distance/58+routePhase*.2)*.12;
+}
+
+function drawCity(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const horizon=h*.30;
+  const sky=ctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,state.lights?'#172b4a':'#65bdf2');
+  sky.addColorStop(1,state.lights?'#49617b':'#d7f0ff');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);
+  ctx.fillStyle='#668b59';ctx.fillRect(0,horizon,w,h-horizon);
+
+  const steps=90;
+  const cameraCurve=roadCurveAt(state.distance);
+  function projected(t){
+    const world=state.distance+(1-t)*720;
+    const curve=(roadCurveAt(world)-cameraCurve)*w*.24;
+    const center=w/2+curve-state.laneOffset*w*.13;
+    return {
+      world,
+      y:horizon+Math.pow(t,1.72)*(h-horizon+20),
+      center,
+      roadHalf:7+Math.pow(t,1.2)*w*.47,
+      walk:5+Math.pow(t,1.15)*w*.07
+    };
+  }
+
+  for(let i=0;i<steps;i++){
+    const a=projected(i/steps),b=projected((i+1)/steps);
+    const stripe=Math.floor(a.world/24)%2===0;
+    polygon([
+      [a.center-a.roadHalf-a.walk,a.y],[a.center-a.roadHalf,a.y],
+      [b.center-b.roadHalf,b.y],[b.center-b.roadHalf-b.walk,b.y]
+    ],stripe?'#c6c2b7':'#aaa79e');
+    polygon([
+      [a.center+a.roadHalf,a.y],[a.center+a.roadHalf+a.walk,a.y],
+      [b.center+b.roadHalf+b.walk,b.y],[b.center+b.roadHalf,b.y]
+    ],stripe?'#c6c2b7':'#aaa79e');
+    polygon([
+      [a.center-a.roadHalf,a.y],[a.center+a.roadHalf,a.y],
+      [b.center+b.roadHalf,b.y],[b.center-b.roadHalf,b.y]
+    ],stripe?'#4c5053':'#484c4f');
+
+    if(Math.floor(a.world/34)%2===0){
+      const lineA=Math.max(1,a.roadHalf*.025),lineB=Math.max(1,b.roadHalf*.025);
+      polygon([
+        [a.center-lineA,a.y],[a.center+lineA,a.y],
+        [b.center+lineB,b.y],[b.center-lineB,b.y]
+      ],'#fff4bd');
+    }
+    const edgeA=Math.max(1,a.roadHalf*.014),edgeB=Math.max(1,b.roadHalf*.014);
+    polygon([
+      [a.center-a.roadHalf,a.y],[a.center-a.roadHalf+edgeA,a.y],
+      [b.center-b.roadHalf+edgeB,b.y],[b.center-b.roadHalf,b.y]
+    ],stripe?'#fff':'#e94c4c');
+    polygon([
+      [a.center+a.roadHalf-edgeA,a.y],[a.center+a.roadHalf,a.y],
+      [b.center+b.roadHalf,b.y],[b.center+b.roadHalf-edgeB,b.y]
+    ],stripe?'#fff':'#e94c4c');
+  }
+
+  const objects=[];
+  for(let i=0;i<16;i++){
+    const spacing=95;
+    const ahead=(i*spacing-(state.distance%spacing)+1500)%1500;
+    if(ahead<25||ahead>900)continue;
+    const t=1-ahead/920;
+    const p=projected(t);
+    objects.push({i,t,p});
+  }
+  objects.sort((a,b)=>a.t-b.t);
+  for(const item of objects){
+    const {i,t,p}=item;
+    const scale=.08+t*t*.92;
+    const bw=35+scale*92,bh=38+scale*155;
+    const margin=14+scale*75;
+    const leftX=p.center-p.roadHalf-p.walk-margin-bw;
+    const rightX=p.center+p.roadHalf+p.walk+margin;
+    drawBuilding(leftX,p.y,bw,bh,['#be6d55','#d29b61','#789bb0','#a9826b'][i%4],'left');
+    drawBuilding(rightX,p.y,bw,bh,['#e0b05e','#8c82a7','#b66f72','#68a18c'][(i+1)%4],'right');
+    ctx.fillStyle='#337749';
+    const treeX=i%2?p.center-p.roadHalf-p.walk-margin*.45:p.center+p.roadHalf+p.walk+margin*.45;
+    ctx.fillRect(treeX-3,p.y-18*scale,6,21*scale);
+    ctx.beginPath();ctx.arc(treeX,p.y-30*scale,8+17*scale,0,Math.PI*2);ctx.fill();
+  }
+
+  const junctionAhead=330-(state.distance%330);
+  if(junctionAhead<250){
+    const t=1-junctionAhead/280;
+    const p=projected(Math.max(.04,t));
+    const depth=5+50*t;
+    polygon([[0,p.y-depth],[w,p.y-depth],[w,p.y+depth],[0,p.y+depth]],'#505457');
+    ctx.fillStyle='#f4f4e9';
+    for(let i=-4;i<=4;i++){
+      const stripeW=12+22*t;
+      ctx.fillRect(p.center+i*stripeW*1.8-stripeW/2,p.y-depth*.65,stripeW,depth*1.3);
+    }
+  }
+
+  const travelled=Math.max(0,state.distance-state.routeStart);
+  const finishAhead=ROUTE_LENGTH-travelled;
+  if(finishAhead>4&&finishAhead<700){
+    const t=1-finishAhead/720;
+    const p=projected(Math.max(.04,t));
+    const postHeight=18+Math.pow(t,1.25)*145;
+    const postWidth=3+t*9;
+    const left=p.center-p.roadHalf*.82;
+    const right=p.center+p.roadHalf*.82;
+    ctx.fillStyle='#edf2f5';
+    ctx.fillRect(left-postWidth/2,p.y-postHeight,postWidth,postHeight);
+    ctx.fillRect(right-postWidth/2,p.y-postHeight,postWidth,postHeight);
+    const bannerHeight=7+t*23;
+    const squares=10;
+    for(let i=0;i<squares;i++){
+      ctx.fillStyle=i%2?'#fff':'#111';
+      ctx.fillRect(left+(right-left)*i/squares,p.y-postHeight,(right-left)/squares+1,bannerHeight/2);
+      ctx.fillStyle=i%2?'#111':'#fff';
+      ctx.fillRect(left+(right-left)*i/squares,p.y-postHeight+bannerHeight/2,(right-left)/squares+1,bannerHeight/2);
+    }
+    ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(7,7+t*13)}px Segoe UI`;ctx.textAlign='center';
+    ctx.fillText('TRAGUARDO',p.center,p.y-postHeight-5);
+  }
+
+  const maneuverSteps=routes[state.route].steps.slice(0,-1);
+  const routeStep=finishAhead<=FINISH_APPROACH
+    ? routes[state.route].steps.length-1
+    : Math.floor(travelled/MANEUVER_DISTANCE)%maneuverSteps.length;
+  const roadSymbol=routes[state.route].steps[routeStep][0];
+  const roadArrow={'⬅️':'←','➡️':'→','⬆️':'↑','↻':'↻','⚠️':'△','🅿️':'P','🏁':'▥'}[roadSymbol]||'↑';
+  const arrowPoint=projected(.72);
+  ctx.save();
+  ctx.translate(arrowPoint.center,arrowPoint.y);
+  ctx.scale(1,.48);
+  ctx.fillStyle='rgba(70,174,255,.78)';
+  ctx.strokeStyle='rgba(255,255,255,.9)';
+  ctx.lineWidth=3;
+  ctx.font='bold 72px Segoe UI';
+  ctx.textAlign='center';
+  ctx.strokeText(roadArrow,0,0);
+  ctx.fillText(roadArrow,0,0);
+  ctx.restore();
+
+  const visibleCars=trafficCars.map(car=>({
+    car,ahead:(car.position-state.distance+1800)%1800
+  })).filter(item=>item.ahead>18&&item.ahead<720).sort((a,b)=>b.ahead-a.ahead);
+  for(const item of visibleCars){
+    const t=1-item.ahead/720;
+    const p=projected(t);
+    const laneX=p.center+item.car.lane*p.roadHalf*.88;
+    drawTrafficCar(laneX,p.y,Math.max(.1,t),item.car.color);
+  }
+
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=18;ctx.shadowOffsetY=9;
+  drawTrafficCar(w/2,h-132,state.carModel==='city'?1.15:state.carModel==='sedan'?1.28:1.38,state.carColor,'TU');
+  ctx.restore();
+
+  const turnNow=roadCurveAt(state.distance+90)-roadCurveAt(state.distance+20);
+  if(Math.abs(turnNow)>.22){
+    ctx.fillStyle='rgba(8,18,28,.84)';
+    ctx.fillRect(w/2-72,horizon+8,144,28);
+    ctx.fillStyle='#fff';ctx.font='bold 14px Segoe UI';ctx.textAlign='center';
+    ctx.fillText(turnNow>0?'CURVA A DESTRA →':'← CURVA A SINISTRA',w/2,horizon+27);
+  }
+
+  if(state.lights){
+    const beam=ctx.createRadialGradient(w/2,h*.72,10,w/2,h*.72,w*.45);
+    beam.addColorStop(0,'rgba(255,248,190,.30)');beam.addColorStop(1,'rgba(255,248,190,0)');
+    ctx.fillStyle=beam;ctx.fillRect(0,horizon,w,h-horizon);
+  }
+  if(state.wipers){
+    const phase=(performance.now()/500)%2;
+    ctx.save();ctx.translate(w/2,h);ctx.rotate(-.9+phase*.9);
+    ctx.strokeStyle='#111';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-h*.62);ctx.stroke();ctx.restore();
+    ctx.save();ctx.translate(w*.66,h);ctx.rotate(-.75+phase*.7);
+    ctx.strokeStyle='#111';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-h*.52);ctx.stroke();ctx.restore();
+  }
+}
+
+function frame(now){
+  const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;
+  update(dt);
+  if(window.real3DActive&&window.renderDriving3D)window.renderDriving3D(dt);
+  else drawCity();
+  drawRain(dt);
+  requestAnimationFrame(frame);
+}
+updateLesson();
+requestAnimationFrame(frame);
+</script>
+<script src="simulatore3d.js?v=20260915-1502"></script>
+<script>
+// "Apri per scelta": va alla pagina dell'auto 3D che gira (scegli-auto.html)
+document.getElementById('apriScelta').onclick=()=>{
+  location.href='scegli-auto.html?colore='+encodeURIComponent(state.carColor)+'&modello='+state.carModel;
+};
+// al ritorno da scegli-auto.html ("Entra") applica colore e modello scelti
+(()=>{
+  const p=new URLSearchParams(location.search);
+  const modello=document.querySelector('.model-btn[data-model="'+p.get('modello')+'"]');
+  if(modello)modello.onclick();
+  const colore=[...document.querySelectorAll('.color-btn')].find(b=>b.dataset.color===p.get('colore'));
+  if(colore)colore.onclick();
+})();
+</script>
+<a id="tornaLibro" href="../../index.html#5">◀ Libro</a>
+<!--icona-corpo--><script>/* tasto «Salva l'app» */(()=>{
+const NOME="Scuola Guida 2026",WEB=/^http/.test(location.protocol),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let invito=null,gia=false;
+const motore=()=>{if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('salva.js').catch(()=>{})};
+if(SOLA){motore();return}
+const S=document.createElement('style');S.textContent='#salvaApp{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid #1d4ed8;background:#fff;font:22px/1 "Segoe UI Emoji",sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0005}#salvaApp:focus-visible,#salvaBox button:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}#salvaBox{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:#fff;color:#1e293b;font:18px/1.45 "Segoe UI",Arial,sans-serif;text-align:center}#salvaBox::backdrop{background:#000a}#salvaBox img{width:96px;height:96px}#salvaBox h2{margin:6px 0;font:bold 22px/1.2 "Segoe UI",Arial,sans-serif;color:#1e3a8a;letter-spacing:0;text-transform:none}#salvaBox p{margin:8px 0;font-size:18px;color:#1e293b}#salvaBox ol{text-align:left;margin:8px 0;padding-left:26px}#salvaBox li{margin:6px 0;color:#1e293b}#salvaBox button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1e3a8a;font:bold 18px "Segoe UI",Arial,sans-serif;cursor:pointer}#salvaBox button.si{background:#1d4ed8;color:#fff}@media print{#salvaApp{display:none}}';
+document.head.append(S);const b=document.createElement('button');b.id='salvaApp';b.type='button';b.textContent='📲';b.title="Salva l'app";b.setAttribute('aria-label',"Salva l'app con la sua icona");
+const D=document.createElement('dialog');D.id='salvaBox';D.setAttribute('aria-labelledby','salvaTit');document.body.append(b,D);
+['pointerdown','mousedown','touchstart','keydown','keyup'].forEach(e=>{D.addEventListener(e,x=>x.stopPropagation());b.addEventListener(e,x=>x.stopPropagation())});
+const posto=()=>{const f=document.getElementById('tornaLibro'),t=f||document.querySelector('a.back'),r=t&&t.getBoundingClientRect(),s=b.style;s.position=t&&!f&&getComputedStyle(t).position!=='fixed'?'absolute':'fixed';const giu=s.position==='absolute'?scrollY:0;s.left=s.right=s.top=s.bottom='auto';if(!r||!r.width){s.right='12px';s.bottom='12px';return}s.top=Math.round(r.top+giu+r.height/2-22)+'px';if(r.left<innerWidth/2)s.left=Math.round(r.right+8)+'px';else s.right=Math.round(innerWidth-r.left+8)+'px'};
+posto();addEventListener('resize',posto);addEventListener('load',posto);document.addEventListener('click',()=>setTimeout(posto,60));
+const p=(q,t)=>{const e=document.createElement(q);e.textContent=t;return e},lista=v=>{const o=document.createElement('ol');v.forEach(x=>o.append(p('li',x)));return o};
+function apri(){D.replaceChildren();const i=new Image();i.src='icona-192.png';i.alt='';const h=p('h2','Salva «'+NOME+'»');h.id='salvaTit';D.append(i,h);
+ if(!WEB)D.append(p('p',"Questa è l'icona dell'app. Per salvarla serve la versione online del libro."));
+ else if(gia)D.append(p('p',"Fatto! Cerca questa icona tra le tue app."));
+ else if(invito){D.append(p('p',"Avrai la sua icona, come una vera app. Si apre anche senza internet."));const s=p('button',"📲 Salva l'app");s.className='si';s.onclick=async()=>{const v=invito;invito=null;D.close();v.prompt();const r=await v.userChoice;if(r.outcome==='accepted'){gia=true;motore()}};D.append(s)}
+ else if(IOS)D.append(lista(["Tocca il tasto Condividi (il quadrato con la freccia in su).","Scegli «Aggiungi alla schermata Home».","Tocca «Aggiungi»."]));
+ else D.append(p('p',"Se l'hai già salvata, cerca questa icona tra le tue app. Se no:"),lista(["Apri il menu del browser (i tre puntini in alto).","Scegli «Installa app» oppure «Aggiungi a schermata Home».","Conferma."]));
+ const c=p('button','Chiudi');c.onclick=()=>D.close();D.append(c);D.showModal()}
+b.onclick=e=>{e.stopPropagation();apri()};addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{gia=true;motore();b.remove()});
+})()</script><!--/icona-corpo-->
+</body>
+</html>

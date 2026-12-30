@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!--icona-testa--><script>try{if(new URLSearchParams(location.search).get('app')==='1')localStorage.setItem('misteri_aperta4','1')}catch(e){}</script>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icona-mela.png">
+<meta name="apple-mobile-web-app-title" content="Giardino">
+<meta name="theme-color" content="#15803d"><!--/icona-testa-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giardino dell'Orologio</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;font-family:"Segoe UI",Arial,sans-serif}
+  canvas{display:block}
+  #ora{position:fixed;top:18px;left:50%;transform:translateX(-50%);text-align:center;color:#fff;
+       text-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none}
+  #ora .h{font-size:64px;font-weight:300;letter-spacing:2px}
+  #ora .s{font-size:22px;opacity:.9}
+  #pannello{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.18);
+       backdrop-filter:blur(8px);border-radius:18px;padding:12px 20px;color:#fff;display:flex;gap:14px;
+       align-items:center;font-size:16px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+  #pannello input{width:280px;accent-color:#ffcf4a}
+  #pannello button{border:0;border-radius:12px;padding:8px 14px;font-size:15px;cursor:pointer;
+       background:#ffcf4a;color:#3a2a00;font-weight:600}
+  #aiuto{position:fixed;top:18px;right:20px;color:#fff;opacity:.8;font-size:14px;text-align:right;
+       text-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta4')!=='1')location.replace('../../index.html#4')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;top:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}@media(max-width:640px){#ora .h{font-size:44px}#aiuto{top:112px;left:0;right:0;text-align:center}#pannello{width:calc(100vw - 24px);box-sizing:border-box;flex-wrap:wrap;justify-content:center}#pannello input{width:100%}}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ora"><div class="h" id="hh">--:--</div><div class="s" id="saluto"></div></div>
+<div id="aiuto">🌱 Clicca sul prato per piantare un fiore</div>
+<div id="pannello">
+  <span>⏳ Viaggia nel tempo</span>
+  <input type="range" id="slider" min="0" max="24" step="0.05">
+  <button id="vera">🕒 Ora vera</button>
+</div>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H;
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+
+/* ---------- tempo ---------- */
+let modoVero = true, oraFinta = 12;
+const slider = document.getElementById('slider');
+slider.oninput = () => { modoVero = false; oraFinta = +slider.value; };
+document.getElementById('vera').onclick = () => { modoVero = true; };
+function oraAttuale(){
+  if (!modoVero) return oraFinta;
+  const d = new Date(); return d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600;
+}
+
+/* ---------- colori del cielo per ora ---------- */
+const cieli = [
+  [0,  '#070b1f','#1a2347'], [4.5,'#0d1433','#2a2f5c'], [5.5,'#2c3e6b','#f4a36c'],
+  [7,  '#6fb7e6','#fde3b0'], [12, '#3d9ae0','#bfe4ff'], [16.5,'#5aa7dc','#ffe0a6'],
+  [18.5,'#3b3f82','#ff875a'],[20, '#1c2152','#7a4a7a'], [21.5,'#0b1030','#232a55'], [24,'#070b1f','#1a2347']
+];
+const hex = h => [1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix = (a,b,t) => { const A=hex(a),B=hex(b); return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`; };
+function coloriCielo(t){
+  for (let i=0;i<cieli.length-1;i++){
+    const [t0,a0,b0]=cieli[i],[t1,a1,b1]=cieli[i+1];
+    if (t>=t0 && t<=t1){ const k=(t-t0)/(t1-t0); return [mix(a0,a1,k), mix(b0,b1,k)]; }
+  }
+  return [cieli[0][1],cieli[0][2]];
+}
+// luce: 0 notte, 1 mezzogiorno
+const luce = t => Math.max(0, Math.sin(Math.PI*(t-6)/13));
+function scurisci(col, L){ // col hex, L 0..1
+  const c = hex(col), n=[20,28,60];
+  const k = 0.25 + 0.75*L;
+  return `rgb(${c.map((v,i)=>Math.round(n[i]+(v-n[i])*k)).join(',')})`;
+}
+
+/* ---------- elementi ---------- */
+const stelle = Array.from({length:180},()=>({x:Math.random(),y:Math.random()*0.6,r:Math.random()*1.6+0.3,f:Math.random()*6}));
+const nuvole = Array.from({length:6},()=>({x:Math.random()*1.4-0.2,y:0.08+Math.random()*0.25,s:0.6+Math.random()*0.8,v:0.00004+Math.random()*0.00005}));
+const lucciole = Array.from({length:45},()=>({x:Math.random(),y:0.6+Math.random()*0.35,a:Math.random()*6,v:0.3+Math.random()*0.7}));
+const farfalle = Array.from({length:5},()=>({x:Math.random(),y:0.55+Math.random()*0.2,a:Math.random()*6,col:['#ff7eb6','#ffd34a','#8fd3ff','#c69cff','#ff9d5c'][Math.floor(Math.random()*5)]}));
+const tipi = ['girasole','tulipano','margherita'];
+const coloriTulipano = ['#ff4d6d','#ff8fab','#ffb703','#c77dff','#ff6b35'];
+let fiori = [];
+for (let i=0;i<22;i++) fiori.push(nuovoFiore(Math.random(), 0.80+Math.random()*0.15));
+function nuovoFiore(x,y){
+  return {x,y,tipo:tipi[Math.floor(Math.random()*3)],col:coloriTulipano[Math.floor(Math.random()*5)],
+          h:60+Math.random()*60,cresci:1,fase:Math.random()*6};
+}
+cv.addEventListener('click', e=>{
+  const y = e.clientY/H;
+  if (y>0.72){ const f=nuovoFiore(e.clientX/W, y); f.cresci=0; fiori.push(f); fiori.sort((a,b)=>a.y-b.y); }
+});
+fiori.sort((a,b)=>a.y-b.y);
+
+/* ---------- disegno ---------- */
+function collina(yBase, amp, freq, col, off){
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0,H);
+  for (let x=0;x<=W;x+=10) ctx.lineTo(x, H*yBase + Math.sin(x*freq+off)*amp + Math.sin(x*freq*2.3+off*2)*amp*0.4);
+  ctx.lineTo(W,H); ctx.fill();
+}
+function nuvola(x,y,s,alpha){
+  ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+  [[0,0,40],[35,-15,45],[75,0,38],[40,10,40]].forEach(([dx,dy,r])=>{
+    ctx.beginPath(); ctx.arc(x+dx*s,y+dy*s,r*s,0,7); ctx.fill();
+  });
+}
+function disegnaFiore(f, t, L, sunX){
+  const x=f.x*W, y=f.y*H;
+  f.cresci = Math.min(1, f.cresci+0.01);
+  const h = f.h*f.cresci*(0.7+0.3*f.y);
+  const vento = Math.sin(t*0.0015+f.fase)*4;
+  const tx = x+vento, ty = y-h;
+  ctx.strokeStyle=scurisci('#3f9b3a',L); ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+vento*0.3,y-h/2,tx,ty); ctx.stroke();
+  // foglia
+  ctx.fillStyle=scurisci('#4caf50',L);
+  ctx.beginPath(); ctx.ellipse(x+8,y-h*0.35,10,4,-0.6,0,7); ctx.fill();
+  const aperto = 0.25 + 0.75*Math.min(1,L*1.6); // di notte si chiudono
+  const sc = (0.6+0.4*f.y)*f.cresci;
+  ctx.save(); ctx.translate(tx,ty);
+  if (f.tipo==='girasole'){
+    // si gira verso il sole
+    const giro = L>0 ? Math.max(-0.5,Math.min(0.5,(sunX-tx)/W)) : 0;
+    ctx.rotate(giro); ctx.scale(sc,sc);
+    ctx.fillStyle=scurisci('#ffc928',L);
+    for(let i=0;i<14;i++){ ctx.save(); ctx.rotate(i*Math.PI/7); ctx.beginPath(); ctx.ellipse(0,-14*aperto-6,5,12*aperto+2,0,0,7); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle=scurisci('#6b3e1a',L); ctx.beginPath(); ctx.arc(0,0,10,0,7); ctx.fill();
+  } else if (f.tipo==='tulipano'){
+    ctx.scale(sc,sc); ctx.fillStyle=scurisci(f.col,L);
+    const ap = aperto*0.5;
+    [-1,0,1].forEach(k=>{ ctx.save(); ctx.rotate(k*ap); ctx.beginPath(); ctx.ellipse(0,-10,8,16,0,0,7); ctx.fill(); ctx.restore(); });
+  } else {
+    ctx.scale(sc,sc); ctx.fillStyle=scurisci('#ffffff',L);
+    for(let i=0;i<12;i++){ ctx.save(); ctx.rotate(i*Math.PI/6); ctx.beginPath(); ctx.ellipse(0,-11*aperto-3,3.5,9*aperto+2,0,0,7); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle=scurisci('#ffd23f',L); ctx.beginPath(); ctx.arc(0,0,6,0,7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function saluto(t){
+  if (t<5) return '🌙 Notte fonda, il giardino dorme';
+  if (t<7) return '🌅 Sta sorgendo il sole';
+  if (t<12) return '☀️ Buongiorno!';
+  if (t<17) return '🌤️ Buon pomeriggio';
+  if (t<19.5) return '🌇 Il tramonto colora il cielo';
+  if (t<22) return '✨ Buonasera, escono le lucciole';
+  return '🌙 Buonanotte, Sandrina';
+}
+
+function frame(ms){
+  const t = oraAttuale();
+  if (modoVero) slider.value = t;
+  const L = luce(t);
+  const buio = 1 - Math.min(1, L*2.2);
+
+  // cielo
+  const [alto,basso] = coloriCielo(t);
+  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,alto); g.addColorStop(1,basso);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  // stelle
+  if (buio>0.05) stelle.forEach(s=>{
+    const a = buio*(0.5+0.5*Math.sin(ms*0.002+s.f));
+    ctx.fillStyle=`rgba(255,255,240,${a})`; ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.r,0,7); ctx.fill();
+  });
+
+  // sole (6-19) e luna (18.5-6.5) su un arco
+  let sunX = -999;
+  if (t>5.5 && t<19.5){
+    const p=(t-6)/13, x=W*0.08+p*W*0.84, y=H*0.62-Math.sin(Math.PI*p)*H*0.5;
+    sunX = x;
+    const gl=ctx.createRadialGradient(x,y,10,x,y,140); gl.addColorStop(0,'rgba(255,240,170,.75)'); gl.addColorStop(1,'rgba(255,200,80,0)');
+    ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(x,y,140,0,7); ctx.fill();
+    ctx.fillStyle= p<0.15||p>0.85 ? '#ff9f43' : '#fff3b0'; ctx.beginPath(); ctx.arc(x,y,38,0,7); ctx.fill();
+  }
+  if (t>18.5 || t<6.5){
+    const tt = t>=18.5 ? t-18.5 : t+5.5, p=tt/12;
+    const x=W*0.08+p*W*0.84, y=H*0.62-Math.sin(Math.PI*p)*H*0.48;
+    const gl=ctx.createRadialGradient(x,y,10,x,y,110); gl.addColorStop(0,'rgba(220,230,255,.45)'); gl.addColorStop(1,'rgba(200,210,255,0)');
+    ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(x,y,110,0,7); ctx.fill();
+    ctx.fillStyle='#f4f1de'; ctx.beginPath(); ctx.arc(x,y,30,0,7); ctx.fill();
+    ctx.fillStyle=alto; ctx.beginPath(); ctx.arc(x+12,y-6,26,0,7); ctx.fill(); // falce
+  }
+
+  // nuvole
+  nuvole.forEach(n=>{ n.x+=n.v*16; if(n.x>1.2) n.x=-0.3; nuvola(n.x*W,n.y*H,n.s,0.25+0.55*L); });
+
+  // colline
+  collina(0.68, 25, 0.004, scurisci('#7cc576',L), 1);
+  collina(0.74, 18, 0.006, scurisci('#5fb35a',L), 3);
+  collina(0.80, 12, 0.009, scurisci('#4aa344',L), 5);
+
+  // fiori
+  fiori.forEach(f=>disegnaFiore(f, ms, L, sunX));
+
+  // farfalle di giorno
+  if (L>0.3) farfalle.forEach(b=>{
+    b.a+=0.03; b.x+=Math.cos(b.a*0.3)*0.0015; b.y+=Math.sin(b.a*0.7)*0.001;
+    if(b.x>1.05)b.x=-0.05; if(b.x<-0.05)b.x=1.05;
+    const x=b.x*W, y=b.y*H, ap=Math.abs(Math.sin(b.a*4));
+    ctx.globalAlpha=Math.min(1,(L-0.3)*3); ctx.fillStyle=b.col;
+    ctx.beginPath(); ctx.ellipse(x-6*ap,y,8*ap+1,6,0,0,7); ctx.ellipse(x+6*ap,y,8*ap+1,6,0,0,7); ctx.fill();
+    ctx.globalAlpha=1;
+  });
+
+  // lucciole la sera/notte
+  if (buio>0.3) lucciole.forEach(l=>{
+    l.a+=0.02*l.v; const x=(l.x+Math.sin(l.a)*0.03)*W, y=(l.y+Math.cos(l.a*1.3)*0.03)*H;
+    const a=(buio-0.3)*1.4*(0.4+0.6*Math.abs(Math.sin(l.a*3)));
+    const gl=ctx.createRadialGradient(x,y,0,x,y,14); gl.addColorStop(0,`rgba(230,255,120,${a})`); gl.addColorStop(1,'rgba(230,255,120,0)');
+    ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(x,y,14,0,7); ctx.fill();
+  });
+
+  // orologio
+  const hh=Math.floor(t)%24, mm=Math.floor((t%1)*60);
+  document.getElementById('hh').textContent = String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+  document.getElementById('saluto').textContent = saluto(t) + (modoVero?'':'  (viaggio nel tempo)');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<a id="tornaLibro" href="../../index.html#4">◀ Libro</a>
+<!--icona-corpo--><script>/* tasto «Salva l'app» */(()=>{
+const NOME="Il Giardino dell'Orologio",WEB=/^http/.test(location.protocol),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let invito=null,gia=false;
+const motore=()=>{if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('salva.js').catch(()=>{})};
+if(SOLA){motore();return}
+const S=document.createElement('style');S.textContent='#salvaApp{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid #1d4ed8;background:#fff;font:22px/1 "Segoe UI Emoji",sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0005}#salvaApp:focus-visible,#salvaBox button:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}#salvaBox{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:#fff;color:#1e293b;font:18px/1.45 "Segoe UI",Arial,sans-serif;text-align:center}#salvaBox::backdrop{background:#000a}#salvaBox img{width:96px;height:96px}#salvaBox h2{margin:6px 0;font:bold 22px/1.2 "Segoe UI",Arial,sans-serif;color:#1e3a8a;letter-spacing:0;text-transform:none}#salvaBox p{margin:8px 0;font-size:18px;color:#1e293b}#salvaBox ol{text-align:left;margin:8px 0;padding-left:26px}#salvaBox li{margin:6px 0;color:#1e293b}#salvaBox button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1e3a8a;font:bold 18px "Segoe UI",Arial,sans-serif;cursor:pointer}#salvaBox button.si{background:#1d4ed8;color:#fff}@media print{#salvaApp{display:none}}';
+document.head.append(S);const b=document.createElement('button');b.id='salvaApp';b.type='button';b.textContent='📲';b.title="Salva l'app";b.setAttribute('aria-label',"Salva l'app con la sua icona");
+const D=document.createElement('dialog');D.id='salvaBox';D.setAttribute('aria-labelledby','salvaTit');document.body.append(b,D);
+['pointerdown','mousedown','touchstart','keydown','keyup'].forEach(e=>{D.addEventListener(e,x=>x.stopPropagation());b.addEventListener(e,x=>x.stopPropagation())});
+const posto=()=>{const f=document.getElementById('tornaLibro'),t=f||document.querySelector('a.back'),r=t&&t.getBoundingClientRect(),s=b.style;s.position=t&&!f&&getComputedStyle(t).position!=='fixed'?'absolute':'fixed';const giu=s.position==='absolute'?scrollY:0;s.left=s.right=s.top=s.bottom='auto';if(!r||!r.width){s.right='12px';s.bottom='12px';return}s.top=Math.round(r.top+giu+r.height/2-22)+'px';if(r.left<innerWidth/2)s.left=Math.round(r.right+8)+'px';else s.right=Math.round(innerWidth-r.left+8)+'px'};
+posto();addEventListener('resize',posto);addEventListener('load',posto);document.addEventListener('click',()=>setTimeout(posto,60));
+const p=(q,t)=>{const e=document.createElement(q);e.textContent=t;return e},lista=v=>{const o=document.createElement('ol');v.forEach(x=>o.append(p('li',x)));return o};
+function apri(){D.replaceChildren();const i=new Image();i.src='icona-192.png';i.alt='';const h=p('h2','Salva «'+NOME+'»');h.id='salvaTit';D.append(i,h);
+ if(!WEB)D.append(p('p',"Questa è l'icona dell'app. Per salvarla serve la versione online del libro."));
+ else if(gia)D.append(p('p',"Fatto! Cerca questa icona tra le tue app."));
+ else if(invito){D.append(p('p',"Avrai la sua icona, come una vera app. Si apre anche senza internet."));const s=p('button',"📲 Salva l'app");s.className='si';s.onclick=async()=>{const v=invito;invito=null;D.close();v.prompt();const r=await v.userChoice;if(r.outcome==='accepted'){gia=true;motore()}};D.append(s)}
+ else if(IOS)D.append(lista(["Tocca il tasto Condividi (il quadrato con la freccia in su).","Scegli «Aggiungi alla schermata Home».","Tocca «Aggiungi»."]));
+ else D.append(p('p',"Se l'hai già salvata, cerca questa icona tra le tue app. Se no:"),lista(["Apri il menu del browser (i tre puntini in alto).","Scegli «Installa app» oppure «Aggiungi a schermata Home».","Conferma."]));
+ const c=p('button','Chiudi');c.onclick=()=>D.close();D.append(c);D.showModal()}
+b.onclick=e=>{e.stopPropagation();apri()};addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{gia=true;motore();b.remove()});
+})()</script><!--/icona-corpo-->
+</body>
+</html>

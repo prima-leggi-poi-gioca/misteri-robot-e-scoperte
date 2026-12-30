@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../comune/gira-schermo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imparo a Cucire</title>
+<link rel="stylesheet" href="../comune/guida.css">
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧵</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#D2527A,#7A1E3E) fixed!important}body.festa{background:linear-gradient(135deg,#ffcf33,#f7a04b 45%,#d2527a) fixed!important}</style>
+</head>
+<body>
+<script src="../babylon.js"></script>
+<script src="../comune/guida.js"></script>
+<script>
+(function () {
+"use strict";
+const g = Guida;
+const Y = .77;                          // piano del tavolo
+const LX = [-.63, -.33];                // le due gambe dei pantaloni
+const PIEGA = -.40, TAGLIO = -.44, FONDO = -.52;   // riga dell'orlo, riga del taglio, fondo attuale
+const VISTE = {
+  tavolo: [-Math.PI / 2, .85, 2.3, [0, .8, 0]],
+  pant: [-Math.PI / 2 + .1, .7, 1.25, [-.48, .78, -.1]],
+  orlo: [-Math.PI / 2 + .25, .62, .62, [-.62, .78, -.43]],
+  orlo2: [-Math.PI / 2 + .1, .75, .8, [-.48, .78, -.43]],
+  bottone: [-Math.PI / 2 + .2, .8, .38, [.43, .78, 0]],
+  bottoneV: [-Math.PI / 2 + .35, .7, .16, [.43, .778, 0]]
+};
+
+function costruisci(api) {
+  const { V3, C3, PI, mat, tex, ombra, box, cil, sfera, nodo, morbido } = api;
+  const sc = api.scene;
+
+  /* ================= STANZA E TAVOLO ================= */
+  const pav = BABYLON.MeshBuilder.CreateGround("pav", { width: 8, height: 8 }, sc); pav.material = mat("pavM", "#B99B7A", .1); pav.receiveShadows = true;
+  box("muro", 8, 3, .1, 0, 1.5, 1.3, mat("muroM", "#EFE7DA", .03));
+  const legno = mat("legno", "#A77B52", .3, 40);
+  ombra(box("piano", 2.0, .04, 1.2, 0, Y - .02, 0, legno));
+  [[-.95, -.55], [.95, -.55], [-.95, .55], [.95, .55]].forEach(([x, z]) => ombra(box("gamba", .06, Y - .04, .06, x, (Y - .04) / 2, z, legno)));
+  const tappetino = box("tappetinoTaglio", 1.0, .003, 1.0, -.48, Y + .0015, -.05, mat("tapM", "#ffffff", .1));
+  tappetino.material.diffuseTexture = tex("tapT", 512, 512, (c, w, h) => { c.fillStyle = "#2E7D5B"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.35)"; for (let i = 0; i <= w; i += 20) { c.lineWidth = i % 100 ? 1 : 2.5; c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } });
+  tappetino.receiveShadows = true;
+  // lampada e cestino da cucito, rocchetti, puntaspilli
+  const cestino = nodo("cestinoCucito", .55, Y, .45);
+  ombra(cil("cestinoC", .3, .1, 0, .05, 0, mat("vimini", "#C9A26A", .1), cestino, 24, .34));
+  [["#D63A2F", -.07], ["#1F2A44", 0], ["#F2C94C", .07]].forEach(([c, x]) => { const r = cil("rocchetto", .035, .045, x, .12, -.03, mat("roc" + c, c, .2), cestino); ombra(r); cil("testaRoc", .045, .006, x, .145, -.03, legno, cestino); cil("testaRoc", .045, .006, x, .098, -.03, legno, cestino); });
+  const punta = sfera("puntaspilli", .1, -.02, .05, .09, mat("puntM", "#C8394A", .1), cestino, 16); punta.scaling.y = .6;
+
+  /* ================= PANTALONI ================= */
+  const denim = mat("denim", "#ffffff", .05, 10);
+  denim.diffuseTexture = tex("denimT", 256, 256, (c, w, h) => { c.fillStyle = "#4E6FA3"; c.fillRect(0, 0, w, h); for (let i = -h; i < w; i += 4) { c.strokeStyle = i % 8 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.12)"; c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); } });
+  denim.diffuseTexture.uScale = 3; denim.diffuseTexture.vScale = 3;
+  const rovescio = mat("rovescio", "#ffffff", .05, 10);
+  rovescio.diffuseTexture = tex("rovT", 256, 256, (c, w, h) => { c.fillStyle = "#9FB2CE"; c.fillRect(0, 0, w, h); for (let i = -h; i < w; i += 4) { c.strokeStyle = "rgba(255,255,255,.18)"; c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); } }); rovescio.diffuseTexture.uScale = 3; rovescio.diffuseTexture.vScale = 3;
+  const pant = nodo("pantaloni", 0, 0, 0);
+  ombra(box("bacino", .56, .014, .32, -.48, Y + .008, .3, denim, pant), box("cintura", .56, .018, .05, -.48, Y + .01, .47, mat("cinturaM", "#2c4468", .05), pant));
+  box("bottoneJ", .02, .006, .02, -.48, Y + .021, .47, mat("ottone", "#C9A64B", .9, 90), pant);
+  const gambe = LX.map((x, i) => {
+    const n = nodo("gamba" + i, x, Y + .008, 0, pant);
+    const lung = .15 - PIEGA;
+    ombra(box("gambaSu" + i, .25, .014, lung, 0, 0, .15 - lung / 2, denim, n));
+    // l'orlo: striscia che si ripiega, e il pezzo in più da tagliare
+    const perno = nodo("pernoOrlo" + i, 0, 0, PIEGA, n);
+    const orlo = box("orlo" + i, .25, .014, PIEGA - TAGLIO, 0, 0, -(PIEGA - TAGLIO) / 2, denim, perno); ombra(orlo);
+    const fondo = box("fondo" + i, .25, .014, TAGLIO - FONDO, 0, 0, TAGLIO - (TAGLIO - FONDO) / 2, denim, n); ombra(fondo);
+    return { n, perno, orlo, fondo };
+  });
+  pant.position.set(-1.6, .3, 0); pant.rotation.z = .4;
+
+  /* ================= ATTREZZI ================= */
+  const argento = mat("argento", "#D5DADF", 1, 150);
+  const linea = (n, r, m) => { const nd = nodo(n, 0, 0, 0); const c = cil(n + "C", r * 2, 1, 0, 0, .5, m, nd, 8); c.rotation.x = PI / 2; nd.set = (a, b) => { nd.position.copyFrom(a); const L = BABYLON.Vector3.Distance(a, b); nd.scaling.set(1, 1, Math.max(L, .0001)); if (L > .0001) nd.lookAt(b); }; return nd; };
+  // spillo
+  const spillo = (n, col) => { const s = nodo(n, 0, 0, 0); cil(n + "a", .0016, .034, 0, 0, 0, argento, s, 6).rotation.z = PI / 2; sfera(n + "t", .007, -.018, 0, 0, mat(n + "tm", col, .6), s, 8); s.setEnabled(false); return s; };
+  const spilloProva = spillo("spilloProva", "#F2C94C");
+  const colori = ["#E84B6A", "#3FA7A0", "#F2C94C", "#9B59B6"];
+  const spilli = [];
+  gambe.forEach((gb, i) => [-.08, -.02, .04, .1].forEach((dx, k) => spilli.push({ s: spillo("spillo" + i + k, colori[k]), x: LX[i] + dx })));
+  // metro da sarta
+  const metro = box("metro", .016, .002, .7, LX[0] + .11, Y + .0165, -.15, mat("metroM", "#ffffff", .1));
+  metro.material.diffuseTexture = tex("metroT", 32, 512, (c, w, h) => { c.fillStyle = "#F2D22E"; c.fillRect(0, 0, w, h); c.fillStyle = "#222"; for (let i = 0; i < h; i += 7) c.fillRect(0, i, i % 35 ? 8 : 18, 1.5); }); metro.setEnabled(false);
+  // gessetto e righe
+  const gesso = cil("gessetto", .04, .008, 0, 0, 0, mat("gessoM", "#6FA8DC", .1), null, 3); gesso.setEnabled(false);
+  const riga = (n, z, col) => LX.map((x, i) => { const r = box(n + i, .25, .002, .003, x, Y + .0155, z, mat(n + "M" + i, col, .1)); r.scaling.x = .001; r.setEnabled(false); return r; });
+  const righePiega = riga("rigaPiega", PIEGA, "#FFFFFF"), righeTaglio = riga("rigaTaglio", TAGLIO, "#FFE27A");
+  // forbici
+  const forbici = nodo("forbici", 0, 0, 0);
+  const lamaA = nodo("lamaA", 0, 0, 0, forbici), lamaB = nodo("lamaB", 0, 0, 0, forbici);
+  const acciaio = mat("acciaio", "#BFC5CB", 1, 140), maniglia = mat("manForb", "#E0602F", .4);
+  [lamaA, lamaB].forEach((l, i) => { box("lama" + i, .012, .004, .1, 0, i * .004, .05, acciaio, l); const t = BABYLON.MeshBuilder.CreateTorus("anello" + i, { diameter: .035, thickness: .008, tessellation: 18 }, sc); t.parent = l; t.position.set(i ? .014 : -.014, i * .004, -.03); t.material = maniglia; });
+  forbici.setEnabled(false);
+  // sopraggitto (zig-zag lungo il bordo tagliato)
+  const zigzag = gambe.map((gb, i) => { const pts = []; for (let k = 0; k <= 24; k++) pts.push(V3(-.12 + k * .01, .008, -(PIEGA - TAGLIO) + (k % 2 ? .006 : .001))); const t = BABYLON.MeshBuilder.CreateTube("zigzag" + i, { path: pts, radius: .0009, tessellation: 5 }, sc); t.parent = gb.perno; t.material = mat("zzM", "#E8E0C8", .2); t.setEnabled(false); return t; });
+  // ferro da stiro
+  const ferro = nodo("ferro", 0, 0, 0);
+  const corpoF = cil("corpoFerro", .16, .06, 0, .04, 0, mat("ferroM", "#E9EEF2", .7, 80), ferro, 3); corpoF.rotation.y = PI / 2; corpoF.scaling.set(1, 1, .55);
+  cil("piastra", .17, .008, 0, .006, 0, argento, ferro, 3).rotation.y = PI / 2;
+  const man = box("manicoFerro", .025, .025, .1, 0, .1, -.01, mat("manFM", "#3FA7A0", .4), ferro);
+  ferro.getChildMeshes().forEach(m => ombra(m)); ferro.setEnabled(false);
+  // ago e filo
+  const ago = nodo("ago", 0, 0, 0);
+  cil("agoC", .0014, .045, 0, 0, 0, argento, ago, 6); const cruna = BABYLON.MeshBuilder.CreateTorus("cruna", { diameter: .003, thickness: .0006, tessellation: 10 }, sc); cruna.parent = ago; cruna.position.y = .021; cruna.rotation.z = PI / 2; cruna.material = argento;
+  ago.setEnabled(false);
+  const filoM = mat("filoM", "#E8E0C8", .2);
+  const filo = linea("filo", .0006, filoM); filo.setEnabled(false);
+  // punti dell'orlo (sottopunto): tanti puntini lungo il bordo ripiegato
+  const puntiOrlo = gambe.map((gb, i) => { const arr = []; for (let k = 0; k < 11; k++) { const p = box("punto" + i + k, .005, .002, .0012, -.1 + k * .02, .0085, -(PIEGA - TAGLIO) + .004, filoM, gb.perno); p.rotation.y = .6; p.setEnabled(false); arr.push(p); } return arr; });
+
+  /* ================= GIACCA E BOTTONE ================= */
+  const lana = mat("lana", "#ffffff", .05, 10);
+  lana.diffuseTexture = tex("lanaT", 256, 256, (c, w, h) => { c.fillStyle = "#B8C7D9"; c.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { c.fillStyle = Math.random() < .5 ? "rgba(255,255,255,.18)" : "rgba(40,60,90,.12)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+  const giacca = nodo("giacca", .55, Y, 0);
+  ombra(box("stoffa", .5, .006, .66, 0, .003, 0, lana, giacca), box("bordoAbbott", .08, .008, .66, -.12, .004, 0, lana, giacca));
+  const BOT = { x: .55 - .12, y: Y + .008, z: 0 };
+  const buchiOff = [[-.004, -.004], [.004, .004], [.004, -.004], [-.004, .004]];   // 1,3 e 2,4 in diagonale
+  const botM = mat("bottoneM", "#6E4B32", .6, 90), foroM = mat("foroM", "#241810", .1);
+  const bottone = (n, x, z) => { const b = nodo(n, x, 0, z); ombra(cil(n + "c", .028, .004, 0, .002, 0, botM, b, 28)); const bordo = BABYLON.MeshBuilder.CreateTorus(n + "b", { diameter: .025, thickness: .0025, tessellation: 28 }, sc); bordo.parent = b; bordo.position.y = .0042; bordo.material = botM; buchiOff.forEach(([dx, dz], k) => cil(n + "f" + k, .0028, .0008, dx, .0042, dz, foroM, b, 10)); return b; };
+  // bottoni che ci sono già (con il loro filo a croce)
+  [.2, -.2].forEach((z, i) => { const b = bottone("botOk" + i, BOT.x, z); b.parent = giacca; b.position.set(-.12, .008, z); [[0, 1], [2, 3]].forEach(([a, c]) => { const l = linea("xOk" + i + a, .0008, filoM); l.parent = b; l.set(V3(buchiOff[a][0], .0048, buchiOff[a][1]), V3(buchiOff[c][0], .0048, buchiOff[c][1])); }); });
+  const bot = bottone("bottoneNuovo", .95, .45); bot.position.y = Y + .01; bot.setEnabled(false);
+  const segnoGesso = box("segno", .012, .001, .002, BOT.x, BOT.y + .0005, BOT.z, mat("segnoM", "#ffffff", .1)); segnoGesso.setEnabled(false);
+  const segnoGesso2 = box("segno2", .002, .001, .012, BOT.x, BOT.y + .0005, BOT.z, segnoGesso.material); segnoGesso2.setEnabled(false);
+  const stecco = cil("stuzzicadenti", .002, .06, 0, 0, 0, mat("steccoM", "#E7C98E", .1), null, 8); stecco.setEnabled(false);
+  const croce = [[0, 1], [2, 3]].map(([a, c]) => { const l = linea("croce" + a, .0005, filoM); l.setEnabled(false); l.ab = [a, c]; return l; });
+  const giri = []; for (let k = 0; k < 5; k++) { const t = BABYLON.MeshBuilder.CreateTorus("giro" + k, { diameter: .007, thickness: .0009, tessellation: 14 }, sc); t.position.set(BOT.x, BOT.y + .001 + k * .0006, BOT.z); t.material = filoM; t.setEnabled(false); giri.push(t); }
+
+  /* ================= AZIONI ================= */
+  const holeW = (k, alto) => V3(BOT.x + buchiOff[k][0], BOT.y + (alto ? .012 : -.004), BOT.z + buchiOff[k][1]);
+  let alzato = 0;          // quanto il bottone sta sollevato (lo stuzzicadenti)
+  const agoA = (p, ms = 350, inclina = 0) => api.anim(ms, (() => { const from = ago.position.clone(); return e => { ago.position = BABYLON.Vector3.Lerp(from, p, e); ago.rotation.z = inclina; }; })());
+  function forbiciApri(t) { const a = Math.abs(Math.sin(t)) * .35; lamaA.rotation.y = a; lamaB.rotation.y = -a; }
+  async function taglia(gb, i) {
+    forbici.setEnabled(true); forbici.rotation.set(0, -PI / 2, 0);
+    const x0 = LX[i] - .16, x1 = LX[i] + .14;
+    await api.anim(1600, (e, t) => { forbici.position.set(x0 + (x1 - x0) * t, Y + .025, TAGLIO); forbiciApri(t * 18); if (!api.veloce && Math.random() < .08) api.suono(1800 + Math.random() * 300, .03, "square", .015); }, e => e);
+    await api.tw(gb.fondo, "position", V3(.05, -.01, FONDO - .12), 700); gb.fondo.setEnabled(false);
+  }
+  async function stira(xs) {
+    ferro.setEnabled(true); ferro.rotation.y = PI / 2;
+    for (const x of xs) { await api.tw(ferro, "position", V3(x - .1, Y + .06, PIEGA - .02), 300); await api.anim(1300, (e, t) => { ferro.position.x = x - .1 + Math.sin(t * PI * 2) * .1; ferro.position.y = Y + .02; if (!api.veloce && Math.random() < .12) api.spruzza(ferro.position.add(V3(0, .02, 0)), V3(0, .6, 0), 8); }, e => e); }
+    await api.tw(ferro, "position", V3(.1, Y + .2, -.4), 400); ferro.setEnabled(false);
+  }
+  async function cuciOrlo(i) {
+    ago.setEnabled(true); filo.setEnabled(true); ago.rotation.set(0, 0, PI / 2);
+    const base = V3(LX[i] - .1, Y + .032, TAGLIO + .004);
+    for (let k = 0; k < puntiOrlo[i].length; k++) {
+      const p = base.add(V3(k * .02, 0, 0));
+      await agoA(p.add(V3(0, .012, -.006)), 160, PI / 2 + .5); await agoA(p.add(V3(.01, -.004, .004)), 200, PI / 2 + .5);
+      puntiOrlo[i][k].setEnabled(true); filo.set(p.add(V3(.01, .0, .004)), V3(LX[i] - .13, Y + .03, TAGLIO + .003)); if (!api.veloce) api.suono(900, .03, "sine", .02);
+    }
+    ago.setEnabled(false); filo.setEnabled(false);
+  }
+  // un passaggio dell'ago da un buco all'altro del bottone
+  async function passata(a, c, ms = 700) {
+    const d = ms / 4;
+    await agoA(holeW(a, false), d, 0); await agoA(holeW(a, true).add(V3(0, alzato, 0)), d, 0);
+    filo.set(holeW(a, true).add(V3(0, alzato, 0)), holeW(c, true).add(V3(0, alzato - .008, 0)));
+    await agoA(holeW(c, true).add(V3(0, alzato, 0)), d, 0); await agoA(holeW(c, false), d, 0);
+  }
+
+  /* ================= PASSI ================= */
+  const PASSI = [
+    { cap: "Orlo ai pantaloni", cam: VISTE.tavolo, t: "Cosa ti serve",
+      x: "Prepara sul tavolo tutto quello che serve per fare l'orlo.",
+      lista: ["metro da sarta", "gessetto da sarta (o una saponetta asciutta)", "spilli", "forbici da stoffa", "ago e filo dello stesso colore dei pantaloni", "ferro da stiro"],
+      fai: async () => { metro.setEnabled(true); metro.position.set(.05, Y + .003, .35); metro.rotation.y = PI / 2; api.brilla(V3(.3, Y + .05, .3), 40, .4); await api.wait(600); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.pant, t: "Prova i pantaloni e segna con uno spillo",
+      x: "Indossa i pantaloni con le scarpe che userai. Ripiega il fondo verso l'interno fino alla lunghezza giusta e fissalo con uno spillo. Poi toglili.",
+      trucco: "il pantalone deve sfiorare la scarpa davanti e arrivare circa a metà tacco dietro.",
+      fai: async () => { await api.insieme(api.tw(pant, "position", V3(0, 0, 0), 1200), api.tw(pant, "rotation.z", 0, 1200)); spilloProva.setEnabled(true); spilloProva.position.set(LX[0] + .14, Y + .02, PIEGA); await api.compari([spilloProva], 300); api.brilla(spilloProva.position, 25, .03); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.pant, t: "Pantaloni sul tavolo, al rovescio",
+      x: "Metti i pantaloni sul tavolo girati al rovescio, cioè con l'interno fuori, e stendili bene con le mani: le cuciture interne una sopra l'altra.",
+      fai: async () => { await api.anim(700, e => { pant.rotation.z = Math.sin(e * PI) * .5; pant.position.y = Math.sin(e * PI) * .15; if (e > .5) pant.getChildMeshes().forEach(m => { if (m.material === denim) m.material = rovescio; }); }); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo2, t: "Misura e traccia le righe col gessetto",
+      x: "Dove c'è lo spillo traccia la riga dell'orlo. Poi misura 4 centimetri più in basso e traccia la riga del taglio. Fai lo stesso sull'altra gamba, alla stessa misura.",
+      lista: ["riga bianca = dove si piega l'orlo", "riga gialla = dove si taglia (4 cm sotto)"],
+      fai: async () => { metro.position.set(LX[0] + .135, Y + .0165, -.15); metro.rotation.y = 0; gesso.setEnabled(true);
+        for (const [righe, z] of [[righePiega, PIEGA], [righeTaglio, TAGLIO]]) for (let i = 0; i < 2; i++) { righe[i].setEnabled(true); await api.anim(900, e => { righe[i].scaling.x = Math.max(.001, e); righe[i].position.x = LX[i] - .125 * (1 - e); gesso.position.set(LX[i] - .125 + .25 * e, Y + .022, z); }); }
+        gesso.setEnabled(false); spilloProva.setEnabled(false); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo2, t: "Taglia lungo la riga gialla",
+      x: "Con le forbici da stoffa taglia lungo la riga gialla, con tagli lunghi e dritti. Il pezzo in più si butta.",
+      fai: async () => { metro.setEnabled(false); for (let i = 0; i < 2; i++) { righeTaglio[i].setEnabled(false); await taglia(gambe[i], i); } forbici.setEnabled(false); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo, t: "Rifinisci il bordo tagliato",
+      x: "Passa un sopraggitto a zig-zag lungo il bordo tagliato, a mano o con la macchina da cucire: così la stoffa non si sfilaccia.",
+      fai: async () => { ago.setEnabled(true); ago.rotation.set(0, 0, PI / 2);
+        for (let i = 0; i < 2; i++) { zigzag[i].setEnabled(true); await api.anim(1500, (e, t) => { zigzag[i].scaling.x = Math.max(.02, e); zigzag[i].position.x = -.12 * (1 - e); ago.position.set(LX[i] - .12 + .24 * e, Y + .03 + Math.abs(Math.sin(t * 40)) * .01, TAGLIO); }, e => e); }
+        ago.setEnabled(false); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo, t: "Piega l'orlo e stira la piega",
+      x: "Ripiega il fondo sulla riga bianca, verso l'interno, e passa il ferro da stiro con il vapore: la piega resta ferma e cucire è molto più facile.",
+      fai: async () => { for (let i = 0; i < 2; i++) { righePiega[i].setEnabled(false); await api.insieme(api.tw(gambe[i].perno, "position.y", .015, 300), api.tw(gambe[i].perno, "rotation.x", PI, 900)); } await stira(LX); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo2, t: "Fissa l'orlo con gli spilli",
+      x: "Metti gli spilli di traverso lungo l'orlo, uno ogni 5–10 centimetri: così la stoffa non scappa mentre cuci.",
+      fai: async () => { for (const s of spilli) { s.s.setEnabled(true); s.s.position.set(s.x, Y + .05, PIEGA - .02); s.s.rotation.y = PI / 2; await api.tw(s.s, "position.y", Y + .033, 220); api.suono(1400, .04); } } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo, t: "Cuci a punto orlo",
+      x: "Fai un nodo in fondo al filo. Con l'ago prendi solo uno o due fili della stoffa del pantalone e poi il bordo dell'orlo, e vai avanti con punti piccoli, uno ogni centimetro.",
+      trucco: "prendi pochissimi fili: così, girando i pantaloni, il punto fuori non si vede.",
+      fai: async () => { await cuciOrlo(0); } },
+    { cap: "Orlo ai pantaloni", cam: VISTE.orlo2, t: "Nodo, via gli spilli e l'altra gamba",
+      x: "Alla fine fai due o tre punti uno sopra l'altro e un nodo. Togli gli spilli, stira ancora e rifai tutto uguale sull'altra gamba.",
+      fai: async () => { for (const s of spilli.slice(0, 4)) { await api.tw(s.s, "position", V3(.52, Y + .09, .54), 300); s.s.setEnabled(false); }
+        await cuciOrlo(1); for (const s of spilli.slice(4)) { await api.tw(s.s, "position", V3(.52, Y + .09, .54), 300); s.s.setEnabled(false); }
+        await stira(LX); pant.getChildMeshes().forEach(m => { if (m.material === rovescio) m.material = denim; }); api.brilla(V3(-.48, Y + .05, -.4), 80, .3); } },
+    { cap: "Attaccare un bottone", cam: VISTE.bottone, t: "Infila l'ago e fai il nodo",
+      x: "Prendi circa 50 centimetri di filo dello stesso colore del bottone. Infilalo nella cruna, pareggia i due capi (filo doppio) e fai un nodo in fondo.",
+      fai: async () => { ago.setEnabled(true); ago.rotation.set(0, 0, 0); ago.position.set(BOT.x + .06, Y + .06, BOT.z - .05); filo.setEnabled(true);
+        await api.anim(1200, e => { filo.set(ago.position.add(V3(0, .02, 0)), V3(BOT.x + .06 + .05 * e, Y + .01, BOT.z - .05 - .08 * e)); }); } },
+    { cap: "Attaccare un bottone", cam: VISTE.bottone, t: "Trova il punto giusto",
+      x: "Chiudi la giacca e guarda dove cade l'asola: segna il punto con il gessetto, allineato agli altri bottoni. Fai un piccolo punto sul segno, da sotto verso sopra.",
+      fai: async () => { segnoGesso.setEnabled(true); segnoGesso2.setEnabled(true); api.brilla(V3(BOT.x, BOT.y, BOT.z), 20, .02); await agoA(holeW(0, false), 500); await agoA(holeW(0, true), 400); filo.set(holeW(0, true), V3(BOT.x + .02, BOT.y + .001, BOT.z - .03)); } },
+    { cap: "Attaccare un bottone", cam: VISTE.bottone, t: "Bottone e stuzzicadenti",
+      x: "Infila il bottone nell'ago e appoggialo sul segno. Metti uno stuzzicadenti sopra il bottone, tra i buchi: serve a non cucirlo troppo stretto.",
+      fai: async () => { bot.setEnabled(true); await api.tw(bot, "position", V3(BOT.x, BOT.y - .0, BOT.z), 900); segnoGesso.setEnabled(false); segnoGesso2.setEnabled(false);
+        stecco.setEnabled(true); stecco.rotation.set(0, 0, PI / 2); stecco.position.set(BOT.x - .1, BOT.y + .03, BOT.z); await api.tw(stecco, "position", V3(BOT.x, BOT.y + .0065, BOT.z), 700); alzato = 0; } },
+    { cap: "Attaccare un bottone", cam: VISTE.bottoneV, t: "Cuci a croce: 1–3 e 2–4",
+      x: "Passa l'ago dal buco 1 al buco 3, in diagonale, per 4 o 5 volte. Poi fai lo stesso dal buco 2 al buco 4: si forma una croce.",
+      lista: ["su dal buco 1, giù dal buco 3 (4–5 volte)", "su dal buco 2, giù dal buco 4 (4–5 volte)", "tieni il filo tirato, ma non troppo"],
+      fai: async () => { for (const l of croce) { l.setEnabled(true); l.set(holeW(l.ab[0], true).add(V3(0, -.0035, 0)), holeW(l.ab[1], true).add(V3(0, -.0035, 0))); l.scaling.x = l.scaling.y = .4; }
+        for (let v = 0; v < 4; v++) { await passata(0, 1, 800); croce[0].scaling.x = croce[0].scaling.y = .4 + v * .2; }
+        for (let v = 0; v < 4; v++) { await passata(2, 3, 800); croce[1].scaling.x = croce[1].scaling.y = .4 + v * .2; } } },
+    { cap: "Attaccare un bottone", cam: VISTE.bottoneV, t: "Fai il gambo",
+      x: "Togli lo stuzzicadenti e solleva un po' il bottone. Porta l'ago tra il bottone e la stoffa e avvolgi il filo intorno 5 o 6 volte: è il gambo, che lascia spazio alla stoffa dell'asola.",
+      fai: async () => { await api.tw(stecco, "position", V3(BOT.x + .12, BOT.y + .03, BOT.z), 600); stecco.setEnabled(false);
+        await api.tw(bot, "position.y", BOT.y + .003, 400); croce.forEach(l => l.position.y += .003);
+        for (let k = 0; k < giri.length; k++) { giri[k].setEnabled(true); await api.anim(500, e => { const a = e * PI * 2; ago.position.set(BOT.x + Math.cos(a) * .012, BOT.y + .002, BOT.z + Math.sin(a) * .012); ago.rotation.set(0, 0, PI / 2); }); } } },
+    { cap: "Attaccare un bottone", cam: VISTE.bottone, t: "Chiudi sul rovescio e taglia",
+      x: "Passa l'ago sul rovescio della stoffa, fai due o tre puntini uno sopra l'altro e un nodo. Taglia il filo che avanza. Il bottone è attaccato!",
+      fai: async () => { await agoA(V3(BOT.x + .008, BOT.y - .01, BOT.z), 500, 0); await agoA(V3(BOT.x + .05, BOT.y + .04, BOT.z - .04), 500, 0);
+        forbici.setEnabled(true); forbici.rotation.set(0, PI / 4, 0); forbici.position.set(BOT.x + .03, BOT.y + .012, BOT.z - .03);
+        await api.anim(700, (e, t) => forbiciApri(t * 6)); api.suono(2000, .04, "square", .02);
+        ago.setEnabled(false); filo.setEnabled(false); forbici.setEnabled(false); api.brilla(V3(BOT.x, BOT.y + .01, BOT.z), 50, .03); } },
+    { cap: "Fine", cam: VISTE.tavolo, t: "Evviva! Hai imparato a cucire",
+      x: "L'orlo è fatto e il bottone è attaccato. Con un po' di pratica ci vogliono pochi minuti. Rimetti aghi e spilli nel puntaspilli.",
+      fai: async () => { api.brilla(V3(-.48, Y + .05, -.4), 80, .3); await api.wait(500); api.brilla(V3(BOT.x, BOT.y + .02, 0), 80, .2); } }
+  ];
+  api.unisci([pant, ...gambe.map(g => g.n), ...spilli.map(s => s.s), spilloProva, metro, gesso, ...righePiega, ...righeTaglio, forbici, ...zigzag, ferro, ago, filo, ...puntiOrlo.flat(), bot, segnoGesso, segnoGesso2, stecco, ...croce, ...giri, giacca]);
+  return PASSI;
+}
+
+g.avvia({
+  titolo: "Imparo a Cucire", sopratitolo: "L'orlo ai pantaloni · Attaccare un bottone",
+  camera: VISTE.tavolo, zoomMin: .12, zoomMax: 5, cielo: "#e9e2d6",
+  scenaLabel: "Tavolo da cucito in 3D con pantaloni, forbici, ago, filo e una giacca con i bottoni",
+  caricamento: "Preparo il tavolo da cucito…",
+  link: [["Stiro Facile", "../stiro/index.html"]],
+  costruisci
+});
+})();
+</script>
+</body>
+</html>

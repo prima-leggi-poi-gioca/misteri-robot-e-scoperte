@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../comune/gira-schermo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifare il Letto</title>
+<link rel="stylesheet" href="../comune/guida.css">
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛏️</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#4F7FC0,#1F3F70) fixed!important}body.festa{background:linear-gradient(135deg,#ffcf33,#f7a04b 45%,#d2527a) fixed!important}</style>
+</head>
+<body>
+<script src="../babylon.js"></script>
+<script src="../comune/guida.js"></script>
+<script>
+(function () {
+"use strict";
+const g = Guida;
+let P = null;
+const TOP = .58;                 // altezza del piano del materasso
+const VISTE = {
+  stanza: [-Math.PI / 2 + .55, .95, 6.2, [0, .6, -.3]],
+  letto: [-Math.PI / 2 + .45, .78, 4.2, [0, .55, -.1]],
+  piedi: [-Math.PI / 2 + .15, .72, 3.6, [0, .5, -.6]],
+  finestra: [-Math.PI / 2 + .3, 1.2, 4.4, [1.8, 1.2, .6]],
+  cuscini: [-Math.PI / 2 + .35, .9, 3.2, [0, .6, .5]]
+};
+
+function costruisci(api) {
+  const { V3, C3, PI, mat, tex, ombra, box, cil, sfera, nodo, morbido } = api;
+  const sc = api.scene;
+
+  /* ================= STANZA ================= */
+  const parquet = mat("parquet", "#ffffff", .25, 40);
+  parquet.diffuseTexture = tex("parquetT", 512, 512, (c, w, h) => { const rows = 8, rh = h / rows; for (let r = 0; r < rows; r++) { let x = -(r % 3) * 60; while (x < w) { const L = 140 + Math.random() * 120; c.fillStyle = `hsl(${30 + Math.random() * 6},42%,${46 + Math.random() * 8}%)`; c.fillRect(x, r * rh, L, rh); c.strokeStyle = "rgba(40,20,5,.45)"; c.strokeRect(x, r * rh, L, rh); x += L; } } });
+  parquet.diffuseTexture.uScale = 3; parquet.diffuseTexture.vScale = 2.2;
+  const pav = BABYLON.MeshBuilder.CreateGround("pavimento", { width: 6.2, height: 4.4 }, sc); pav.position.set(0, 0, -.9); pav.material = parquet; pav.receiveShadows = true;
+  const muroM = mat("muro", "#DCE4EA", .04, 10), bianco = mat("bianco", "#F6F6F4", .3, 50);
+  const legno = mat("legno", "#B58A5E", .25, 30), legnoS = mat("legnoS", "#6E4B32", .25, 30);
+  ombra(box("muroOvest", .12, 2.7, 4.4, -3.06, 1.35, -.9, muroM));
+  // parete nord con la finestra
+  ombra(box("muroN1", 4.7, 2.7, .12, -.65, 1.35, 1.36, muroM), box("muroN2", .4, 2.7, .12, 2.9, 1.35, 1.36, muroM), box("muroN3", .9, .9, .12, 2.15, .45, 1.36, muroM), box("muroN4", .9, .6, .12, 2.15, 2.4, 1.36, muroM));
+  box("battiscopa", 6.2, .08, .02, 0, .04, 1.29, bianco); box("battiscopaO", .02, .08, 4.4, -2.99, .04, -.9, bianco);
+  box("davanzale", 1.0, .04, .22, 2.15, .88, 1.28, bianco);
+  const vetro = mat("vetro", "#BFDDEE", 1, 140); vetro.alpha = .25; vetro.emissiveColor = new BABYLON.Color3(.1, .12, .14);
+  const cielo = box("fuori", 1.2, 1.4, .02, 2.15, 1.5, 1.7, mat("fuoriM", "#9fd0ee", 0)); cielo.material.emissiveColor = new BABYLON.Color3(.55, .75, .9);
+  const ante = [[1.7, 1], [2.6, -1]].map(([hx, sgn]) => {
+    const cern = nodo("cerniera", hx, .9, 1.36);
+    box("vetroF", .36, 1.1, .02, sgn * .225, .6, 0, vetro, cern);
+    [[.45, .05, .025], [.45, .05, 1.175]].forEach(([w, h, y]) => box("telaio", w, h, .05, sgn * .225, y, 0, bianco, cern));
+    [sgn * .025, sgn * .425].forEach(x => box("telaio", .05, 1.2, .05, x, .6, 0, bianco, cern));
+    return { cern, ang: sgn * 1.35 };
+  });
+  const apriFinestra = () => api.insieme(...ante.map(a => api.tw(a.cern, "rotation.y", a.ang, 1000)));
+  // quadro sopra la testiera
+  box("quadro", 1.0, .6, .03, 0, 1.75, 1.29, mat("quadroM", "#ffffff", .1)).material.diffuseTexture = tex("quadroT", 256, 160, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#f7c98b"); gr.addColorStop(1, "#6fa3c9"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "#3e6d4a"; c.beginPath(); c.moveTo(0, h); c.lineTo(80, 70); c.lineTo(150, 120); c.lineTo(210, 60); c.lineTo(w, h); c.fill(); c.strokeStyle = "#8b6a44"; c.lineWidth = 12; c.strokeRect(0, 0, w, h); });
+
+  /* ================= LETTO ================= */
+  ombra(box("rete", 1.72, .3, 2.12, 0, .2, -.02, legno), box("testiera", 1.78, 1.1, .07, 0, .6, 1.1, legno), box("pediera", 1.78, .45, .05, 0, .23, -1.1, legno));
+  [[-.8, -1.0], [.8, -1.0], [-.8, 1.0], [.8, 1.0]].forEach(([x, z]) => box("piedino", .08, .08, .08, x, .04, z, legnoS));
+  ombra(morbido("materasso", 1.6, .22, 2.0, 0, TOP - .11, 0, mat("materassoM", "#EFEAE0", .1), null, .04));
+  // comodini, lampade, tappeto
+  [-1.15, 1.15].forEach(x => { const c = nodo("comodino", x, 0, .88); ombra(box("corpo", .45, .52, .4, 0, .26, 0, legno, c)); cil("baseL", .12, .03, 0, .535, 0, legnoS, c); cil("astaL", .02, .24, 0, .66, 0, mat("ottone", "#C9A64B", .8, 90), c); const pa = cil("paral", .26, .2, 0, .82, 0, mat("paralM", "#F3E6C8", .1), c, 24, .16); pa.material.emissiveColor = new BABYLON.Color3(.3, .24, .12); });
+  box("tappeto", 1.0, .012, 1.8, -1.35, .006, -.2, mat("tappetoM", "#C9B8A0", .02)).receiveShadows = true;
+  // comò con la biancheria pulita
+  const como = nodo("como", -2.7, 0, -.35); ombra(box("comoC", .5, .85, 1.1, 0, .425, 0, legno, como));
+  [.2, .45, .7].forEach(y => { box("cassetto", .01, .2, 1.0, -.255, y, 0, legnoS, como); box("pomolo", .03, .03, .1, -.27, y, 0, mat("ottone2", "#C9A64B", .8), como); });
+  // cesto della biancheria sporca
+  const cesto = nodo("cestoB", -2.45, 0, -1.9);
+  ombra(cil("cestoV", .5, .55, 0, .275, 0, mat("vimini", "#C9A26A", .1), cesto, 24, .55)); cil("cestoD", .5, .01, 0, .54, 0, mat("vimD", "#5a3d1e", .05), cesto);
+  // sedia
+  const sedia = nodo("sedia", 2.2, 0, -.8); sedia.rotation.y = -.6;
+  ombra(box("seduta", .45, .05, .45, 0, .47, 0, legnoS, sedia), box("schienale", .45, .5, .05, 0, .75, .2, legnoS, sedia));
+  [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]].forEach(([x, z]) => box("gamba", .04, .47, .04, x, .235, z, legnoS, sedia));
+
+  /* ================= TESSUTI ================= */
+  // telo con i lembi che cadono ai lati (e si rimboccano sotto il materasso)
+  function telo(n, w, d, colore, bordo, lati) {
+    const m = mat(n + "M", colore, .08, 10); m.backFaceCulling = false;
+    const node = nodo(n, 0, 0, 0);
+    box(n + "Sopra", w, .007, d, 0, 0, 0, m, node).receiveShadows = true;
+    const lembi = {}, H = .22;
+    const fai = (k, hx, hz, lungo, asse, segno) => {
+      const h1 = nodo(n + "c1" + k, hx, 0, hz, node);
+      const lat = Math.min(H, bordo), resto = Math.max(0, bordo - H);
+      const dirx = asse === "z" ? segno : 0, dirz = asse === "x" ? segno : 0;
+      const pezzo = (par, L, id) => box(n + id + k, dirx ? L : lungo, .007, dirz ? L : lungo, dirx * L / 2, 0, dirz * L / 2, m, par);
+      pezzo(h1, lat, "lato").receiveShadows = true;
+      const h2 = nodo(n + "c2" + k, dirx * lat, 0, dirz * lat, h1);
+      if (resto > 0) pezzo(h2, resto, "sotto").receiveShadows = true;
+      const prop = asse === "z" ? "rotation.z" : "rotation.x";
+      const ang = asse === "z" ? -segno * PI / 2 : segno * PI / 2;
+      lembi[k] = { h1, h2, prop, ang };
+    };
+    if (lati.includes("s")) fai("s", -w / 2, 0, d, "z", -1);
+    if (lati.includes("d")) fai("d", w / 2, 0, d, "z", 1);
+    if (lati.includes("p")) fai("p", 0, -d / 2, w, "x", -1);
+    if (lati.includes("t")) fai("t", 0, d / 2, w, "x", 1);
+    const t = { node, lembi, mat: m };
+    t.cadi = (ms = 700, quali = Object.keys(lembi)) => api.insieme(...quali.map(k => api.tw(lembi[k].h1, lembi[k].prop, lembi[k].ang, ms)));
+    t.rimbocca = (quali, ms = 700) => api.insieme(...quali.map(k => api.tw(lembi[k].h2, lembi[k].prop, lembi[k].ang, ms)));
+    return t;
+  }
+  // biancheria pulita piegata sul comò (dal basso verso l'alto, in ordine inverso di uso)
+  const PILA = V3(-2.7, .86, -.35);
+  const piegato = (t, h, i) => { t.node.position.set(PILA.x, PILA.y + i * .05 + .02, PILA.z + (i % 2 ? .03 : -.03)); t.node.scaling.set(.2, 5, .18); t.node.rotation.y = PI / 2; t.pila = i; };
+  const plaid = telo("plaid", 1.66, .52, "#E3B75A", .26, "sdp");
+  const coperta = telo("coperta", 1.66, 1.72, "#34557F", .32, "sdp");
+  const sopra = telo("lenzSopra", 1.62, 1.72, "#D6E8F4", .5, "sdp");
+  // il risvolto: la parte alta del lenzuolo che poi si ripiega sopra la coperta
+  const risvPerno = nodo("risvPerno", 0, 0, .86, sopra.node);
+  box("risvolto", 1.62, .007, .3, 0, 0, .15, sopra.mat, risvPerno);
+  const sotto = telo("lenzSotto", 1.62, 2.02, "#D6E8F4", .34, "sdpt");
+  const copri = telo("coprimat", 1.61, 2.01, "#FBFBF7", .3, "sdpt");
+  copri.mat.diffuseTexture = tex("trapunta", 256, 256, (c, w, h) => { c.fillStyle = "#FBFBF7"; c.fillRect(0, 0, w, h); c.strokeStyle = "#d9d6cc"; c.lineWidth = 3; for (let i = -w; i < w * 2; i += 32) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); c.beginPath(); c.moveTo(i, h); c.lineTo(i + h, 0); c.stroke(); } });
+  copri.mat.diffuseTexture.uScale = 4; copri.mat.diffuseTexture.vScale = 5;
+  [copri, sotto, sopra, coperta, plaid].forEach((t, i) => piegato(t, 0, 4 - i));
+  const federe = [0, 1].map(i => { const f = box("federa" + i, .32, .03, .22, PILA.x, PILA.y + .28 + i * .035, PILA.z, mat("federaP" + i, "#D6E8F4", .1)); ombra(f); return f; });
+  // biancheria usata sul letto
+  const vecchioL = box("lenzVecchio", 1.62, .008, 2.0, 0, TOP + .006, 0, mat("vecchioM", "#E3DCCD", .05)); ombra(vecchioL);
+  const vecchiaC = morbido("copertaVecchia", 1.3, .12, 1.2, .15, TOP + .07, -.35, mat("copVM", "#8FA9C4", .05), null, .05); vecchiaC.rotation.set(.1, .5, -.08); ombra(vecchiaC);
+  const cuscM = [0, 1].map(i => mat("cuscM" + i, "#D8D0BC", .08));
+  const cuscini = [-.38, .38].map((x, i) => { const c = morbido("cuscino" + i, .7, .15, .45, x, TOP + .08, .72, cuscM[i], null, .06); c.rotation.set(.05, i ? -.25 : .3, 0); ombra(c); return c; });
+
+  /* ================= PERSONA ================= */
+  const dati = g.personaScelta();
+  P = api.persona(dati.id, dati.o); P.dati = dati;
+  P.r.position.set(-1.4, 0, -1.9);
+
+  /* ================= AZIONI ================= */
+  const vel = dati.vel;
+  const va = async (pts, gx, gz) => { await api.cammina(P, pts, vel); if (gx !== undefined) await api.girati(P, gx, gz); };
+  const bD = (x, y, z, gm, ms) => api.braccio(P.bD, x, y, z, gm, ms);
+  const bS = (x, y, z, gm, ms) => api.braccio(P.bS, x, y, z, gm, ms);
+  const piega = (v, ms = 400) => api.tw(P.vita, "rotation.x", v, ms);
+  const avanti = (x = -1.15, gm = -.3, ms = 400) => api.insieme(bD(x, 0, .12, gm, ms), bS(x, 0, -.12, gm, ms));
+  const riposo = (ms = 400) => api.insieme(bD(0, 0, .06, -.12, ms), bS(0, 0, -.06, -.12, ms), piega(0, ms));
+  // punti attorno al letto
+  const SX = z => [-1.22, z], DX = z => [1.22, z], PIEDI = [0, -1.62];
+  const alComo = async () => { const p = P.r.position; if (p.x > 0 && p.z < 1) await api.cammina(P, [[1.0, -1.7]], vel); await va([[-1.4, -1.5], [-2.05, -.35]], -2.7, -.35); };
+  async function prendiDalComo() { await alComo(); await avanti(-.9, -.4); await piega(.2); await api.wait(200); await piega(0); }
+  // il telo vola dal comò al letto, si apre e si posa
+  async function stendi(t, y, z = 0) {
+    const from = t.node.position.clone(), s0 = t.node.scaling.clone(), r0 = t.node.rotation.y;
+    await api.anim(1300, e => { t.node.position = BABYLON.Vector3.Lerp(from, V3(0, y + .45, z), e); t.node.position.y += Math.sin(e * PI) * .3; t.node.scaling = BABYLON.Vector3.Lerp(s0, V3(1, 1, 1), Math.min(1, e * 1.3)); t.node.rotation.y = r0 * (1 - e); });
+    api.suono(240, .25, "triangle", .03);
+    await api.tw(t.node, "position", V3(0, y, z), 600);
+  }
+  const tira = async (volte = 3) => { await api.insieme(avanti(-.95, -.35), piega(.35)); await api.anim(volte * 550, (e, t) => { const w = Math.sin(t * volte * 2 * PI); P.bD.spalla.rotation.y = w * .35; P.bS.spalla.rotation.y = w * .35; }, e => e); P.bD.spalla.rotation.y = 0; P.bS.spalla.rotation.y = 0; };
+  function vola(m, to, ms = 800, h = .5, rot) { const from = m.position.clone(), r0 = m.rotation.clone(), r1 = rot || V3(0, 0, 0); return api.anim(ms, e => { m.position = BABYLON.Vector3.Lerp(from, to, e); m.position.y += Math.sin(e * PI) * h; m.rotation = BABYLON.Vector3.Lerp(r0, r1, e); }); }
+
+  /* ================= PASSI ================= */
+  const PASSI = [
+    { cap: "Prepara", cam: VISTE.finestra, t: "Apri la finestra",
+      x: "Prima di rifare il letto apri la finestra per 10–15 minuti: il materasso prende aria e l'umidità della notte se ne va.",
+      fai: async () => { await va([[-.3, -1.7], [1.6, -1.4], [2.15, .6]], 2.15, 1.4); await api.insieme(bD(-1.9, 0, .15, -.2), bS(-1.9, 0, -.15, -.2)); await apriFinestra(); await riposo(); } },
+    { cap: "Prepara", cam: VISTE.stanza, t: "Togli la biancheria usata",
+      x: "Togli le federe ai cuscini e appoggia i cuscini sulla sedia. Poi togli la coperta e il lenzuolo usati e mettili nel cesto dei panni sporchi.",
+      trucco: "le lenzuola si cambiano ogni settimana (al massimo ogni due) e si lavano a 60 gradi.",
+      fai: async () => { await va([DX(.3)], 0, .5); await api.insieme(avanti(-1.0, -.3), piega(.3));
+        for (let i = 0; i < 2; i++) { await api.tw(cuscM[i], "diffuseColor", C3("#F1E9D3"), 400); await vola(cuscini[i], V3(2.2, .57 + i * .15, -.8), 800, .5, V3(0, -.6, 0)); }
+        await riposo(250); await va([SX(-.3)], 0, -.3); await api.insieme(avanti(-1.0, -.3), piega(.35));
+        await vola(vecchiaC, V3(-2.45, .5, -1.9), 1000, .8); vecchiaC.setEnabled(false);
+        await vola(vecchioL, V3(-2.45, .52, -1.9), 1000, .8); vecchioL.setEnabled(false); api.suono(200, .2); await riposo(); } },
+    { cap: "Sotto", cam: VISTE.letto, t: "Il coprimaterasso, ben teso",
+      x: "Stendi il coprimaterasso e infila gli elastici agli angoli. Deve essere ben tirato: se fa pieghe, poi le senti mentre dormi.",
+      fai: async () => { await prendiDalComo(); await va([SX(0)], 0, 0); await avanti(-1.4, -.3);
+        await stendi(copri, TOP + .004); await copri.cadi(700); await copri.rimbocca(["s", "d", "p", "t"], 700); await tira(2); await riposo(); } },
+    { cap: "Sotto", cam: VISTE.letto, t: "Il lenzuolo con gli angoli",
+      x: "Stendi il lenzuolo con gli angoli. Infila prima i due angoli in alto, verso la testiera, poi i due in basso, in diagonale. Poi tira bene ai lati.",
+      lista: ["angolo in alto a sinistra", "angolo in alto a destra", "angolo in basso a destra", "angolo in basso a sinistra (è il più duro: tira in diagonale)"],
+      fai: async () => { await prendiDalComo(); await va([SX(0)], 0, 0); await avanti(-1.4, -.3);
+        await stendi(sotto, TOP + .011); await sotto.cadi(600, ["t"]); await sotto.rimbocca(["t"], 500);
+        await sotto.cadi(600, ["s", "d"]); await sotto.cadi(600, ["p"]); await sotto.rimbocca(["s", "d", "p"], 700); await tira(2); await riposo(); } },
+    { cap: "Sopra", cam: VISTE.letto, t: "Il lenzuolo di sopra, a rovescio",
+      x: "Stendi il lenzuolo di sopra con il disegno rivolto verso il materasso: quando farai il risvolto, il lato bello resterà in vista. Il bordo in alto arriva alla testiera, e ai lati deve pendere uguale.",
+      fai: async () => { await prendiDalComo(); await va([SX(-.2)], 0, -.2); await avanti(-1.4, -.3);
+        await stendi(sopra, TOP + .018, -.14); await sopra.cadi(800); await tira(2); await riposo(); } },
+    { cap: "Sopra", cam: VISTE.piedi, t: "Rimbocca in fondo e fai gli angoli a busta",
+      x: "Ai piedi del letto infila il lenzuolo sotto il materasso. Agli angoli fai la piega “a busta”: così il lenzuolo resta fermo tutta la notte.",
+      lista: ["solleva il bordo del lenzuolo vicino all'angolo: si forma un triangolo", "infila sotto il materasso la parte che pende", "abbassa il triangolo: fa un angolo a 45°", "infila sotto anche questa parte"],
+      fai: async () => { await va([PIEDI], 0, 0); await api.insieme(avanti(-.9, -.3), piega(.55)); await sopra.rimbocca(["p"], 900);
+        await riposo(250); await va([SX(-.75)], 0, -.75); await api.insieme(avanti(-.9, -.3), piega(.5)); await sopra.rimbocca(["s"], 800);
+        await riposo(250); await va([PIEDI, DX(-.75)], 0, -.75); await api.insieme(avanti(-.9, -.3), piega(.5)); await sopra.rimbocca(["d"], 800); await riposo(); } },
+    { cap: "Sopra", cam: VISTE.letto, t: "La coperta o il piumone",
+      x: "Stendi la coperta sopra il lenzuolo, lasciando libera una striscia di 20–30 centimetri vicino alla testiera. Ai lati deve cadere uguale.",
+      fai: async () => { await prendiDalComo(); await va([SX(-.2)], 0, -.2); await avanti(-1.4, -.3);
+        await stendi(coperta, TOP + .05, -.14); await coperta.cadi(800); await tira(3); await riposo(); } },
+    { cap: "Sopra", cam: VISTE.cuscini, t: "Il risvolto",
+      x: "Ora ripiega la parte alta del lenzuolo sopra la coperta: è il risvolto. Tiene pulita la coperta e fa il letto più bello.",
+      fai: async () => { await va([SX(.55)], 0, .55); await api.insieme(avanti(-1.2, -.4), piega(.3));
+        await api.tw(risvPerno, "position.y", .075, 300); await api.tw(risvPerno, "rotation.x", -PI, 1100); await tira(2); await riposo(); } },
+    { cap: "Cuscini", cam: VISTE.cuscini, t: "Federe pulite e cuscini",
+      x: "Infila i cuscini nelle federe pulite, dagli qualche colpetto per gonfiarli e appoggiali contro la testiera.",
+      fai: async () => { await va([[-1.0, -1.6], [1.0, -1.6], [1.7, -.6]], 2.2, -.8); await api.insieme(avanti(-.9, -.3), piega(.3));
+        for (let i = 0; i < 2; i++) {
+          federe[i].setEnabled(false); await api.tw(cuscM[i], "diffuseColor", C3("#D6E8F4"), 500);
+          await api.anim(700, (e, t) => { const k = 1 + Math.sin(t * 3 * PI) * .12; cuscini[i].scaling.set(1, k, 1); });
+          cuscini[i].scaling.set(1, 1, 1);
+          await vola(cuscini[i], V3(i ? .38 : -.38, TOP + .12, .8), 900, .5, V3(-.35, 0, 0));
+        }
+        await riposo(); } },
+    { cap: "Cuscini", cam: VISTE.stanza, t: "Il plaid ai piedi e tira le pieghe",
+      x: "Per finire appoggia il plaid o il copriletto ai piedi del letto e passa le mani sopra, dal centro verso i lati, per togliere le ultime pieghe.",
+      fai: async () => { await prendiDalComo(); await va([PIEDI], 0, 0); await avanti(-1.3, -.3); await stendi(plaid, TOP + .085, -.72); await plaid.cadi(700); await tira(3); await riposo(); } },
+    { cap: "Fine", cam: VISTE.stanza, t: "Fatto! Il letto è rifatto",
+      x: "Complimenti! Ricordati: il cesto con le lenzuola usate va in lavatrice a 60 gradi. Chiudi la finestra dopo un quarto d'ora.",
+      fai: async () => { await va([[-1.0, -1.7]], 0, 0); api.brilla(V3(0, .8, 0), 120, 1); await api.saluta(P, 4); } }
+  ];
+  api.unisci([P.r, como, cesto, sedia, ...ante.map(a => a.cern), copri.node, sotto.node, sopra.node, coperta.node, plaid.node, ...federe, vecchioL, vecchiaC, ...cuscini]);
+  return PASSI;
+}
+
+g.avvia({
+  titolo: "Rifare il Letto", sopratitolo: "Lenzuola, angoli e risvolto",
+  camera: VISTE.stanza, zoomMin: 1, zoomMax: 12, cielo: "#dfe8ef",
+  scenaLabel: "Camera da letto in 3D con il letto da rifare",
+  caricamento: "Preparo la camera…",
+  link: [["Le lenzuola in lavatrice: Bucato Facile", "../lavatrice/index.html"], ["Stirare le lenzuola: Stiro Facile", "../stiro/index.html"], ["Pulizie di casa", "../pulizie/index.html"]],
+  costruisci
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../comune/gira-schermo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scarpe in Lavatrice</title>
+<link rel="stylesheet" href="../comune/guida.css">
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👟</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#E2A12B,#8A5A06) fixed!important}body.festa{background:linear-gradient(135deg,#ffcf33,#f7a04b 45%,#d2527a) fixed!important}</style>
+</head>
+<body>
+<script src="../babylon.js"></script>
+<script src="../comune/guida.js"></script>
+<script>
+(function () {
+"use strict";
+const g = Guida;
+let azzeraDisplay = () => {};
+const PANCA = .46;
+const VISTE = {
+  scarpe: [-Math.PI / 2 + .2, .85, 1.3, [-1.05, .5, -.1]],
+  lavatrice: [-Math.PI / 2 - .15, 1.1, 2.0, [-.2, .6, .1]],
+  oblo: [-Math.PI / 2, 1.35, 1.35, [0, .55, .2]],
+  pannello: [-Math.PI / 2, 1.2, .95, [0, .8, .2]],
+  balcone: [-Math.PI / 2 + .55, .95, 2.6, [2.4, .3, -.1]],
+  tutto: [-Math.PI / 2 + .3, .95, 5.2, [.7, .4, 0]]
+};
+
+function costruisci(api) {
+  const { V3, C3, PI, mat, tex, ombra, box, cil, sfera, nodo, morbido, macchia } = api;
+  const sc = api.scene;
+
+  /* ================= LAVANDERIA ================= */
+  const piast = mat("piast", "#ffffff", .5, 70);
+  piast.diffuseTexture = tex("piastT", 256, 256, (c, w, h) => { c.fillStyle = "#b9b1a4"; c.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#E8E2D8" : "#DDD5C8"; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); } });
+  piast.diffuseTexture.uScale = 4; piast.diffuseTexture.vScale = 3;
+  const pav = BABYLON.MeshBuilder.CreateGround("pav", { width: 3, height: 2.6 }, sc); pav.position.set(-.3, 0, 0); pav.material = piast; pav.receiveShadows = true;
+  const muroM = mat("muro", "#E4ECEF", .04);
+  ombra(box("muroN", 3, 2.5, .1, -.3, 1.25, 1.3, muroM), box("muroO", .1, 2.5, 2.6, -1.8, 1.25, 0, muroM));
+  const bianco = mat("bianco", "#F5F6F7", .6, 90), grigio = mat("grigio", "#9aa3aa", .6, 80), nero = mat("nero", "#1f2327", .7, 90);
+  // lavatrice
+  const lav = nodo("lavatrice", 0, 0, .5);
+  // mobile della lavatrice con il buco quadrato davanti (dietro c'è il cestello)
+  ombra(box("retroLav", .6, .85, .02, 0, .425, .29, bianco, lav), box("latoLav1", .02, .85, .6, -.29, .425, 0, bianco, lav), box("latoLav2", .02, .85, .6, .29, .425, 0, bianco, lav), box("sopraLav", .6, .02, .6, 0, .84, 0, bianco, lav));
+  box("fr1", .13, .85, .02, -.235, .425, -.29, bianco, lav); box("fr2", .13, .85, .02, .235, .425, -.29, bianco, lav);
+  box("fr3", .34, .28, .02, 0, .71, -.29, bianco, lav); box("fr4", .34, .23, .02, 0, .115, -.29, bianco, lav);
+  const guarn = BABYLON.MeshBuilder.CreateTorus("guarnizione", { diameter: .36, thickness: .05, tessellation: 40 }, sc); guarn.parent = lav; guarn.position.set(0, .4, -.28); guarn.rotation.x = PI / 2; guarn.material = mat("gomma", "#5E656C", .15);
+  box("pannelloLav", .6, .14, .01, 0, .78, -.305, mat("pannM", "#E6EAED", .5), lav);
+  const cestoM = mat("cestoLav", "#ffffff", .9, 90);
+  cestoM.diffuseTexture = tex("fori", 256, 128, (c, w, h) => { c.fillStyle = "#AEB6BD"; c.fillRect(0, 0, w, h); c.fillStyle = "#4a5259"; for (let y = 8; y < h; y += 16) for (let x = 8 + (y / 16 % 2) * 8; x < w; x += 16) { c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill(); } });
+  const cestello = BABYLON.MeshBuilder.CreateCylinder("cestello", { diameter: .44, height: .5, tessellation: 32, cap: BABYLON.Mesh.CAP_END }, sc); cestello.parent = lav; cestello.position.set(0, .4, .02); cestello.material = cestoM; cestello.rotation.x = PI / 2; cestoM.backFaceCulling = false;
+  const acquaLav = cil("acquaLav", .43, .48, 0, .2, .02, mat("acquaLM", "#8fc3e0", .9, 100), lav, 32); acquaLav.material.alpha = .45; acquaLav.rotation.x = PI / 2; acquaLav.scaling.y = 1; acquaLav.setEnabled(false);
+  // oblò (sportello) con cerniera a sinistra
+  const sportello = nodo("sportello", -.23, .4, -.31, lav);
+  const cornice = BABYLON.MeshBuilder.CreateTorus("cornice", { diameter: .42, thickness: .075, tessellation: 40 }, sc); cornice.parent = sportello; cornice.position.x = .23; cornice.rotation.x = PI / 2; cornice.material = grigio; ombra(cornice);
+  const vetroM = mat("vetroOblo", "#A9C9DA", 1, 160); vetroM.alpha = .22;
+  const vetroO = cil("vetroOblo", .38, .02, .23, 0, 0, vetroM, sportello, 32); vetroO.rotation.x = PI / 2;
+  box("maniglia", .03, .08, .03, .43, 0, -.02, grigio, sportello);
+  // manopola e display
+  const man = nodo("manopolaN", .19, .78, -.315, lav); man.rotation.x = -PI / 2;
+  const manopola = cil("manopola", .08, .03, 0, 0, 0, mat("manM", "#D9DDE0", .8, 90), man, 28);
+  box("tacca", .008, .032, .03, 0, 0, .028, nero, manopola);
+  const dispT = new BABYLON.DynamicTexture("dispT", { width: 256, height: 96 }, sc, true);
+  const display = BABYLON.MeshBuilder.CreatePlane("display", { width: .16, height: .06 }, sc); display.parent = lav; display.position.set(-.02, .78, -.312);
+  const dispM = mat("dispM", "#000000", 0); dispM.emissiveTexture = dispT; dispM.diffuseTexture = dispT; display.material = dispM;
+  const scrivi = (r1, r2, col = "#7CF29A") => { const c = dispT.getContext(); c.fillStyle = "#0d1a14"; c.fillRect(0, 0, 256, 96); c.fillStyle = col; c.font = "bold 34px Arial"; c.textAlign = "center"; c.fillText(r1, 128, 40); c.font = "bold 26px Arial"; c.fillText(r2, 128, 80); dispT.update(); };
+  scrivi("--", ""); azzeraDisplay = () => { scrivi("--", ""); girava.on = false; };
+  const cassetto = box("cassettoDet", .18, .06, .2, -.19, .78, -.24, mat("cassM", "#E9EDF0", .6), lav);
+  // panca, lavello, secchio
+  ombra(box("panca", .9, .05, .45, -1.1, PANCA - .025, -.1, mat("legno", "#B58A5E", .3)));
+  [[-1.5, -.28], [-.7, -.28], [-1.5, .08], [-.7, .08]].forEach(([x, z]) => box("gambaP", .04, PANCA - .05, .04, x, (PANCA - .05) / 2, z, nero));
+  ombra(box("mobileLav", .7, .85, .5, -1.35, .425, .95, bianco)); box("lavello", .5, .02, .35, -1.35, .855, .92, grigio);
+  const flacone = nodo("flacone", -1.15, .86, .9); ombra(cil("flacC", .09, .2, 0, .1, 0, mat("flacM", "#B48CE0", .5), flacone, 20)); cil("flacT", .04, .04, 0, .22, 0, bianco, flacone);
+  const spazzola = nodo("spazzola", -1.55, .86, .85); ombra(box("spazzC", .14, .03, .05, 0, .03, 0, mat("spazM", "#D9653B", .4), spazzola)); box("setole", .13, .03, .045, 0, 0, 0, mat("setM", "#F2E3B5", .1), spazzola);
+  // asciugamani vecchi e federa/sacchetto a rete
+  const asciug = [["#E58FA4", -1.55], ["#7FC4C9", -1.35]].map(([c, x], i) => { const a = morbido("asciugamano" + i, .28, .06, .2, x, .885 + i * .0, 1.05 - i * .0, mat("ascM" + i, c, .05), null, .02); a.position.set(-1.65 + i * .3, .885, 1.07); ombra(a); return a; });
+  const reteM = mat("rete", "#ffffff", .1); reteM.alpha = .55; reteM.backFaceCulling = false;
+  reteM.diffuseTexture = tex("reteT", 128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,1)"; c.lineWidth = 2; for (let i = 0; i < w; i += 10) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } });
+  reteM.diffuseTexture.hasAlpha = true; reteM.useAlphaFromDiffuseTexture = true;
+  const sacchetto = morbido("sacchetto", .36, .2, .42, -1.1, PANCA + .1, -.1, reteM, null, .08); sacchetto.setEnabled(false);
+
+  /* ================= SCARPE ================= */
+  const scarpa = (n, x, lato) => {
+    const s = nodo(n, x, PANCA, -.1);
+    const tela = mat(n + "tela", "#E9ECEF", .05, 10);
+    ombra(morbido(n + "suola", .1, .035, .28, 0, .0175, 0, mat(n + "suolaM", "#F7F7F5", .2), s, .012));
+    ombra(morbido(n + "tomaia", .094, .085, .2, 0, .07, -.03, tela, s, .03), morbido(n + "punta", .09, .055, .1, 0, .055, .085, tela, s, .03));
+    box(n + "bordo", .1, .012, .005, 0, .09, -.13, mat(n + "bM", "#1F55D8", .2), s);
+    cil(n + "apertura", .05, .004, 0, .112, -.08, mat(n + "apM", "#6b7178", .1), s, 20).scaling.z = 1.6;
+    const soletta = box(n + "soletta", .08, .006, .24, 0, .038, 0, mat(n + "solM", "#2F6FB2", .1), s);
+    const lacci = nodo(n + "lacci", 0, 0, 0, s);
+    for (let k = 0; k < 4; k++) { const l = box(n + "laccio" + k, .07, .006, .008, 0, .114 - k * .008, -.035 + k * .025, mat(n + "lM", "#ffffff", .1), lacci); l.rotation.z = (k % 2 ? .25 : -.25); }
+    const fango = [[.05, .04, -.02], [-.05, .05, .06], [.048, .06, .1], [0, .02, .13], [-.05, .025, -.1]].map(([dx, y, dz], k) => { const m = macchia(n + "fango" + k, .045, 0, 0, 0, "#6b4a2b", .85, s); m.position.set(dx, y, dz); m.rotation.set(0, dx > 0 ? -PI / 2 : dx < 0 ? PI / 2 : 0, 0); if (!dx) m.rotation.set(0, 0, 0); return m; });
+    const carta = sfera(n + "carta", .08, 0, .1, -.06, mat(n + "cartaM", "#EDE9DD", .05), s, 8); carta.scaling.set(.9, .8, 1.3); carta.setEnabled(false);
+    s.rotation.y = lato * .12;
+    return { s, soletta, lacci, fango, carta, tela };
+  };
+  const SC = [scarpa("sx", -1.22, 1), scarpa("dx", -.98, -1)];
+  const ciotola = cil("ciotola", .16, .05, -.75, PANCA + .025, .05, mat("ciotM", "#F2C94C", .5), null, 24, .2);
+
+  /* ================= BALCONE ================= */
+  const cotto = mat("cotto", "#ffffff", .1);
+  cotto.diffuseTexture = tex("cottoT", 256, 256, (c, w, h) => { c.fillStyle = "#8a5a3c"; c.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = `hsl(${18 + Math.random() * 6},48%,${44 + Math.random() * 6}%)`; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); } });
+  cotto.diffuseTexture.uScale = 3; cotto.diffuseTexture.vScale = 3;
+  const balc = BABYLON.MeshBuilder.CreateGround("balcone", { width: 2.2, height: 2.4 }, sc); balc.position.set(2.3, .002, 0); balc.material = cotto; balc.receiveShadows = true;
+  const ferroB = mat("ferroB", "#2E3A40", .5, 60);
+  box("corrimano", .05, .04, 2.4, 3.38, 1.0, 0, ferroB); box("corrimano2", 2.2, .04, .05, 2.3, 1.0, -1.18, ferroB);
+  for (let z = -1.15; z <= 1.2; z += .12) box("sbarra", .02, 1.0, .02, 3.38, .5, z, ferroB);
+  for (let x = 1.25; x <= 3.4; x += .12) box("sbarra", .02, 1.0, .02, x, .5, -1.18, ferroB);
+  const vaso = (x, z, col) => { ombra(cil("vaso", .3, .28, x, .14, z, mat("vasoM", "#B5653A", .1), null, 20, .36)); ombra(sfera("pianta", .45, x, .45, z, mat("piantaM", "#3E7D3A", .05), null, 10)); [0, 1, 2, 3].forEach(k => sfera("fiore", .06, x + Math.cos(k * 1.7) * .18, .55 + (k % 2) * .06, z + Math.sin(k * 1.7) * .18, mat("fM" + k, col, .2), null, 8)); };
+  vaso(3.1, .95, "#E84B6A"); vaso(3.1, -.9, "#F2C94C");
+  const giornale = BABYLON.MeshBuilder.CreateGround("giornale", { width: .6, height: .45 }, sc); giornale.position.set(2.3, .006, .1);
+  giornale.material = mat("giornM", "#ffffff", .05); giornale.material.diffuseTexture = tex("giornT", 256, 192, (c, w, h) => { c.fillStyle = "#EFEBE0"; c.fillRect(0, 0, w, h); c.fillStyle = "#222"; c.font = "bold 22px Georgia"; c.fillText("IL QUOTIDIANO", 30, 28); c.fillStyle = "#777"; for (let y = 44; y < h - 8; y += 9) { c.fillRect(12, y, 108, 4); c.fillRect(136, y, 108, 4); } });
+  giornale.receiveShadows = true; giornale.setEnabled(false);
+  const cielo = sfera("sole", .5, 7, 5, 4, mat("soleM", "#FFE58A", 0), null, 16); cielo.material.emissiveColor = C3("#FFD84A");
+  // gocce d'acqua sulle scarpe bagnate
+  const gocce = []; SC.forEach((o, i) => { for (let k = 0; k < 6; k++) { const d = sfera("goccia" + i + k, .012, (Math.random() - .5) * .09, .04 + Math.random() * .07, (Math.random() - .5) * .22, mat("gocM" + i + k, "#9fd0f0", 1, 200), o.s, 6); d.material.alpha = .8; d.metadata = { alpha: .8 }; d.isVisible = false; gocce.push(d); } });
+
+  /* ================= AZIONI ================= */
+  function vola(n, to, ms = 900, h = .3, rotY) { const from = n.position.clone(), r0 = n.rotation.y; return api.anim(ms, e => { n.position = BABYLON.Vector3.Lerp(from, to, e); n.position.y += Math.sin(e * PI) * h; if (rotY !== undefined) n.rotation.y = r0 + (rotY - r0) * e; }); }
+  const girava = { on: false, v: 0 };
+  sc.onBeforeRenderObservable.add(() => { if (!girava.on) return; const dt = sc.getEngine().getDeltaTime() / 1000; cestello.rotation.y += girava.v * dt; sacchetto.rotation.z += girava.v * dt * .9; SC.forEach(o => o.s.rotation.z += girava.v * dt * .9); });
+  const MANOPOLA = { delicati: -1.2 };
+
+  /* ================= PASSI ================= */
+  const PASSI = [
+    { cap: "Prepara", cam: VISTE.scarpe, t: "Si possono lavare in lavatrice?",
+      x: "Guarda l'etichetta dentro la linguetta. In lavatrice vanno bene le scarpe di tela, da ginnastica e sintetiche.",
+      lista: ["SÌ: tela, ginnastica, tessuti sintetici", "NO: pelle, camoscio, scarpe eleganti", "NO: scarpe con le luci, con il sughero o con i tacchi", "NO: scarpe molto vecchie o incollate male: la colla si stacca"],
+      fai: async () => { api.brilla(V3(-1.1, PANCA + .1, -.1), 40, .2); await api.wait(400); } },
+    { cap: "Prepara", cam: VISTE.scarpe, t: "Togli i lacci e le solette",
+      x: "Sfila i lacci e tira fuori le solette. Lavali a parte, a mano, in una bacinella con acqua tiepida e un po' di sapone.",
+      fai: async () => { for (const [i, o] of SC.entries()) { o.lacci.setParent(null); await vola(o.lacci, V3(-.75 - (o.s.position.x + 1.1) * .3, PANCA - .05 + i * .01, .05), 700, .15); } for (const [i, o] of SC.entries()) { o.soletta.setParent(null); await vola(o.soletta, V3(-.75, PANCA + .03 + i * .008, .05), 700, .2); } } },
+    { cap: "Prepara", cam: VISTE.scarpe, t: "Spazzola via fango e sassolini",
+      x: "Prima del lavaggio batti le suole e spazzola via il fango secco e i sassolini. Sulle macchie più difficili passa un po' di sapone di Marsiglia con uno spazzolino.",
+      trucco: "se lasci il fango, in lavatrice sporca l'acqua e i sassolini possono rovinare il cestello.",
+      fai: async () => { for (const o of SC) { await vola(spazzola, V3(o.s.position.x + .09, PANCA + .08, -.1), 500, .1); await api.anim(1600, (e, t) => { spazzola.position.z = -.1 + Math.sin(t * PI * 6) * .1; spazzola.rotation.z = .6; }, e => e); spazzola.rotation.z = 0; await api.sparisci(o.fango, 500); api.brilla(o.s.position.add(V3(0, .08, 0)), 25, .1); }
+        await vola(spazzola, V3(-1.55, .86, .85), 500, .1); } },
+    { cap: "In lavatrice", cam: VISTE.scarpe, t: "Nel sacchetto a rete, con due asciugamani",
+      x: "Metti le scarpe in un sacchetto a rete o in una vecchia federa chiusa. Aggiungi due o tre asciugamani vecchi: attutiscono i colpi e il cestello resta bilanciato.",
+      fai: async () => { sacchetto.setEnabled(true); await api.compari([sacchetto], 500);
+        for (const o of SC) { await vola(o.s, V3(o.s.position.x * .0 - 1.1 + (o === SC[0] ? -.06 : .06), PANCA + .02, -.1), 700, .2); }
+        for (const a of asciug) await vola(a, V3(-1.1, PANCA + .12, -.1), 800, .3); asciug.forEach(a => a.setEnabled(false)); } },
+    { cap: "In lavatrice", cam: VISTE.lavatrice, t: "Carica e metti poco detersivo",
+      x: "Apri l'oblò e metti dentro il sacchetto. Nel cassetto metti poco detersivo liquido delicato. Niente candeggina e niente ammorbidente: rovinano la tela e la colla.",
+      fai: async () => { await api.tw(sportello, "rotation.y", 1.7, 800);
+        const dentro = V3(0, .4, .52); const tutto = [sacchetto, ...SC.map(o => o.s)]; const off = tutto.map(m => m.position.subtract(V3(-1.1, PANCA, -.1)));
+        await api.anim(1200, e => tutto.forEach((m, i) => { const a = V3(-1.1, PANCA, -.1).add(off[i]), b = dentro.add(off[i].scale(.6)); m.position = BABYLON.Vector3.Lerp(a, b, e); m.position.y += Math.sin(e * PI) * .3; }));
+        await api.tw(sportello, "rotation.y", 0, 700); api.suono(420, .08);
+        await api.tw(cassetto, "position.z", -.44, 500); await vola(flacone, V3(-.19, .92, -.18), 900, .3);
+        await api.tw(flacone, "rotation.z", 2.0, 500); await api.wait(500); await api.tw(flacone, "rotation.z", 0, 400); await vola(flacone, V3(-1.15, .86, .9), 800, .3); await api.tw(cassetto, "position.z", -.24, 400); } },
+    { cap: "In lavatrice", cam: VISTE.pannello, t: "A freddo e senza centrifuga",
+      x: "Scegli il programma delicati o sportivo. La temperatura: a freddo, o al massimo 30 gradi. La centrifuga va esclusa: zero giri.",
+      trucco: "l'acqua calda scioglie la colla delle suole e la centrifuga deforma le scarpe e rovina il cestello.",
+      fai: async () => { await api.tw(man, "rotation.y", MANOPOLA.delicati, 900); api.suono(700, .05); scrivi("DELICATI", "FREDDO");
+        await api.wait(1400); api.suono(900, .05); scrivi("FREDDO", "CENTRIF. 0 GIRI", "#FFD166"); await api.wait(600); } },
+    { cap: "In lavatrice", cam: VISTE.oblo, t: "Avvia il lavaggio",
+      x: "Premi avvio. Il cestello gira piano, con acqua fredda. Alla fine, siccome non c'è la centrifuga, le scarpe escono bagnate: è normale. Tirale fuori subito.",
+      fai: async () => { scrivi("FREDDO", "CENTRIF. 0 GIRI", "#FFD166"); if (api.veloce) { acquaLav.setEnabled(false); return; }
+        acquaLav.setEnabled(true); girava.on = true;
+        await api.anim(7000, (e, t) => { acquaLav.scaling.y = 1; acquaLav.position.y = .2 + Math.min(1, t * 4) * .02; girava.v = Math.sin(t * PI * 6) * 2.2; const min = Math.ceil(50 * (1 - t)); scrivi("0:" + String(min).padStart(2, "0"), "LAVAGGIO A FREDDO"); }, e => e);
+        girava.on = false; acquaLav.setEnabled(false); scrivi("FINE", "0 GIRI"); api.suono(988, .15); await api.wait(200); api.suono(1318, .25); } },
+    { cap: "Asciugare", cam: VISTE.tutto, t: "Asciugale all'aria: balcone o giardino",
+      x: "Togli le scarpe dal sacchetto e portale fuori, sul balcone o in giardino, all'ombra e all'aria. Riempile di carta di giornale: assorbe l'acqua e mantiene la forma.",
+      trucco: "mai sul termosifone, al sole forte o in asciugatrice: la gomma si deforma e la colla si stacca.",
+      fai: async () => { acquaLav.setEnabled(false); girava.on = false; SC.forEach(o => o.s.rotation.set(0, o.s.rotation.y, 0)); sacchetto.setEnabled(false);
+        gocce.forEach(d => { d.isVisible = true; d.material.alpha = .8; }); giornale.setEnabled(true);
+        await api.tw(sportello, "rotation.y", 1.7, 600);
+        for (const [i, o] of SC.entries()) { o.s.position.set(0, .4, .2); await vola(o.s, V3(2.18 + i * .24, .006, .1), 1400, .6, (i ? -1 : 1) * .15); }
+        await api.tw(sportello, "rotation.y", 0, 500);
+        for (const o of SC) { o.carta.setEnabled(true); await api.compari([o.carta], 400); } } },
+    { cap: "Asciugare", cam: VISTE.balcone, t: "Cambia la carta e aspetta",
+      x: "Dopo qualche ora togli la carta bagnata e mettine di nuova. Le scarpe asciugano in uno o due giorni. Quando sono asciutte anche dentro, rimetti le solette e i lacci.",
+      fai: async () => { for (const o of SC) { await api.tw(o.carta, "scaling", V3(.6, .5, .9), 400); await api.tw(o.carta, "scaling", V3(.9, .8, 1.3), 400); }
+        await api.sparisci(gocce, 2500);
+        for (const o of SC) { o.carta.setEnabled(false); o.soletta.parent = o.s; o.soletta.rotationQuaternion = null; o.soletta.rotation.set(0, 0, 0); o.soletta.position.set(0, .038, 0); o.lacci.parent = o.s; o.lacci.rotationQuaternion = null; o.lacci.rotation.set(0, 0, 0); o.lacci.position.set(0, 0, 0); await api.compari([o.soletta, ...o.lacci.getChildMeshes()], 400); api.brilla(o.s.position.add(V3(0, .1, 0)), 30, .1); } } },
+    { cap: "Fine", cam: VISTE.balcone, t: "Scarpe pulite!",
+      x: "Fatto! Scarpe come nuove. Ricorda: a freddo, senza centrifuga, e asciugate all'aria.",
+      fai: async () => { SC.forEach(o => api.brilla(o.s.position.add(V3(0, .1, 0)), 70, .15)); await api.wait(600); } }
+  ];
+  api.unisci([lav, sportello, man, cassetto, flacone, spazzola, ...asciug, sacchetto, ...SC.map(o => o.s), ciotola, giornale, cestello, acquaLav, display, ...gocce]);
+  return PASSI;
+}
+
+g.avvia({
+  titolo: "Scarpe in Lavatrice", sopratitolo: "A freddo · senza centrifuga · all'aria",
+  camera: VISTE.tutto, zoomMin: .5, zoomMax: 9, cielo: "#cfe6f5",
+  scenaLabel: "Lavanderia e balcone in 3D con lavatrice e un paio di scarpe da ginnastica",
+  caricamento: "Preparo la lavanderia…",
+  link: [["Bucato Facile (lavatrice e asciugatrice)", "../lavatrice/index.html"], ["Pulizie di casa", "../pulizie/index.html"]],
+  costruisci, azzera: () => azzeraDisplay()
+});
+})();
+</script>
+</body>
+</html>

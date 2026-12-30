@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!--icona-testa--><script>try{if(new URLSearchParams(location.search).get('app')==='1')localStorage.setItem('misteri_aperta1','1')}catch(e){}</script>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icona-mela.png">
+<meta name="apple-mobile-web-app-title" content="La Scala">
+<meta name="theme-color" content="#26346b"><!--/icona-testa-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Scala della Volontà</title>
+
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--oro:#ffc83d;--verde:#39ff88;--rosso:#e8303a;--card:rgba(18,18,24,.72);--linea:rgba(255,255,255,.12)}
+  html{background:#0a0a0d}
+  body{background:transparent;color:#eee;font-family:"Segoe UI",Arial,sans-serif;min-height:100vh}
+  header{text-align:center;padding:22px 16px 10px}
+  header h1{font-size:30px;letter-spacing:1px}
+  header h1 span{color:var(--oro);text-shadow:0 0 14px rgba(255,200,61,.6)}
+  #frase{margin-top:8px;color:#aaa;font-style:italic;font-size:15px}
+  nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 16px 18px;position:sticky;top:0;background:#0a0a0dee;z-index:5}
+  nav button{border:1px solid var(--linea);background:var(--card);color:#ccc;padding:10px 18px;border-radius:24px;
+             cursor:pointer;font-size:15px;transition:.2s}
+  nav button.on{background:var(--oro);color:#111;border-color:var(--oro);font-weight:700}
+  main{max-width:900px;margin:0 auto;padding:0 16px 60px}
+  .tab{display:none;animation:fade .4s}
+  .tab.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--linea);border-radius:18px;padding:20px;margin-bottom:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .card h2{font-size:18px;margin-bottom:12px;color:#fff}
+  .card h2 small{font-weight:400;color:#888;font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--oro)}
+  .stat span{font-size:12px;color:#999;letter-spacing:1px}
+  /* scala dei livelli */
+  .scala{position:relative;height:330px}
+  .gradino{position:absolute;padding:8px 16px;border-radius:6px;font-weight:700;letter-spacing:2px;font-size:14px;
+           background:#222;color:#666;border:1px solid #333;transition:.5s;white-space:nowrap}
+  .gradino.fatto{background:#f2f2f2;color:#111;border-color:#fff}
+  .gradino.qui{background:#111;color:#fff;border:1px solid #fff;box-shadow:0 0 20px rgba(255,255,255,.5)}
+  .gradino small{display:block;font-size:10px;letter-spacing:0;font-weight:400;opacity:.7}
+  .palla{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;
+         box-shadow:0 0 30px 8px rgba(255,255,255,.55);transition:left 1s,top 1s}
+  .barra{height:12px;background:#222;border-radius:6px;overflow:hidden;margin-top:6px}
+  .barra div{height:100%;background:linear-gradient(90deg,var(--oro),#ff8a00);transition:width .8s}
+  .riga{display:flex;justify-content:space-between;font-size:13px;color:#aaa;margin-top:6px}
+  /* oggi */
+  .passo{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#1d1d24;margin-bottom:8px;
+         cursor:pointer;transition:.2s;border:1px solid transparent}
+  .passo:hover{border-color:#333}
+  .passo .box{width:28px;height:28px;border-radius:8px;border:2px solid #555;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .passo.ok{background:#15291d}
+  .passo.ok .box{background:var(--verde);border-color:var(--verde);color:#111;font-weight:900}
+  .passo.ok .t{text-decoration:line-through;color:#8a8}
+  .passo .t{flex:1}
+  .passo .x{background:none;border:0;color:#666;cursor:pointer;font-size:16px}
+  .add{display:flex;gap:8px;margin-top:10px}
+  input[type=text],textarea{flex:1;background:#0f0f14;border:1px solid #333;border-radius:10px;padding:11px;color:#fff;font-size:15px;font-family:inherit}
+  .btn{border:0;border-radius:10px;padding:11px 18px;cursor:pointer;font-weight:700;font-size:15px;background:var(--oro);color:#111}
+  .btn.verde{background:var(--verde)}
+  .btn.rosso{background:var(--rosso);color:#fff}
+  .btn.grigio{background:#2a2a33;color:#ddd}
+  .due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .azione textarea{width:100%;min-height:70px;margin:8px 0;resize:vertical}
+  .diario{max-height:260px;overflow:auto}
+  .voce{padding:9px 12px;border-left:3px solid var(--oro);background:#1b1b22;border-radius:0 8px 8px 0;margin-bottom:6px;font-size:14px}
+  .voce.caduta{border-color:var(--rosso)}
+  .voce small{color:#888;display:block}
+  /* coraggio */
+  .scena-box{display:flex;flex-direction:column;align-items:center}
+  canvas#scena{background:#000;border-radius:16px;border:1px solid #222;max-width:100%}
+  .scena-tit{font-size:22px;font-weight:700;margin:14px 0 4px;text-align:center}
+  .scena-msg{color:#bbb;text-align:center;max-width:520px;min-height:48px}
+  .scena-nav{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .pallini{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .pallini span{width:10px;height:10px;border-radius:50%;background:#333;cursor:pointer}
+  .pallini span.on{background:var(--oro)}
+  /* trofeo */
+  .colonna{display:flex;flex-direction:column-reverse;align-items:center;min-height:120px}
+  .fail{color:var(--rosso);font-weight:900;font-size:20px;letter-spacing:2px;line-height:1.15;cursor:help}
+  .cima{text-align:center;font-size:50px;filter:drop-shadow(0 0 18px rgba(255,200,61,.7))}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .badge{background:#1d1d24;border-radius:14px;padding:14px;text-align:center;opacity:.35;filter:grayscale(1);transition:.4s}
+  .badge.on{opacity:1;filter:none;box-shadow:0 0 16px rgba(255,200,61,.25);border:1px solid #4a3d18}
+  .badge div{font-size:34px}
+  .badge b{display:block;font-size:14px;margin-top:4px}
+  .badge small{color:#999;font-size:12px}
+  /* aree e percorsi */
+  .aree{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .area{background:#1d1d24;border:1px solid #2c2c36;border-radius:16px;padding:16px;cursor:pointer;transition:.2s;position:relative}
+  .area:hover{transform:translateY(-3px);border-color:var(--c)}
+  .area{text-align:center;padding-top:22px}
+  .pallone{position:relative;width:74px;height:90px;margin:0 auto;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;
+           background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0 6%,var(--c) 30%,color-mix(in srgb,var(--c) 55%,#000) 100%);
+           display:flex;align-items:center;justify-content:center;font-size:30px;
+           box-shadow:0 8px 20px color-mix(in srgb,var(--c) 35%,transparent);animation:dondola 3s ease-in-out infinite}
+  .pallone:after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+                 border:6px solid transparent;border-bottom:8px solid color-mix(in srgb,var(--c) 60%,#000);border-top:0}
+  .filo{width:2px;height:26px;margin:6px auto 0;background:#666;transform-origin:top;animation:dondola 3s ease-in-out infinite reverse}
+  .area:nth-child(2n) .pallone,.area:nth-child(2n) .filo{animation-delay:-1.3s}
+  .area:nth-child(3n) .pallone,.area:nth-child(3n) .filo{animation-delay:-2.1s}
+  @keyframes dondola{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+  .pallone.scoppia{animation:scoppia .22s forwards}
+  .pallone.scoppia + .filo{animation:cade .5s forwards}
+  @keyframes scoppia{60%{transform:scale(1.35)}100%{transform:scale(1.7);opacity:0}}
+  @keyframes cade{to{transform:translateY(30px);opacity:0}}
+  .coriandolo{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:60;animation:vola .7s ease-out forwards}
+  @keyframes vola{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+  .area .ic{font-size:34px}
+  .area b{display:block;font-size:17px;margin:4px 0 2px}
+  .area small{color:#999;font-size:12px}
+  .area .mini{height:6px;background:#2a2a33;border-radius:3px;margin-top:10px;overflow:hidden}
+  .area .mini div{height:100%;background:var(--c)}
+  .area .pt{position:absolute;top:14px;right:14px;font-weight:800;color:var(--c)}
+  .dettaglio-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .dettaglio-top .ic{font-size:48px}
+  .dettaglio-top h2{margin:0;font-size:24px}
+  .sentiero{position:relative;padding-left:44px;margin-top:16px}
+  .sentiero:before{content:"";position:absolute;left:19px;top:10px;bottom:10px;width:3px;background:#2a2a33}
+  .tappa{position:relative;background:#1d1d24;border:1px solid #2c2c36;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .tappa .num{position:absolute;left:-44px;top:12px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+              background:#222;border:2px solid #444;font-weight:800;color:#777}
+  .tappa.fatta .num{background:var(--c);border-color:var(--c);color:#111}
+  .tappa.attiva{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+  .tappa.attiva .num{border-color:var(--c);color:#fff;box-shadow:0 0 14px var(--c)}
+  .tappa.bloccata{opacity:.45}
+  .tappa h3{font-size:12px;letter-spacing:2px;color:var(--c)}
+  .tappa p{margin:4px 0 8px;font-size:16px}
+  .giorni{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+  .giorni span{width:14px;height:14px;border-radius:4px;background:#2a2a33}
+  .giorni span.on{background:var(--c)}
+  .tappa textarea{width:100%;min-height:60px;margin-bottom:8px}
+  .nota{font-style:italic;color:#bbb;font-size:14px;border-left:2px solid var(--c);padding-left:8px}
+  .idee{display:flex;flex-wrap:wrap;gap:8px}
+  .idee button{background:#1d1d24;border:1px dashed #444;color:#ddd;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px}
+  .idee button:hover{border-color:var(--c)}
+  .passo .cat{font-size:18px}
+  select{background:#0f0f14;border:1px solid #333;border-radius:10px;padding:10px;color:#fff;font-size:15px}
+  .barra-alta{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:20}
+  .barra-alta button{border:1px solid var(--linea);background:var(--card);color:#ddd;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px}
+  /* video di sfondo a tutto schermo, dietro a tutto */
+  #sfondo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:opacity .6s}
+  #velo{position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.62))}
+  nav{background:rgba(10,10,13,.55)!important;backdrop-filter:blur(8px)}
+  header h1,#frase{text-shadow:0 2px 8px rgba(0,0,0,.8)}
+  #frase{color:#ddd!important}
+  .pop{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--oro);color:#111;font-weight:800;
+       padding:12px 22px;border-radius:30px;font-size:18px;z-index:50;animation:pop 1.6s forwards;pointer-events:none}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,20px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+  @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.due{grid-template-columns:1fr}.gradino{font-size:11px;padding:6px 10px}}
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta1')!=='1')location.replace('../../index.html#1')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:radial-gradient(circle at 50% 0,#26346b,#0b0d1c 70%) fixed}</style>
+</head>
+<body>
+
+<div id="velo"></div>
+
+
+<header>
+  <div style="font-size:48px" aria-hidden="true">🏔️</div>
+  <h1>La Scala della <span>Volontà</span></h1>
+  <p id="frase"></p>
+</header>
+<nav>
+  <button data-t="percorso" class="on">🏔️ Il Percorso</button>
+  <button data-t="aree">🗺️ Le mie Aree</button>
+  <button data-t="oggi">✅ Oggi</button>
+  <button data-t="coraggio">💪 Coraggio</button>
+  <button data-t="trofeo">🏆 Il mio Trofeo</button>
+</nav>
+
+<main>
+<!-- ====== PERCORSO ====== -->
+<section class="tab on" id="percorso">
+  <div class="stats">
+    <div class="stat"><b id="sPunti">0</b><span>PUNTI</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>GIORNI DI FILA</span></div>
+    <div class="stat"><b id="sGiorni">0</b><span>GIORNATE COMPLETE</span></div>
+    <div class="stat"><b id="sCadute">0</b><span>CADUTE TRASFORMATE</span></div>
+  </div>
+  <div class="card">
+    <h2>La tua scala <small>ogni gradino è una qualità che stai costruendo</small></h2>
+    <div class="scala" id="scala"></div>
+    <div class="barra"><div id="barra"></div></div>
+    <div class="riga"><span id="livNome"></span><span id="livProssimo"></span></div>
+  </div>
+  <div class="card">
+    <h2>Il masso della costanza <small>il primo giorno pesa… la costanza cambia tutto</small></h2>
+    <canvas id="masso" width="760" height="200" style="width:100%;height:auto"></canvas>
+    <div class="riga"><span id="massoTxt"></span>
+      <label>anteprima: <input type="range" id="anteprima" min="0" max="400" value="0" style="vertical-align:middle"></label></div>
+  </div>
+</section>
+
+<!-- ====== AREE ====== -->
+<section class="tab" id="aree">
+  <div id="areeLista">
+    <div class="card">
+      <h2>Le mie aree di vita <small>scegli dove vuoi far crescere la tua volontà: ogni area ha il suo percorso</small></h2>
+      <div class="aree" id="areeGrid"></div>
+    </div>
+  </div>
+  <div id="areaDettaglio" style="display:none"></div>
+</section>
+
+<!-- ====== OGGI ====== -->
+<section class="tab" id="oggi">
+  <div class="card">
+    <h2>I miei piccoli passi di oggi <small>+10 punti ognuno · tutti fatti = +20 bonus</small></h2>
+    <div id="passi"></div>
+    <div class="add"><select id="catNuovo"></select><input type="text" id="nuovoPasso" placeholder="Aggiungi un piccolo passo (es. 10 minuti di camminata)"><button class="btn" id="aggiungi">+</button></div>
+    <p style="color:#777;font-size:13px;margin-top:8px">Idee pronte per ogni area: apri «🗺️ Le mie Aree».</p>
+  </div>
+  <div class="due">
+    <div class="card azione">
+      <h2>💥 Ho avuto coraggio <small>+25</small></h2>
+      <p style="color:#aaa;font-size:14px">Hai fatto una cosa che ti faceva paura o che rimandavi da tanto? Scrivila.</p>
+      <textarea id="txtCoraggio" placeholder="Oggi ho alzato la mano in classe…"></textarea>
+      <button class="btn verde" id="btnCoraggio">L'ho fatto!</button>
+    </div>
+    <div class="card azione">
+      <h2>🧱 Oggi non ce l'ho fatta <small>+5</small></h2>
+      <p style="color:#aaa;font-size:14px">Anche la caduta conta: diventa un mattone della tua colonna. Cosa hai imparato?</p>
+      <textarea id="txtCaduta" placeholder="Ho saltato l'allenamento, domani ci riprovo…"></textarea>
+      <button class="btn rosso" id="btnCaduta">Trasformala in un mattone</button>
+    </div>
+  </div>
+  <div class="card"><h2>Il diario del coraggio</h2><div class="diario" id="diario"></div></div>
+</section>
+
+<!-- ====== CORAGGIO ====== -->
+<section class="tab" id="coraggio">
+  <div class="card scena-box">
+    <canvas id="scena" width="420" height="520"></canvas>
+    <div class="scena-tit" id="scenaTit"></div>
+    <div class="scena-msg" id="scenaMsg"></div>
+    <div class="scena-nav">
+      <button class="btn grigio" id="scPrev">‹ Indietro</button>
+      <button class="btn grigio" id="scRestart">↺</button>
+      <button class="btn" id="scNext">Avanti ›</button>
+    </div>
+    <div class="pallini" id="pallini"></div>
+    <p style="color:#777;font-size:12px;margin-top:10px">Ogni scena che guardi per la prima volta: +5 punti</p>
+  </div>
+</section>
+
+<!-- ====== TROFEO ====== -->
+<section class="tab" id="trofeo">
+  <div class="card" style="text-align:center">
+    <h2>La tua colonna <small>ogni caduta ti ha alzato un po' di più</small></h2>
+    <div class="cima" id="cima">🧍</div>
+    <div class="colonna" id="colonna"></div>
+    <p id="colTxt" style="color:#aaa;margin-top:12px"></p>
+  </div>
+  <div class="card"><h2>Medaglie</h2><div class="badges" id="badges"></div></div>
+  <div style="text-align:center"><button class="btn grigio" id="reset">Ricomincia da zero</button></div>
+</section>
+</main>
+
+<script>
+/* =========================================================
+   DATI E SALVATAGGIO
+   ========================================================= */
+const LIVELLI = [
+  {n:"PIANO",          p:0,    d:"Sai cosa vuoi"},
+  {n:"AZIONE",         p:100,  d:"Hai cominciato"},
+  {n:"CONCENTRAZIONE", p:250,  d:"Una cosa alla volta"},
+  {n:"PAZIENZA",       p:500,  d:"Non molli se è lento"},
+  {n:"DISCIPLINA",     p:900,  d:"Lo fai anche senza voglia"},
+  {n:"OBIETTIVO",      p:1500, d:"Ce l'hai fatta"},
+];
+const FRASI = [
+  "Il successo ha bisogno di azione.",
+  "Dove va la tua attenzione, arriva il risultato.",
+  "Non aspettare la perfezione: comincia da ciò che è possibile.",
+  "Ogni fallimento è un gradino, non un muro.",
+  "Rompi le catene delle cattive abitudini.",
+  "Non ascoltare chi dice che è troppo difficile.",
+  "Il primo giorno pesa. La costanza cambia tutto.",
+  "Un sogno con una data diventa un obiettivo.",
+  "Piccoli passi ogni giorno battono un grande salto una volta sola.",
+  "Sii paziente: ogni caduta ti ha alzato un po' di più.",
+];
+const PASSI_BASE = [
+  {t:"Bevo un bicchiere d'acqua al mattino", cat:"dieta"},
+  {t:"10 minuti di movimento",                    cat:"sport"},
+  {t:"Faccio una cosa che rimandavo",             cat:"lavoro"},
+  {t:"5 minuti di lettura o studio",              cat:"studio"},
+  {t:"Niente telefono durante i pasti",           cat:"famiglia"},
+];
+/* Ogni area ha un percorso di 6 tappe (come la scala: Piano → Obiettivo).
+   g = quanti giorni serve farla. Le tappe da 1 giorno chiedono di scrivere una nota. */
+const GIORNI_TAPPA = [1,3,7,14,30,1];
+const CATEGORIE = [
+ {id:"dieta", n:"Mangiare bene", i:"🥗", c:"#7ddc4f", tappe:[
+   "Scrivi tre cibi buoni e sani che ti piacciono davvero.",
+   "Frutta o verdura a ogni pasto.",
+   "Mangia senza TV né telefono davanti.",
+   "Porta con te una borraccia e bevi quando hai sete.",
+   "Fai colazione con calma, senza saltarla.",
+   "Prepara una merenda sana con qualcuno di casa e racconta com'è andata."],
+  idee:["Frutta o verdura a ogni pasto","Bevo quando ho sete","Aiuto a cucinare","Faccio colazione con calma"]},
+ {id:"sport", n:"Sport", i:"🏃", c:"#29c6ff", tappe:[
+   "Scegli un'attività che ti piace e scrivi quando la farai.",
+   "10 minuti di movimento.",
+   "Una camminata di 20 minuti.",
+   "20 minuti di allenamento o camminata veloce.",
+   "30 minuti di movimento al giorno.",
+   "Cosa riesci a fare adesso che prima non riuscivi? Scrivilo."],
+  idee:["10 minuti di movimento","Faccio le scale a piedi","5 minuti di stretching","Camminata di 30 minuti"]},
+ {id:"lavoro", n:"Progetti", i:"🎯", c:"#ffb13d", tappe:[
+   "Scrivi un progetto che vuoi portare a termine nei prossimi 3 mesi.",
+   "Ogni mattina scrivi le 3 priorità del giorno.",
+   "Mezz'ora sul tuo progetto senza distrazioni (telefono lontano).",
+   "Chiudi ogni giorno una cosa che rimandavi.",
+   "Comincia la giornata dalla cosa più difficile.",
+   "Fai il punto: cosa hai ottenuto? Scrivilo."],
+  idee:["Scrivo le 3 priorità di oggi","Mezz'ora senza distrazioni","Chiedo aiuto a chi ne sa di più","Faccio una cosa che rimandavo"]},
+ {id:"famiglia", n:"Famiglia", i:"👨‍👩‍👧", c:"#ff7eb6", tappe:[
+   "Scrivi con chi vuoi passare più tempo, e perché.",
+   "Pasti insieme senza telefono.",
+   "Un messaggio o una telefonata affettuosa a un familiare.",
+   "20 minuti di tempo di qualità insieme.",
+   "Ascolta senza interrompere e senza giudicare.",
+   "Organizza un momento speciale insieme e racconta com'è andata."],
+  idee:["Niente telefono durante i pasti","Telefono a un parente","Un complimento sincero","20 minuti insieme"]},
+ {id:"studio", n:"Studio", i:"📚", c:"#b388ff", tappe:[
+   "Scegli cosa vuoi imparare e scrivi il tuo perché.",
+   "15 minuti di studio.",
+   "Una lezione o un capitolo al giorno.",
+   "Ripassa ciò che hai studiato ieri.",
+   "Studia ogni giorno alla stessa ora.",
+   "Spiega a qualcuno ciò che hai imparato: com'è andata?"],
+  idee:["5 minuti di lettura o studio","Una lezione del corso","Ripasso gli appunti","Imparo 5 parole nuove"]},
+ {id:"benessere", n:"Benessere", i:"🧘", c:"#4dd0c0", tappe:[
+   "Scrivi come vuoi sentirti tra un mese.",
+   "5 minuti di respiro lento.",
+   "La sera scrivi 3 cose belle della giornata.",
+   "A letto entro le 23.",
+   "Una pausa all'aria aperta senza telefono.",
+   "Rileggi le tue cose belle: com'è cambiato il tuo umore?"],
+  idee:["5 minuti di respiro","Scrivo 3 cose belle di oggi","A letto entro le 23","Pausa all'aria aperta"]},
+ {id:"casa", n:"Casa", i:"🏠", c:"#ffd84d", tappe:[
+   "Scegli la stanza o l'angolo che ti pesa di più.",
+   "10 minuti di riordino.",
+   "Butta o regala una cosa che non usi.",
+   "La sera: letto rifatto e lavandino vuoto.",
+   "15 minuti di cura della casa.",
+   "Com'è ora quella stanza? Scrivi cosa provi."],
+  idee:["Riordino un cassetto","10 minuti di pulizie","Butto una cosa inutile","Rifaccio il letto"]},
+ {id:"soldi", n:"Soldi", i:"💰", c:"#39ff88", tappe:[
+   "Scrivi per cosa vuoi risparmiare e quanto.",
+   "Segna tutte le spese del giorno.",
+   "Nessun acquisto d'impulso.",
+   "Metti da parte una piccola cifra.",
+   "Prima di uscire, decidi cosa comprerai.",
+   "Conta quanto hai risparmiato e festeggia senza sprecarlo."],
+  idee:["Segno le spese di oggi","Nessun acquisto d'impulso","Metto da parte qualcosa","Porto la merenda da casa"]},
+];
+const CAT = Object.fromEntries(CATEGORIE.map(c=>[c.id,c]));
+const CHIAVE = "scalaVolonta_v1";
+const oggiStr = () => new Date().toISOString().slice(0,10);
+
+function carica(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(CHIAVE)); } catch(e){}
+  s ||= {punti:0, passi:PASSI_BASE.map((p,i)=>({id:"p"+i, ...p})), giorni:{}, diario:[], scene:{}};
+  s.catPunti ||= {};
+  s.percorsi ||= {};                                  // {dieta:{tappa:0, fatti:["2026-09-23",...], note:[...]}}
+  s.passi.forEach(p=>{ p.cat ||= "benessere"; });
+  return s;
+}
+function percorso(id){ return S.percorsi[id] ||= {tappa:0, fatti:[], note:[]}; }
+let S = carica();
+function salva(){ try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch(e){} aggiorna(); }
+
+function giornoOggi(){ return S.giorni[oggiStr()] ||= {fatti:[], completo:false}; }
+function streak(){
+  let n = 0; const d = new Date();
+  if (!S.giorni[oggiStr()]?.completo) d.setDate(d.getDate()-1);   // oggi non ancora finito: conta da ieri
+  while (S.giorni[d.toISOString().slice(0,10)]?.completo){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function livello(){ let i = 0; LIVELLI.forEach((l,k)=>{ if (S.punti >= l.p) i = k; }); return i; }
+function punti(n, msg, cat){
+  const prima = livello();
+  S.punti = Math.max(0, S.punti + n);
+  if (cat) S.catPunti[cat] = Math.max(0, (S.catPunti[cat]||0) + n);
+  if (n > 0) popup(`+${n} ${msg||""}`);
+  if (livello() > prima) setTimeout(()=>popup(`🎉 Nuovo gradino: ${LIVELLI[livello()].n}!`), 1300);
+}
+function popup(t){
+  const d = document.createElement("div"); d.className = "pop"; d.textContent = t;
+  document.body.appendChild(d); setTimeout(()=>d.remove(), 1700);
+}
+
+/* =========================================================
+   NAVIGAZIONE
+   ========================================================= */
+document.querySelectorAll("nav button").forEach(b=>b.onclick = ()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x===b));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.id===b.dataset.t));
+  if (b.dataset.t==="coraggio") apriScena(scenaCorr);
+  cambiaSfondo();
+});
+
+function cambiaSfondo(){}
+document.getElementById("frase").textContent = "“" + FRASI[new Date().getDate() % FRASI.length] + "”";
+
+/* =========================================================
+   PERCORSO
+   ========================================================= */
+function disegnaScala(){
+  const sc = document.getElementById("scala"), W = sc.clientWidth || 800, liv = livello();
+  sc.innerHTML = "";
+  LIVELLI.forEach((l,i)=>{
+    const g = document.createElement("div");
+    g.className = "gradino" + (i<liv ? " fatto" : i===liv ? " qui" : "");
+    g.innerHTML = `${l.n}<small>${l.d} · ${l.p} pt</small>`;
+    g.style.left = (20 + i*(W-240)/5) + "px";
+    g.style.top  = (270 - i*50) + "px";
+    sc.appendChild(g);
+  });
+  const p = document.createElement("div"); p.className = "palla";
+  sc.appendChild(p);
+  requestAnimationFrame(()=>{
+    const g = sc.children[liv];
+    p.style.left = (g.offsetLeft + g.offsetWidth/2 - 22) + "px";
+    p.style.top  = (g.offsetTop - 50) + "px";
+  });
+  const prox = LIVELLI[liv+1];
+  document.getElementById("livNome").textContent = "Sei al gradino: " + LIVELLI[liv].n;
+  if (prox){
+    const k = (S.punti - LIVELLI[liv].p) / (prox.p - LIVELLI[liv].p);
+    document.getElementById("barra").style.width = (k*100) + "%";
+    document.getElementById("livProssimo").textContent = `mancano ${prox.p - S.punti} punti a ${prox.n}`;
+  } else {
+    document.getElementById("barra").style.width = "100%";
+    document.getElementById("livProssimo").textContent = "Hai raggiunto l'obiettivo! 🏆";
+  }
+}
+
+// il masso: quadrato pesante il primo giorno → palla leggera dopo un anno
+function formaMasso(g){
+  if (g < 7)   return {r:.12, col:"#f4511e", txt:"Prima settimana: spingere è faticoso. È normale."};
+  if (g < 30)  return {r:.25, col:"#ffd600", txt:"Oltre una settimana: gli spigoli si stanno smussando."};
+  if (g < 180) return {r:.40, col:"#c6ff00", txt:"Oltre un mese: ormai cammini quasi senza sforzo."};
+  return {r:.5, col:"#00e676", txt:"Oltre sei mesi: è diventata un'abitudine, basta un calcio."};
+}
+let anteprima = null;
+document.getElementById("anteprima").oninput = e=>{ anteprima = +e.target.value; };
+function disegnaMasso(t){
+  const c = document.getElementById("masso").getContext("2d"), W = 760, H = 200;
+  const g = anteprima ?? streak(), f = formaMasso(g);
+  c.clearRect(0,0,W,H);
+  c.strokeStyle = "#777"; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(0,170); c.lineTo(W,170); c.stroke();
+  const fatica = g < 7 ? 1 : g < 30 ? .7 : g < 180 ? .35 : .1;
+  const x = 300 + Math.sin(t*1.2)*(18*(1.2-fatica)), s = 110;
+  c.fillStyle = f.col; c.shadowColor = f.col; c.shadowBlur = 20;
+  c.beginPath(); c.roundRect(x, 170-s, s, s, s*f.r); c.fill(); c.shadowBlur = 0;
+  omino(c, x-40, 170, 90, {lean:.2+fatica*.8, armA:1.6-fatica*.3, armB:1.4-fatica*.3,
+        legA:-.5*fatica-.1+Math.sin(t*4)*.15, legB:.3-Math.sin(t*4)*.15});
+  c.fillStyle = "#fff"; c.font = "600 20px Segoe UI"; c.textAlign = "left";
+  c.fillText(g + (g===1 ? " giorno di fila" : " giorni di fila"), 20, 34);
+  document.getElementById("massoTxt").textContent = f.txt;
+}
+
+/* =========================================================
+   OGGI
+   ========================================================= */
+function disegnaPassi(){
+  const g = giornoOggi(), box = document.getElementById("passi");
+  box.innerHTML = "";
+  S.passi.forEach(p=>{
+    const ok = g.fatti.includes(p.id);
+    const d = document.createElement("div");
+    d.className = "passo" + (ok ? " ok" : "");
+    d.innerHTML = `<div class="box">${ok?"✓":""}</div><span class="cat" title="${CAT[p.cat]?.n||""}">${CAT[p.cat]?.i||"⭐"}</span><div class="t"></div><button class="x" title="Togli">✕</button>`;
+    d.querySelector(".t").textContent = p.t;
+    d.onclick = ()=>spunta(p.id, p.cat);
+    d.querySelector(".x").onclick = e=>{ e.stopPropagation(); S.passi = S.passi.filter(x=>x.id!==p.id); salva(); };
+    box.appendChild(d);
+  });
+}
+function spunta(id, cat){
+  const g = giornoOggi();
+  if (g.fatti.includes(id)){ g.fatti = g.fatti.filter(x=>x!==id); punti(-10, "", cat); }
+  else { g.fatti.push(id); punti(10, "piccolo passo", cat); }
+  const tutti = S.passi.length && S.passi.every(p=>g.fatti.includes(p.id));
+  if (tutti && !g.completo){ g.completo = true; setTimeout(()=>punti(20, "giornata completa! 🔥"), 700); }
+  if (!tutti && g.completo){ g.completo = false; punti(-20); }
+  salva();
+}
+document.getElementById("aggiungi").onclick = ()=>{
+  const i = document.getElementById("nuovoPasso"), t = i.value.trim();
+  if (!t) return;
+  S.passi.push({id:"p"+Date.now(), t, cat:document.getElementById("catNuovo").value}); i.value = ""; salva();
+};
+document.getElementById("catNuovo").innerHTML = CATEGORIE.map(c=>`<option value="${c.id}">${c.i} ${c.n}</option>`).join("");
+
+/* =========================================================
+   LE MIE AREE — ogni categoria ha il suo percorso a tappe
+   ========================================================= */
+let areaAperta = null;
+function disegnaAree(){
+  document.getElementById("areeGrid").innerHTML = CATEGORIE.map(c=>{
+    const p = percorso(c.id), fine = p.tappa >= 6;
+    const k = fine ? 1 : (p.tappa + p.fatti.length/GIORNI_TAPPA[p.tappa]) / 6;
+    return `<div class="area" style="--c:${c.c}" data-id="${c.id}">
+      <span class="pt">${S.catPunti[c.id]||0} pt</span><div class="pallone" title="Tocca per scoppiare!">${c.i}</div><div class="filo"></div><b>${c.n}</b>
+      <small>${fine ? "🏆 Percorso completato" : "Tappa " + (p.tappa+1) + "/6 · " + LIVELLI[p.tappa].n}</small>
+      <div class="mini"><div style="width:${k*100}%"></div></div></div>`;
+  }).join("");
+  document.querySelectorAll(".area").forEach(a=>a.onclick = ()=>scoppia(a));
+  if (areaAperta) disegnaDettaglio();
+}
+// il palloncino scoppia: suono "pop" + coriandoli + frase, poi si apre il percorso
+const FRASI_PALLONE = ["Coraggio, si parte!","Un passo alla volta.","Oggi è il giorno uno.","Tu puoi farcela!","Piccolo passo, grande risultato.","Via le catene!"];
+function scoppia(a){
+  const p = a.querySelector(".pallone");
+  if (p.classList.contains("scoppia")) return;
+  const c = CAT[a.dataset.id], r = p.getBoundingClientRect();
+  p.classList.add("scoppia");
+  suonoPop();
+  for (let i=0;i<22;i++){
+    const d = document.createElement("div"), ang = Math.random()*Math.PI*2, dist = 60 + Math.random()*90;
+    d.className = "coriandolo";
+    d.style.cssText = `left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${i%3 ? c.c : ["#fff","#ffc83d","#ff7eb6"][i%3]};
+      --dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist}px`;
+    document.body.appendChild(d); setTimeout(()=>d.remove(), 750);
+  }
+  popup(FRASI_PALLONE[Math.random()*FRASI_PALLONE.length|0]);
+  setTimeout(()=>{ areaAperta = c.id; disegnaDettaglio(); window.scrollTo({top:0,behavior:"smooth"}); }, 650);
+}
+let audioCtx;
+function suonoPop(){
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const n = audioCtx.sampleRate*.12, buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i=0;i<n;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/n, 4);    // rumore che si spegne subito = "pop"
+    const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter();
+    f.type = "bandpass"; f.frequency.value = 900; s.buffer = buf;
+    s.connect(f); f.connect(audioCtx.destination); s.start();
+  } catch(e){}
+}
+function disegnaDettaglio(){
+  const c = CAT[areaAperta], p = percorso(c.id), oggi = oggiStr();
+  document.getElementById("areeLista").style.display = "none";
+  const box = document.getElementById("areaDettaglio");
+  box.style.display = "block";
+  let html = `<div class="card" style="--c:${c.c}">
+    <button class="btn grigio" id="areaIndietro">‹ Tutte le aree</button>
+    <div class="dettaglio-top" style="margin-top:14px"><span class="ic">${c.i}</span>
+      <div><h2>Percorso ${c.n}</h2><small style="color:#999">${S.catPunti[c.id]||0} punti in quest'area · ogni giorno fatto +10 · ogni tappa completata +50</small></div></div>
+    <div class="sentiero">`;
+  c.tappe.forEach((m,i)=>{
+    const g = GIORNI_TAPPA[i], stato = i < p.tappa ? "fatta" : i === p.tappa ? "attiva" : "bloccata";
+    html += `<div class="tappa ${stato}"><div class="num">${stato==="fatta" ? "✓" : stato==="bloccata" ? "🔒" : i+1}</div>
+      <h3>${LIVELLI[i].n} · ${g===1 ? "una volta" : g + " giorni"}</h3><p>${m}</p>`;
+    if (stato === "fatta" && p.note[i]) html += `<div class="nota"></div>`;
+    if (stato === "attiva"){
+      if (g === 1){
+        html += `<textarea id="notaTappa" placeholder="Scrivi qui…"></textarea><button class="btn" id="fattoTappa" style="background:${c.c}">Fatto ✓</button>`;
+      } else {
+        const giaOggi = p.fatti.includes(oggi);
+        html += `<div class="giorni">${Array.from({length:g},(_,k)=>`<span class="${k<p.fatti.length?"on":""}"></span>`).join("")}</div>
+          <small style="color:#999">${p.fatti.length} di ${g} giorni</small><br><br>
+          <button class="btn" id="fattoTappa" style="background:${c.c}" ${giaOggi?"disabled":""}>
+          ${giaOggi ? "✓ Fatto oggi — ci vediamo domani" : "Oggi l'ho fatto ✓"}</button>`;
+      }
+    }
+    html += `</div>`;
+  });
+  html += `</div>${p.tappa>=6 ? `<p style="text-align:center;font-size:20px">🏆 Hai completato il percorso ${c.n}!</p>` : ""}</div>
+    <div class="card" style="--c:${c.c}"><h2>Idee pronte per i passi di ogni giorno <small>clicca per aggiungerle a «Oggi»</small></h2>
+    <div class="idee">${c.idee.map((t,k)=>`<button data-k="${k}">+ ${t}</button>`).join("")}</div></div>`;
+  box.innerHTML = html;
+  cambiaSfondo();
+  // le note si inseriscono come testo, non come HTML
+  box.querySelectorAll(".tappa.fatta").forEach((el,k)=>{ const n = el.querySelector(".nota"); if (n) n.textContent = "“" + p.note[k] + "”"; });
+  document.getElementById("areaIndietro").onclick = ()=>{
+    areaAperta = null; box.style.display = "none"; document.getElementById("areeLista").style.display = "block";
+    disegnaAree();                                       // i palloncini si rigonfiano
+    cambiaSfondo();
+  };
+  const f = document.getElementById("fattoTappa");
+  if (f) f.onclick = ()=>fattoTappa(c.id);
+  box.querySelectorAll(".idee button").forEach(b=>b.onclick = ()=>{
+    const t = c.idee[b.dataset.k];
+    if (S.passi.some(x=>x.t===t)) return popup("È già nei tuoi passi");
+    S.passi.push({id:"p"+Date.now(), t, cat:c.id}); popup("Aggiunto a «Oggi» ✓"); salva();
+  });
+}
+function fattoTappa(id){
+  const p = percorso(id), g = GIORNI_TAPPA[p.tappa], oggi = oggiStr();
+  if (g === 1){
+    const n = document.getElementById("notaTappa").value.trim();
+    if (!n) return popup("Scrivi prima qualcosa ✍️");
+    p.note[p.tappa] = n;
+  } else {
+    if (p.fatti.includes(oggi)) return;
+    p.fatti.push(oggi);
+    punti(10, CAT[id].n, id);
+    if (p.fatti.length < g) return salva();
+  }
+  p.tappa++; p.fatti = [];
+  setTimeout(()=>punti(50, `tappa completata! ${CAT[id].i}`, id), g===1 ? 0 : 1300);
+  salva();
+}
+document.getElementById("nuovoPasso").onkeydown = e=>{ if (e.key==="Enter") document.getElementById("aggiungi").click(); };
+function scriviDiario(tipo, idTxt, pt, msg){
+  const el = document.getElementById(idTxt), t = el.value.trim() || (tipo==="caduta" ? "(senza nota)" : "Ho avuto coraggio");
+  S.diario.unshift({tipo, t, d:new Date().toLocaleDateString("it-IT")});
+  el.value = ""; punti(pt, msg); salva();
+}
+document.getElementById("btnCoraggio").onclick = ()=>scriviDiario("coraggio","txtCoraggio",25,"coraggio! 💥");
+document.getElementById("btnCaduta").onclick   = ()=>scriviDiario("caduta","txtCaduta",5,"un mattone in più 🧱");
+function disegnaDiario(){
+  const d = document.getElementById("diario");
+  d.innerHTML = S.diario.length ? "" : '<p style="color:#777">Ancora vuoto. Il primo passo è sempre il più importante.</p>';
+  S.diario.slice(0,50).forEach(v=>{
+    const e = document.createElement("div");
+    e.className = "voce" + (v.tipo==="caduta" ? " caduta" : "");
+    e.innerHTML = `<small>${v.d} · ${v.tipo==="caduta" ? "🧱 caduta trasformata" : "💥 coraggio"}</small><span></span>`;
+    e.querySelector("span").textContent = v.t;
+    d.appendChild(e);
+  });
+}
+
+/* =========================================================
+   TROFEO E MEDAGLIE
+   ========================================================= */
+const MEDAGLIE = [
+  {i:"👣", n:"Primo passo",       d:"Spunta il primo passo",        ok:()=>Object.values(S.giorni).some(g=>g.fatti.length)},
+  {i:"🔥", n:"Giornata piena",    d:"Completa tutti i passi",       ok:()=>Object.values(S.giorni).some(g=>g.completo)},
+  {i:"📅", n:"Una settimana",     d:"7 giorni di fila",             ok:()=>streak()>=7},
+  {i:"🌙", n:"Un mese",           d:"30 giorni di fila",            ok:()=>streak()>=30},
+  {i:"💥", n:"Cuor di leone",     d:"5 atti di coraggio",           ok:()=>S.diario.filter(v=>v.tipo==="coraggio").length>=5},
+  {i:"🧱", n:"Muratore",          d:"Trasforma 3 cadute",           ok:()=>S.diario.filter(v=>v.tipo==="caduta").length>=3},
+  {i:"🎬", n:"Spettatore attento",d:"Guarda tutte le scene",        ok:()=>Object.keys(S.scene).length>=SCENE.length},
+  {i:"🧭", n:"Prima tappa",       d:"Completa una tappa in un'area", ok:()=>Object.values(S.percorsi).some(p=>p.tappa>=1)},
+  {i:"🌈", n:"Tre aree",          d:"Avanza in 3 aree diverse",     ok:()=>Object.values(S.percorsi).filter(p=>p.tappa>=1).length>=3},
+  {i:"🗻", n:"Percorso completo", d:"Finisci tutte le tappe di un'area", ok:()=>Object.values(S.percorsi).some(p=>p.tappa>=6)},
+  {i:"🎯", n:"Concentrazione",    d:"Raggiungi 250 punti",          ok:()=>S.punti>=250},
+  {i:"⛓️", n:"Disciplina",        d:"Raggiungi 900 punti",          ok:()=>S.punti>=900},
+  {i:"🏆", n:"Obiettivo",         d:"Raggiungi 1500 punti",         ok:()=>S.punti>=1500},
+];
+function disegnaTrofeo(){
+  const cadute = S.diario.filter(v=>v.tipo==="caduta");
+  const col = document.getElementById("colonna");
+  col.innerHTML = "";
+  cadute.slice().reverse().forEach(v=>{
+    const f = document.createElement("div"); f.className = "fail"; f.textContent = "CADUTA";
+    f.title = v.d + " — " + v.t; col.appendChild(f);
+  });
+  const vinto = S.punti >= 1500;
+  document.getElementById("cima").textContent = vinto ? "🏆🙌" : "🧍";
+  document.getElementById("colTxt").textContent = cadute.length
+    ? `Sei in piedi su ${cadute.length} ${cadute.length===1?"caduta":"cadute"}. Nessuna è andata sprecata.`
+    : "Quando non ce la farai, scrivilo in «Oggi»: diventerà un mattone su cui salire.";
+  const b = document.getElementById("badges");
+  b.innerHTML = MEDAGLIE.map(m=>`<div class="badge ${m.ok()?"on":""}"><div>${m.i}</div><b>${m.n}</b><small>${m.d}</small></div>`).join("");
+}
+document.getElementById("reset").onclick = ()=>{
+  if (!confirm("Vuoi davvero cancellare punti, diario e progressi?")) return;
+  try { localStorage.removeItem(CHIAVE); } catch(e){}
+  S = carica(); salva();
+};
+
+function aggiorna(){
+  document.getElementById("sPunti").textContent  = S.punti;
+  document.getElementById("sStreak").textContent = streak();
+  document.getElementById("sGiorni").textContent = Object.values(S.giorni).filter(g=>g.completo).length;
+  document.getElementById("sCadute").textContent = S.diario.filter(v=>v.tipo==="caduta").length;
+  disegnaScala(); disegnaPassi(); disegnaDiario(); disegnaTrofeo(); disegnaAree();
+}
+window.addEventListener("resize", disegnaScala);
+
+/* =========================================================
+   OMINO (stick figure) — angoli in radianti: 0 = giù, +π/2 = verso destra
+   ========================================================= */
+function omino(c, x, y, h, o={}){
+  const col = o.col || "#fff", lean = o.lean || 0;
+  c.save();
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = h*.085; c.lineCap = "round";
+  if (o.glow){ c.shadowColor = o.glow; c.shadowBlur = 25; }
+  const hx = x, hy = y - h*.45;
+  const sx = hx + Math.sin(lean)*h*.32, sy = hy - Math.cos(lean)*h*.32;
+  const linea = (x1,y1,a,l)=>{ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x1+Math.sin(a)*l, y1+Math.cos(a)*l); c.stroke(); };
+  c.beginPath(); c.moveTo(hx,hy); c.lineTo(sx,sy); c.stroke();                // busto
+  linea(hx,hy, o.legA ?? -.25, h*.46); linea(hx,hy, o.legB ?? .25, h*.46);   // gambe
+  linea(sx,sy, o.armA ?? -.4, h*.3);   linea(sx,sy, o.armB ?? .4, h*.3);     // braccia
+  c.beginPath(); c.arc(sx+Math.sin(lean)*h*.13, sy-Math.cos(lean)*h*.13, h*.11, 0, 7); c.fill();
+  c.restore();
+}
+
+/* =========================================================
+   SCENE DEL CORAGGIO (dalle immagini ispiratrici)
+   ========================================================= */
+const W = 420, H = 520;
+const txt = (c,s,x,y,size,col="#fff",al="center",peso="600")=>{
+  c.font = `${peso} ${size}px Segoe UI, Arial`; c.fillStyle = col; c.textAlign = al; c.fillText(s,x,y);
+};
+const catena = (c,x1,y1,x2,y2)=>{
+  const n = Math.max(2, Math.hypot(x2-x1,y2-y1)/12|0), a = Math.atan2(y2-y1,x2-x1);
+  c.strokeStyle = "#8a8a8a"; c.lineWidth = 3;
+  for (let i=0;i<n;i++){
+    const k = (i+.5)/n;
+    c.save(); c.translate(x1+(x2-x1)*k, y1+(y2-y1)*k); c.rotate(a);
+    c.beginPath(); c.ellipse(0,0,7, i%2?2:4.5, 0,0,7); c.stroke(); c.restore();
+  }
+};
+const freccia = (c,x,y,l=40,col="#ddd")=>{
+  c.strokeStyle = col; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x-l,y); c.lineTo(x,y); c.stroke();
+  c.beginPath(); c.moveTo(x-l,y-4); c.lineTo(x-l+8,y); c.lineTo(x-l,y+4); c.stroke();
+};
+const bersaglio = (c,x,y,r)=>{
+  [1,.7,.4,.15].forEach((k,i)=>{ c.beginPath(); c.arc(x,y,r*k,0,7); c.fillStyle = i%2 ? "#111" : "#eee"; c.fill(); });
+};
+
+const SCENE = [
+{ t:"Il masso della costanza", m:"Il primo giorno pesa tantissimo. Ma giorno dopo giorno il masso si arrotonda… e dopo un anno basta un calcio.",
+  d(c,t){
+    const tt = t%16, ph = Math.min(3, tt/4|0), k = (tt%4)/4;
+    const et = ["Una settimana","Un mese","Sei mesi","Un anno"][ph];
+    const col = ["#f4511e","#ffd600","#c6ff00","#00e676"][ph], rr = [.12,.25,.4,.5][ph];
+    const ang = [-.2,-.1,0,.16][ph];
+    const gy = x => 330 + (x-W/2)*Math.tan(ang);
+    txt(c, et, W/2, 80, 26, "#ddd");
+    c.strokeStyle = "#777"; c.lineWidth = 4; c.beginPath(); c.moveTo(0,gy(0)); c.lineTo(W,gy(W)); c.stroke();
+    let bx = [130+k*20, 130+k*50, 130+k*80, 180+k*320][ph]; const s = 90;
+    c.save(); c.translate(bx+s/2, gy(bx+s/2)-s/2*Math.cos(ang)); c.rotate(ang + (ph===3 ? k*9 : 0));
+    c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 20;
+    c.beginPath(); c.roundRect(-s/2,-s/2,s,s,s*rr); c.fill(); c.restore();
+    const mx = ph===3 ? 150 : bx-30;
+    if (ph<3){
+      const f = [1,.65,.15][ph], w = Math.sin(t*5)*.35;
+      omino(c, mx, gy(mx), 80, {lean:f, armA:1.5, armB:1.3, legA:-.6*f-w*.4, legB:.2+w*.4});
+    } else {
+      const kick = Math.min(1, k*4);
+      omino(c, mx, gy(mx), 80, {lean:-.3, armA:-1.3, armB:-2, legA:-.2, legB:.3+kick*1.3});
+      if (k<.6){ c.strokeStyle="#fff"; c.lineWidth=1.5;
+        for (let i=0;i<6;i++){ c.beginPath(); c.moveTo(bx-10-i*3, gy(bx)-20-i*10); c.lineTo(bx-60-i*6, gy(bx)-30-i*10); c.stroke(); } }
+    }
+  }},
+{ t:"Ogni fallimento è un gradino", m:"Non sono muri: sono gradini. Ogni volta che cadi e riprovi, sei un po' più in alto.",
+  d(c,t){
+    const tt = t%9, n = 6, st = i=>({x:15+i*40, y:430-i*40});
+    const quanti = Math.min(n, (tt|0)+1);
+    for (let i=0;i<quanti;i++){
+      const p = st(i);
+      c.fillStyle = "#c1121f"; c.fillRect(p.x, p.y, 96, 26);
+      txt(c,"FALLIMENTO",p.x+48,p.y+18,12,"#fff","center","800");
+    }
+    const top = st(n), ok = tt >= n+.5;
+    c.strokeStyle = "#bbb"; c.lineWidth = 2; c.beginPath(); c.moveTo(top.x, top.y+26); c.lineTo(W, top.y+26); c.stroke();
+    c.save(); c.shadowColor = "#39ff88"; c.shadowBlur = ok ? 40 : 12;
+    c.strokeStyle = "#39ff88"; c.setLineDash([4,3]); c.strokeRect(top.x+10, top.y-26, 115, 38); c.restore();
+    txt(c,"SUCCESSO",top.x+67,top.y+2,20,"#39ff88","center","900");
+    // la palla salta da un gradino all'altro
+    const i = Math.min(n, tt|0), k = Math.min(1, (tt%1)*1.6);
+    const a = st(Math.max(0,i-1)), b = i<n ? st(i) : {x:top.x+40, y:top.y};
+    const px = i===0 ? a.x+50 : a.x+50 + (b.x-a.x)*k, py = (i===0 ? a.y : a.y + (b.y-a.y)*k - Math.sin(k*Math.PI)*45) - 16;
+    c.save(); c.fillStyle = "#29c6ff"; c.shadowColor = "#29c6ff"; c.shadowBlur = 25;
+    c.beginPath(); c.arc(px,py,16,0,7); c.fill(); c.restore();
+  }},
+{ t:"Dove va l'attenzione, arriva il risultato", m:"Mille cose insieme: frecce sparse, nessun centro. Una cosa alla volta: tutte a segno.",
+  d(c,t){
+    c.strokeStyle = "#333"; c.beginPath(); c.moveTo(0,H/2); c.lineTo(W,H/2); c.stroke();
+    [[0,"Mille cose insieme","#ddd"],[H/2,"Concentrazione","#ffc83d"]].forEach(([oy,l,col],pan)=>{
+      txt(c,l,W/2,oy+34,20,col);
+      c.strokeStyle = "#666"; c.beginPath(); c.moveTo(20,oy+220); c.lineTo(W-20,oy+220); c.stroke();
+      omino(c, 80, oy+220, 110, {col, glow: pan ? "#ffc83d" : null, armA:1.57, armB:1.57, legA:-.25, legB:.25});
+      c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(125, oy+140, 40, -1.2, 1.2); c.stroke();
+      const volate = (t/1.1|0) % 7, k = (t%1.1)/1.1;
+      if (!pan){
+        const bb = [[330,oy+80],[350,oy+135],[330,oy+190]];
+        bb.forEach(([x,y])=>bersaglio(c,x,y,22));
+        const miss = [[300,oy+90],[320,oy+160],[305,oy+205],[380,oy+100],[310,oy+125],[370,oy+180]];
+        for (let i=0;i<Math.min(volate,6);i++) freccia(c, miss[i][0], miss[i][1]);
+        if (volate<6) freccia(c, 140+(miss[volate][0]-140)*k, oy+140+(miss[volate][1]-oy-140)*k);
+      } else {
+        bersaglio(c,340,oy+135,55);
+        c.strokeStyle = "#ccc"; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(330,oy+185); c.lineTo(315,oy+220); c.moveTo(350,oy+185); c.lineTo(365,oy+220); c.stroke();
+        const hit = [[340,oy+130],[338,oy+138],[343,oy+134],[336,oy+132],[341,oy+140],[339,oy+136]];
+        for (let i=0;i<Math.min(volate,6);i++) freccia(c, hit[i][0], hit[i][1], 40, "#ffc83d");
+        if (volate<6) freccia(c, 140+(hit[volate][0]-140)*k, oy+140+(hit[volate][1]-oy-140)*k, 40, "#ffc83d");
+      }
+    });
+  }},
+{ t:"L'azione imperfetta batte la perfezione", m:"Chi aspetta la scala perfetta resta a terra. Chi sale anche su una scala storta, arriva.",
+  d(c,t){
+    const k = (t%7)/6, base = 430;
+    txt(c,"Azione imperfetta",110,60,17,"#ddd"); txt(c,"Perfezione",310,60,17,"#ddd");
+    c.strokeStyle = "#eee"; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(80,base); c.lineTo(85,110); c.moveTo(140,base); c.lineTo(132,110); c.stroke();
+    for (let i=0;i<8;i++){ const y = base-25-i*40; c.beginPath(); c.moveTo(81,y+(i%3-1)*7); c.lineTo(139,y-(i%2)*9); c.stroke(); }
+    c.beginPath(); c.moveTo(280,base); c.lineTo(280,110); c.moveTo(340,base); c.lineTo(340,110); c.stroke();
+    c.lineWidth = 5; c.beginPath(); c.moveTo(280,base-25); c.lineTo(340,base-25); c.stroke();
+    const up = Math.min(1,k), y = base - up*290, sw = Math.sin(t*7);
+    omino(c, 70, y, 70, {col:"#ffc83d", lean:.2, armA:2.4+sw*.3, armB:2.1-sw*.3, legA:.6+sw*.3, legB:-.1-sw*.3, glow:"#ffc83d"});
+    const pol = Math.sin(t*6)*.3;
+    omino(c, 365, base, 70, {col:"#ffc83d", lean:-.3, armA:-1.9+pol, armB:-1.6-pol, legA:-.2, legB:.2});
+    c.strokeStyle = "#555"; c.beginPath(); c.moveTo(20,base); c.lineTo(W-20,base); c.stroke();
+    if (up>=1) txt(c,"⭐",110,100,30);
+  }},
+{ t:"Rompi le catene", m:"Le cattive abitudini e la zona comfort ci tengono incatenati. Il giorno in cui le spezzi, il successo è a pochi passi.",
+  d(c,t){
+    const tt = t%11, gy = 330, rotto = tt > 4.5;
+    c.fillStyle = "#1b2a3a"; c.beginPath(); c.ellipse(W/2, gy+8, 190, 12, 0, 0, 7); c.fill();
+    const glow = rotto ? 30 + Math.min(1,(tt-5)/4)*40 : 14;
+    c.save(); c.shadowColor = "#7fd8ff"; c.shadowBlur = glow; c.fillStyle = "#bdf0ff";
+    for (let i=0;i<14;i++){ const a=i*2.4+t, r=8+(i%4)*5; c.beginPath(); c.arc(60+Math.cos(a)*r, gy-40+Math.sin(a)*r, 2, 0,7); c.fill(); }
+    c.restore(); txt(c,"SUCCESSO",60,gy-80,16,"#7fff9e","center","800");
+    const roll = rotto ? Math.min(1,(tt-4.5)/2)*260 : 0;
+    const b1 = {x:250+roll, r:28}, b2 = {x:330+roll*1.2, r:52};
+    [b1,b2].forEach(b=>{
+      const gr = c.createRadialGradient(b.x-b.r*.4, gy-b.r*1.4, 4, b.x, gy-b.r, b.r);
+      gr.addColorStop(0,"#e8f8ff"); gr.addColorStop(1,"#5aa9d6");
+      c.fillStyle = gr; c.beginPath(); c.arc(b.x, gy-b.r, b.r, 0, 7); c.fill();
+    });
+    txt(c,"CATTIVE ABITUDINI",b1.x,gy+34,12,"#9dffb0","center","800");
+    txt(c,"ZONA COMFORT",b2.x,gy-b2.r*2-10,13,"#9dffb0","center","800");
+    let mx = 165;
+    if (!rotto){
+      const tr = Math.sin(t*18)*1.5;
+      omino(c, mx+tr, gy, 70, {lean:-1.1, armA:-1.9, armB:-2.2, legA:.9, legB:1.2});
+      catena(c, mx+10, gy-30, b1.x-b1.r, gy-b1.r); catena(c, b1.x+b1.r, gy-b1.r, b2.x-b2.r, gy-b2.r);
+      if (tt > 3.8){ txt(c,"💥",mx+25,gy-40,30); }
+    } else {
+      const k = Math.min(1,(tt-5)/4), w = Math.sin(t*8);
+      mx = 165 - k*85;
+      omino(c, mx, gy, 75, {lean:-.15, armA:-.5+w*.5, armB:.3-w*.5, legA:-.4*w, legB:.4*w, glow:"#7fd8ff"});
+      catena(c, b1.x+b1.r, gy-b1.r, b2.x-b2.r, gy-b2.r);
+    }
+  }},
+{ t:"Non ascoltare chi dice «è impossibile»", m:"C'è sempre qualcuno che ti tira giù dicendo che è troppo difficile. Tu continua a salire.",
+  d(c,t){
+    const tt = t%12, pos = s=>({x:s*W, y:H - Math.pow(s,1.4)*(H-40)});
+    c.fillStyle = "#9e9e9e"; c.beginPath(); c.moveTo(0,H);
+    for (let s=0;s<=1.001;s+=.02){ const p = pos(s); c.lineTo(p.x, p.y+30); }
+    c.lineTo(W,H); c.fill();
+    const rotta = tt > 6;
+    const lead = .5 + tt*.025;
+    const seg = [.18,.28,.38].map(s=> rotta ? Math.max(.03, s + 6*.02 - (tt-6)*.06) : s + tt*.02);
+    const P = seg.map(pos), L = pos(lead);
+    const w = Math.sin(t*6);
+    P.forEach((p,i)=>{
+      if (rotta){ omino(c,p.x,p.y+28,50,{lean:-.9,armA:-2.5,armB:2.5,legA:1.3,legB:.4}); txt(c,"?!",p.x-18,p.y-26,14,"#ff5252"); }
+      else omino(c,p.x,p.y+28,50,{lean:.5,armA:2+w*.2,armB:1.6,legA:-.8,legB:.2});
+    });
+    omino(c,L.x,L.y+28,55,{lean:.45,armA:2.2+w*.3,armB:1.8-w*.3,legA:-.7-w*.2,legB:.3+w*.2});
+    for (let i=0;i<2;i++) catena(c,P[i].x,P[i].y,P[i+1].x,P[i+1].y);
+    if (!rotta) catena(c,P[2].x,P[2].y,L.x-10,L.y+10);
+    else { const m = pos(lead-.08); catena(c,m.x,m.y+10,L.x-10,L.y+10); if (tt<7) txt(c,"✨",m.x,m.y,24); }
+    if (tt>3 && tt<6.5) { txt(c,"«È troppo difficile,",110,250,18,"#fff","center","400"); txt(c,"lascia perdere…»",110,274,18,"#fff","center","400"); }
+    if (tt>7) txt(c,"Mai.",L.x-10,L.y-50,24,"#fff");
+  }},
+{ t:"Un obiettivo, non solo un sogno", m:"«Ho un sogno» ti lascia sul divano. «Ho un obiettivo» ti fa saltare gli ostacoli. Dai una data al tuo sogno.",
+  d(c,t){
+    const g1 = 200, g2 = 430;
+    c.strokeStyle = "#bbb"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0,g1); c.lineTo(W,g1); c.moveTo(0,g2); c.lineTo(W,g2); c.stroke();
+    const hx = W - ((t*140) % (W+120)) + 40;
+    c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeRect(hx, g1-50, 36, 50);
+    c.beginPath(); c.moveTo(hx, g1-30); c.lineTo(hx+36, g1-30); c.stroke();
+    const d = hx - 150, salto = (d < 90 && d > -60) ? Math.sin((90-d)/150*Math.PI)*70 : 0, w = Math.sin(t*14);
+    omino(c,150,g1-salto,85,{col:"#ffc83d",glow:"#ffc83d",lean:.35,armA:1+w*.8,armB:-.4-w*.8,legA:salto?-1.2:-.8*w,legB:salto?1.3:.8*w});
+    txt(c,"Io ho un obiettivo",W/2,g1+40,20,"#ffc83d","center","400");
+    c.fillStyle = "#555"; c.beginPath(); c.roundRect(120,g2-50,190,40,10); c.fill(); c.fillRect(120,g2-80,24,70); c.fillRect(286,g2-70,24,60);
+    c.strokeStyle = "#ddd"; c.lineWidth = 7; c.lineCap = "round";
+    c.beginPath(); c.moveTo(155,g2-72); c.lineTo(230,g2-62); c.lineTo(265,g2-80); c.lineTo(295,g2-66); c.stroke();
+    c.beginPath(); c.moveTo(190,g2-68); c.lineTo(215,g2-88); c.stroke();
+    c.fillStyle = "#ddd"; c.beginPath(); c.arc(150,g2-86,12,0,7); c.fill();
+    for (let i=0;i<3;i++){ const k=((t*.6+i/3)%1); c.globalAlpha = 1-k; txt(c,"z",165+i*6+k*20,g2-105-k*50,14+i*4,"#aaa"); }
+    c.globalAlpha = 1;
+    txt(c,"Io ho un sogno",W/2,g2+40,20,"#ccc","center","400");
+  }},
+{ t:"Piccoli passi, grandi risultati", m:"L'intensità parte forte e si ferma a metà. La costanza fa un gradino al giorno… e arriva in cima.",
+  d(c,t){
+    const tt = t%10, n = 8;
+    const sx = [15,210], by = 420;
+    for (const x0 of sx) for (let i=0;i<n;i++){ c.strokeStyle="#ffc83d"; c.lineWidth=2; c.beginPath(); c.moveTo(x0+i*20,by-i*34); c.lineTo(x0+i*20+30,by-i*34); c.stroke(); }
+    sx.forEach(x0=>{ c.save(); c.shadowColor="#ffd84d"; c.shadowBlur=20; txt(c,"★",x0+n*20+5,by-n*34-2,28,"#ffd84d"); c.restore(); });
+    txt(c,"Intensità",90,470,18,"#ffc83d","center","400"); txt(c,"Costanza",300,470,18,"#ffc83d","center","400");
+    // intensità: tre salti enormi, poi si siede stanco
+    const li = Math.min(3, tt*3|0);
+    if (tt < 1.2) omino(c, sx[0]+li*20+15, by-li*34, 65, {col:"#ffc83d",lean:.3,armA:1.4,armB:-.3,legA:-.2,legB:1.5});
+    else { omino(c, sx[0]+3*20+15, by-3*34, 45, {col:"#ffc83d",lean:.6,armA:.3,armB:.5,legA:1.4,legB:1.2}); txt(c,"😮‍💨",sx[0]+100,by-3*34-50,22); }
+    // costanza: un gradino alla volta
+    const k = Math.min(n-1, tt/1.1|0), f = (tt/1.1)%1, w = Math.sin(f*Math.PI);
+    omino(c, sx[1]+k*20+15, by-k*34, 65, {col:"#ffc83d",glow:k===n-1?"#ffd84d":null,lean:.15,armA:.3-w*.4,armB:-.2+w*.4,legA:-.1,legB:.1+w*.9});
+  }},
+{ t:"La ruota del successo", m:"Il successo non è una cosa sola: è fatto di tanti raggi. Ognuno lo accendi con le tue azioni.",
+  d(c,t){
+    const cx = W/2, cy = H/2, parole = ["Concentrazione","Disciplina","Costanza","Obiettivo","Piano","Duro lavoro","Pazienza","Dedizione","Passione","Talento","Non mollare","Coraggio"];
+    const acc = Math.min(parole.length, t*1.3|0);
+    parole.forEach((p,i)=>{
+      const a = -Math.PI/2 + i*Math.PI*2/parole.length + .15, on = i < acc;
+      c.save(); c.translate(cx,cy); c.rotate(a);
+      c.globalAlpha = on ? 1 : .15;
+      c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.moveTo(178,0); c.lineTo(205,0); c.stroke();
+      c.shadowColor = "#39ff88"; c.shadowBlur = on ? 14 : 0;
+      const flip = Math.cos(a) < 0; if (flip) c.rotate(Math.PI);
+      c.font = "600 15px Segoe UI"; c.fillStyle = "#39ff88"; c.textAlign = flip ? "right" : "left";
+      c.fillText(p, flip ? -62 : 62, 5);
+      c.restore();
+    });
+    c.save(); c.shadowColor = "#39ff88"; c.shadowBlur = acc>=parole.length ? 45 : 18;
+    c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.arc(cx,cy-14,26,0,7); c.stroke();
+    c.fillStyle = "#39ff88"; c.beginPath(); c.moveTo(cx,cy-34); c.lineTo(cx+18,cy-14); c.lineTo(cx,cy+6); c.lineTo(cx-18,cy-14); c.fill();
+    c.restore();
+    txt(c,"SUCCESSO",cx,cy+36,20,"#fff","center","800");
+  }},
+{ t:"Sii paziente", m:"Sotto ogni trofeo c'è una colonna di tentativi falliti. Nessuno si vede da lontano, ma ognuno ti ha alzato.",
+  d(c,t){
+    const tt = t%12, n = Math.min(15, tt*2|0), bh = 25, bot = H-20, top = bot - n*bh;
+    for (let i=0;i<n;i++) txt(c,"FALLITO",W/2,bot-i*bh,22,"#d0101a","center","900");
+    c.fillStyle = "#777"; c.beginPath(); c.roundRect(W/2-60, top-22, 120, 8, 4); c.fill();
+    const vinto = n >= 15 && tt > 8;
+    if (vinto){
+      const g = c.createRadialGradient(W/2,top-80,5,W/2,top-80,130);
+      g.addColorStop(0,"rgba(255,230,80,.45)"); g.addColorStop(1,"rgba(255,230,80,0)");
+      c.fillStyle = g; c.fillRect(0,0,W,H);
+      omino(c, W/2-10, top-22, 70, {armA:-2.9, armB:.2, legA:-.1, legB:.1});
+      txt(c,"🏆",W/2+2,top-92,28);
+    } else {
+      omino(c, W/2-15, top-22, 55, {lean:1.2, armA:.1, armB:.3, legA:1.5, legB:-.1});
+      txt(c,"🏆",W/2+38,top-38,26);
+    }
+    c.fillStyle = "#c9b27a"; c.fillRect(W/2+30, top-36, 16, 14);
+    if (n<6) txt(c,"Sii paziente…",W/2,120,22,"#777","center","400");
+  }},
+];
+
+let scenaCorr = 0, t0 = performance.now();
+const cv = document.getElementById("scena"), ctx = cv.getContext("2d");
+const dpr = window.devicePixelRatio || 1;
+cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+"px"; cv.style.height = H+"px";
+ctx.scale(dpr,dpr);
+document.getElementById("pallini").innerHTML = SCENE.map(()=>"<span></span>").join("");
+[...document.getElementById("pallini").children].forEach((p,i)=>p.onclick = ()=>apriScena(i));
+function apriScena(i){
+  scenaCorr = (i + SCENE.length) % SCENE.length; t0 = performance.now();
+  document.getElementById("scenaTit").textContent = SCENE[scenaCorr].t;
+  document.getElementById("scenaMsg").textContent = SCENE[scenaCorr].m;
+  [...document.getElementById("pallini").children].forEach((p,k)=>p.classList.toggle("on",k===scenaCorr));
+  if (!S.scene[scenaCorr] && document.getElementById("coraggio").classList.contains("on")){
+    S.scene[scenaCorr] = 1; punti(5, "scena vista"); salva();
+  }
+}
+document.getElementById("scPrev").onclick = ()=>apriScena(scenaCorr-1);
+document.getElementById("scNext").onclick = ()=>apriScena(scenaCorr+1);
+document.getElementById("scRestart").onclick = ()=>apriScena(scenaCorr);
+
+function ciclo(now){
+  const t = (now - t0)/1000;
+  if (document.getElementById("coraggio").classList.contains("on")){
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,H);
+    ctx.save(); SCENE[scenaCorr].d(ctx, t); ctx.restore();
+  }
+  if (document.getElementById("percorso").classList.contains("on")) disegnaMasso(now/1000);
+  requestAnimationFrame(ciclo);
+}
+/* =========================================================
+   MUSICA ED ESCI
+   ========================================================= */
+apriScena(0);
+aggiorna();
+cambiaSfondo();
+requestAnimationFrame(ciclo);
+</script>
+<a id="tornaLibro" href="../../index.html#1">◀ Libro</a>
+<!--icona-corpo--><script>/* tasto «Salva l'app» */(()=>{
+const NOME="La Scala della Volontà",WEB=/^http/.test(location.protocol),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let invito=null,gia=false;
+const motore=()=>{if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('salva.js').catch(()=>{})};
+if(SOLA){motore();return}
+const S=document.createElement('style');S.textContent='#salvaApp{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid #1d4ed8;background:#fff;font:22px/1 "Segoe UI Emoji",sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0005}#salvaApp:focus-visible,#salvaBox button:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}#salvaBox{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:#fff;color:#1e293b;font:18px/1.45 "Segoe UI",Arial,sans-serif;text-align:center}#salvaBox::backdrop{background:#000a}#salvaBox img{width:96px;height:96px}#salvaBox h2{margin:6px 0;font:bold 22px/1.2 "Segoe UI",Arial,sans-serif;color:#1e3a8a;letter-spacing:0;text-transform:none}#salvaBox p{margin:8px 0;font-size:18px;color:#1e293b}#salvaBox ol{text-align:left;margin:8px 0;padding-left:26px}#salvaBox li{margin:6px 0;color:#1e293b}#salvaBox button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1e3a8a;font:bold 18px "Segoe UI",Arial,sans-serif;cursor:pointer}#salvaBox button.si{background:#1d4ed8;color:#fff}@media print{#salvaApp{display:none}}';
+document.head.append(S);const b=document.createElement('button');b.id='salvaApp';b.type='button';b.textContent='📲';b.title="Salva l'app";b.setAttribute('aria-label',"Salva l'app con la sua icona");
+const D=document.createElement('dialog');D.id='salvaBox';D.setAttribute('aria-labelledby','salvaTit');document.body.append(b,D);
+['pointerdown','mousedown','touchstart','keydown','keyup'].forEach(e=>{D.addEventListener(e,x=>x.stopPropagation());b.addEventListener(e,x=>x.stopPropagation())});
+const posto=()=>{const f=document.getElementById('tornaLibro'),t=f||document.querySelector('a.back'),r=t&&t.getBoundingClientRect(),s=b.style;s.position=t&&!f&&getComputedStyle(t).position!=='fixed'?'absolute':'fixed';const giu=s.position==='absolute'?scrollY:0;s.left=s.right=s.top=s.bottom='auto';if(!r||!r.width){s.right='12px';s.bottom='12px';return}s.top=Math.round(r.top+giu+r.height/2-22)+'px';if(r.left<innerWidth/2)s.left=Math.round(r.right+8)+'px';else s.right=Math.round(innerWidth-r.left+8)+'px'};
+posto();addEventListener('resize',posto);addEventListener('load',posto);document.addEventListener('click',()=>setTimeout(posto,60));
+const p=(q,t)=>{const e=document.createElement(q);e.textContent=t;return e},lista=v=>{const o=document.createElement('ol');v.forEach(x=>o.append(p('li',x)));return o};
+function apri(){D.replaceChildren();const i=new Image();i.src='icona-192.png';i.alt='';const h=p('h2','Salva «'+NOME+'»');h.id='salvaTit';D.append(i,h);
+ if(!WEB)D.append(p('p',"Questa è l'icona dell'app. Per salvarla serve la versione online del libro."));
+ else if(gia)D.append(p('p',"Fatto! Cerca questa icona tra le tue app."));
+ else if(invito){D.append(p('p',"Avrai la sua icona, come una vera app. Si apre anche senza internet."));const s=p('button',"📲 Salva l'app");s.className='si';s.onclick=async()=>{const v=invito;invito=null;D.close();v.prompt();const r=await v.userChoice;if(r.outcome==='accepted'){gia=true;motore()}};D.append(s)}
+ else if(IOS)D.append(lista(["Tocca il tasto Condividi (il quadrato con la freccia in su).","Scegli «Aggiungi alla schermata Home».","Tocca «Aggiungi»."]));
+ else D.append(p('p',"Se l'hai già salvata, cerca questa icona tra le tue app. Se no:"),lista(["Apri il menu del browser (i tre puntini in alto).","Scegli «Installa app» oppure «Aggiungi a schermata Home».","Conferma."]));
+ const c=p('button','Chiudi');c.onclick=()=>D.close();D.append(c);D.showModal()}
+b.onclick=e=>{e.stopPropagation();apri()};addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{gia=true;motore();b.remove()});
+})()</script><!--/icona-corpo-->
+</body>
+</html>

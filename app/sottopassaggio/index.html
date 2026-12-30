@@ -1,0 +1,4602 @@
+<!doctype html>
+<html lang="it">
+<head>
+<!--icona-testa--><script>try{if(new URLSearchParams(location.search).get('app')==='1')localStorage.setItem('misteri_aperta5','1')}catch(e){}</script>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icona-mela.png">
+<meta name="apple-mobile-web-app-title" content="Sottopassaggio">
+<meta name="theme-color" content="#334155"><!--/icona-testa-->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sottopassaggio - Trova e prenota il tuo posto auto</title>
+  <script src="babylon.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #101512;
+    }
+
+    #renderCanvas {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      touch-action: none;
+    }
+
+    .entry-screen {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      overflow: auto;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 211, 91, .16), transparent 30%),
+        radial-gradient(circle at 85% 75%, rgba(90, 140, 255, .22), transparent 35%),
+        linear-gradient(135deg, #14181f, #262c36);
+    }
+
+    .entry-screen.hidden { display: none !important; }
+
+    #loginScreen {
+      display: block;
+      overflow: auto;
+      padding: 34px 20px 40px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, .1), transparent 32%),
+        radial-gradient(circle at 85% 78%, rgba(120, 175, 255, .2), transparent 42%),
+        repeating-linear-gradient(115deg, rgba(255,205,60,.05) 0px, rgba(255,205,60,.05) 26px, transparent 26px, transparent 68px),
+        linear-gradient(135deg, #1a1f27, #2b323d);
+    }
+
+    .landing {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .landing-title {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(40px, 7vw, 76px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    }
+
+    .landing-sub {
+      margin: 12px 0 24px;
+      color: #eaf1ff;
+      font-size: clamp(17px, 2.4vw, 27px);
+      font-weight: 500;
+    }
+
+    #sfondoGriglia {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pulsante-musica {
+      position: fixed;
+      z-index: 11;
+      top: 16px;
+      right: 16px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(10, 16, 24, .7);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.3);
+      font-size: 13px;
+    }
+
+    .pulsante-rotazione {
+      position: fixed;
+      z-index: 12;
+      top: 58px;
+      right: 16px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      background: rgba(10,16,24,.82);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    }
+
+    .pulsante-libro {
+      position: fixed;
+      z-index: 12;
+      top: 100px;
+      right: 16px;
+      padding: 9px 14px;
+      border: 1px solid rgba(224,165,66,.65);
+      border-radius: 999px;
+      background: rgba(20,35,55,.88);
+      color: #ffe6a8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    }
+
+    .torna-auto-total {
+      position: fixed;
+      z-index: 11;
+      top: 16px;
+      left: 16px;
+      padding: 9px 16px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 999px;
+      background: rgba(10,16,24,.78);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tabs-decorative {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tabs-decorative span {
+      padding: 9px 24px;
+      border: 2px solid rgba(255, 255, 255, .55);
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .monitor {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto 22px;
+      aspect-ratio: 16 / 10;
+    }
+    .monitor-base {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: linear-gradient(160deg, #232b36, #0d1218);
+      border: 3px solid rgba(255, 255, 255, .18);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .5);
+      overflow: hidden;
+      perspective: 1500px;
+    }
+    .monitor-lid {
+      position: absolute;
+      inset: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      transform-origin: 50% 100%;
+      transform: rotateX(-112deg);
+      background: #04070a;
+      animation: apriCoperchio 1.2s .5s cubic-bezier(.3, 1.35, .4, 1) forwards;
+    }
+    @keyframes apriCoperchio {
+      to { transform: rotateX(0deg); }
+    }
+    .schermo-interno {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3%;
+      box-sizing: border-box;
+    }
+    .schermo-interno video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      animation: mostraCeleste .6s 1.55s ease forwards;
+    }
+    @keyframes mostraCeleste { to { opacity: .65; } }
+    .schermo-interno::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(140, 200, 255, .3), rgba(15, 35, 60, .65));
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      width: 94%;
+      height: 88%;
+      max-width: 640px;
+      border-radius: 18px;
+      background: #06202b;
+      border: 2px solid #2be7ff;
+      box-shadow: 0 0 18px #2be7ff inset, 0 0 22px rgba(43, 231, 255, .8), 0 0 44px rgba(43, 231, 255, .4);
+      overflow: hidden;
+      display: flex;
+      color: #eafcff;
+      opacity: 0;
+      animation: mostraCard .6s 1.7s ease forwards;
+    }
+    @keyframes mostraCard { to { opacity: 1; } }
+
+    .auth-info {
+      order: 2;
+      flex: 0 0 38%;
+      padding: 22px;
+      background: #06232f;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      clip-path: polygon(22% 0, 100% 0, 100% 100%, 0% 100%);
+      text-align: left;
+    }
+    .auth-info strong { display: block; margin-bottom: 8px; font-size: 16px; letter-spacing: .5px; }
+    .auth-info p { margin: 0; color: #bfe9f2; font-size: 12.5px; line-height: 1.5; }
+    .auth-info .info-testo { display: none; }
+    .auth-info .info-testo.attivo { display: block; }
+
+    .auth-form-side {
+      order: 1;
+      flex: 1;
+      padding: 20px 24px;
+      background: linear-gradient(160deg, #0f5f6b, #0a2e38);
+      overflow: auto;
+    }
+    .auth-card.modo-registrati .auth-info {
+      order: 1;
+      clip-path: polygon(0 0, 78% 0, 100% 100%, 0% 100%);
+    }
+    .auth-card.modo-registrati .auth-form-side { order: 2; }
+
+    .auth-form-side h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: #eafcff;
+    }
+    .auth-form-side p.intro { color: #bfe9f2; font-size: 12px; margin: 0 0 10px; }
+    .auth-form-side label { color: #d7f3f8; }
+    .auth-form-side input,
+    .auth-form-side select {
+      border-color: rgba(255,255,255,.3);
+      color: #06202b;
+      background: #eafcff;
+    }
+    .cambia-modo {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #bfe9f2;
+    }
+    .cambia-modo a { color: #2be7ff; cursor: pointer; text-decoration: underline; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 0 0 14px;
+      border-radius: 12px;
+      padding: 5px;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .auth-tabs button {
+      padding: 8px 5px;
+      color: #eafcff;
+      background: transparent;
+      font-size: 10.5px;
+    }
+
+    .auth-tabs button.active {
+      color: #06202b;
+      background: #ffd23f;
+    }
+
+    .auth-form.hidden { display: none; }
+
+    .auth-submit {
+      width: 100%;
+      margin-top: 7px;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .auth-success {
+      color: #187345 !important;
+      font-weight: 800;
+    }
+
+    .demo-warning {
+      margin-top: 13px;
+      border-radius: 10px;
+      padding: 9px;
+      color: #73531d !important;
+      background: #fff3d6;
+      font-size: 12px;
+    }
+
+    #welcomeScreen, #storeScreen {
+      padding: 26px;
+      color: white;
+    }
+
+    #storeScreen {
+      background: #151b24;
+      isolation: isolate;
+    }
+
+    #welcomeScreen {
+      background: #151b24;
+      isolation: isolate;
+    }
+
+    #sfondoStore,
+    #sfondoWelcome {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #storeScreen::after,
+    #welcomeScreen::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(8, 12, 18, .84), rgba(8, 12, 18, .5)),
+        linear-gradient(0deg, rgba(8, 12, 18, .56), transparent 55%);
+      pointer-events: none;
+    }
+
+    .store-selector {
+      position: relative;
+      z-index: 2;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .store-selector h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 5vw, 52px);
+    }
+
+    .store-selector > p {
+      max-width: 780px;
+      color: #dfe6f4;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .logistics-banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .logistics-banner div {
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 14px;
+      padding: 13px;
+      background: rgba(10, 20, 35, .35);
+    }
+
+    .logistics-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #ffe28a;
+    }
+
+    .store-filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      border-radius: 18px;
+      padding: 16px;
+      color: #1d2735;
+      background: rgba(255, 255, 255, .96);
+    }
+
+    .store-filters label {
+      margin: 0;
+      color: #34404f;
+      font-weight: 800;
+    }
+
+    .store-filters select {
+      border-color: #b5c0d5;
+      color: #171f2b;
+      background: #f7f9fa;
+    }
+
+    #storeResults {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .store-option {
+      border: 2px solid transparent;
+      border-radius: 15px;
+      padding: 14px;
+      color: #1a2233;
+      background: white;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
+    }
+
+    .store-option:hover { border-color: #ffe28a; }
+
+    .store-option.selected {
+      border-color: #ffe06c;
+      background: #fff9dd;
+      box-shadow: 0 0 0 3px rgba(255, 224, 108, .25);
+    }
+
+    .store-option span,
+    .store-option small {
+      display: block;
+      margin-top: 4px;
+    }
+
+    .store-option span { color: #3e4f5a; }
+    .store-option small { color: #6b7580; }
+
+    .store-selection-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    #confirmStore {
+      padding: 14px 22px;
+      font-size: 16px;
+    }
+
+    .integration-note {
+      max-width: 760px;
+      margin: 0;
+      color: #dbe4ef;
+      font-size: 12px;
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .welcome-heading {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .welcome-heading h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 58px);
+      line-height: 1;
+    }
+
+    .welcome-heading p {
+      max-width: 650px;
+      margin: 10px 0 0;
+      color: #dfe6f4;
+      font-size: 17px;
+    }
+
+    #enterStore {
+      padding: 14px 22px;
+      font-size: 16px;
+    }
+
+    .food-gallery {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: 150px;
+      gap: 12px;
+    }
+
+    .food-gallery figure {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, .55);
+      border-radius: 18px;
+      background: #232b38;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, .2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+    }
+
+    .food-gallery figure:nth-child(1),
+    .food-gallery figure:nth-child(7) {
+      grid-column: span 2;
+    }
+
+    .food-gallery figcaption {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      left: 7px;
+      border-radius: 9px;
+      padding: 6px 8px;
+      color: white;
+      background: rgba(8, 14, 24, .72);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .panel {
+      position: fixed;
+      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 16px;
+      background: rgba(13, 18, 24, .9);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .3);
+      backdrop-filter: blur(12px);
+    }
+
+    #header {
+      top: 14px;
+      left: 14px;
+      padding: 12px 16px;
+      max-width: min(430px, calc(100vw - 28px));
+    }
+
+    #header h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #floorBadge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ffd23f;
+      color: #1a1f27;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    #header p {
+      margin: 0;
+      color: #c5d0d9;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .header-actions button,
+    .header-actions a {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .header-actions a {
+      border-radius: 10px;
+      color: #10162a;
+      background: #74a8dc;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .header-actions a:hover { filter: brightness(1.08); }
+
+    #voicePanel {
+      display: none;
+      top: 145px;
+      left: 14px;
+      width: min(410px, calc(100vw - 28px));
+      padding: 15px;
+      z-index: 4;
+    }
+
+    #voicePanel.open { display: block; }
+
+    .voice-heading {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .voice-heading h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    #closeVoice {
+      padding: 4px 8px;
+      color: white;
+      background: #9a3f47;
+      font-size: 18px;
+    }
+
+    #voicePanel p {
+      margin: 8px 0;
+      color: #c8d2d6;
+      font-size: 13px;
+    }
+
+    .voice-controls {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 7px;
+    }
+
+    #microphoneButton {
+      padding: 0;
+      color: white;
+      background: #c94852;
+      font-size: 21px;
+    }
+
+    #microphoneButton.listening {
+      background: #ee3442;
+      animation: pulse 1s infinite;
+    }
+
+    #voiceText {
+      min-width: 0;
+    }
+
+    #voiceStatus {
+      min-height: 20px;
+      border-radius: 9px;
+      padding: 8px;
+      color: #dce4e9 !important;
+      background: rgba(255, 255, 255, .07);
+    }
+
+    @keyframes pulse {
+      50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(238, 52, 66, .18); }
+    }
+
+
+    @keyframes lampeggia { 0%,100%{opacity:1} 50%{opacity:.15} }
+
+
+    #cart {
+      top: 14px;
+      right: 14px;
+      width: min(330px, calc(100vw - 28px));
+      max-height: calc(100vh - 28px);
+      padding: 14px;
+      overflow: auto;
+    }
+
+    #cart h2 {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    #cartItems {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .06);
+      font-size: 13px;
+    }
+
+    .empty {
+      color: #aab4bd;
+      font-size: 13px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #10162a;
+      background: #74a8dc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(1.08); }
+    button:disabled { cursor: not-allowed; filter: grayscale(1); opacity: .55; }
+
+    .remove {
+      padding: 5px 8px;
+      color: white;
+      background: #9a3f47;
+    }
+
+    #checkoutButton { width: 100%; }
+
+    #hint {
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      color: #eaf1f6;
+      font-size: 14px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #productCard {
+      display: none;
+      left: 50%;
+      bottom: 74px;
+      width: min(360px, calc(100vw - 28px));
+      padding: 16px;
+      transform: translateX(-50%);
+    }
+
+    #productCard h2 { margin: 0 0 6px; font-size: 20px; }
+    #productCard p { margin: 4px 0; color: #d2dae0; font-size: 14px; }
+
+    #productCard .price {
+      margin: 10px 0;
+      color: #8fd0f3;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    #productCard .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    #productCard .secondary {
+      color: white;
+      background: #435168;
+    }
+
+    #shelfView {
+      display: none;
+      left: 14px;
+      width: min(520px, calc(100vw - 390px));
+      bottom: 14px;
+      max-height: 30vh;
+      padding: 12px;
+      overflow: auto;
+    }
+
+    #shelfView.open { display: block; }
+
+    .shelf-heading {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #shelfView h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    #closeShelf {
+      min-width: 30px;
+      padding: 4px 8px;
+      color: white;
+      background: #9a3f47;
+      font-size: 18px;
+    }
+
+    #shelfView .shelf-note {
+      margin: 3px 0 12px;
+      color: #b8c2cc;
+      font-size: 12px;
+    }
+
+    #shelfProducts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+    }
+
+    .shelf-product {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: 5px;
+      border-radius: 12px;
+      padding: 10px;
+      color: #152029;
+      background: #eef2f6;
+    }
+
+    .shelf-product strong { font-size: 13px; }
+    .shelf-product span { color: #46525f; font-size: 12px; }
+    .shelf-product button { padding: 7px; font-size: 12px; }
+    .shelf-product.occupato { opacity: .55; }
+
+    #elevatorPanel {
+      display: none;
+      left: 50%;
+      bottom: 74px;
+      width: min(320px, calc(100vw - 28px));
+      padding: 16px;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    #elevatorPanel.open { display: block; }
+    #elevatorPanel h2 { margin: 0 0 10px; font-size: 18px; }
+    #elevatorPanel .piani {
+      display: grid;
+      gap: 8px;
+    }
+    #elevatorPanel .piani button.corrente {
+      background: #435168;
+      color: #cfd6e0;
+      cursor: default;
+    }
+
+    #driveThruPanel {
+      display: none;
+      left: 50%;
+      bottom: 74px;
+      width: min(380px, calc(100vw - 28px));
+      padding: 16px;
+      transform: translateX(-50%);
+    }
+    #driveThruPanel.open { display: block; }
+    #driveThruPanel h2 { margin: 0 0 4px; font-size: 18px; }
+    #driveThruPanel .chip { font-size: 12px; padding: 7px 12px; }
+    #driveThruPanel #ordinaMenu { width: 100%; margin-top: 10px; }
+
+    #bagnoPanel {
+      display: none;
+      left: 50%;
+      bottom: 74px;
+      width: min(350px, calc(100vw - 28px));
+      padding: 16px;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    #bagnoPanel.open { display: block; }
+    #bagnoPanel h2 { margin: 0 0 5px; font-size: 18px; }
+    #bagnoPanel p { margin: 0 0 10px; color: #c5d0d9; font-size: 13px; }
+    .azioni-bagno {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    #scendiAutoBagno { background: #65c4d8; }
+    #entraBagno { background: #ffd23f; }
+
+    .servizio-piano {
+      display: none;
+      left: 50%;
+      bottom: 58px;
+      width: min(295px, calc(100vw - 20px));
+      max-height: 42vh;
+      padding: 10px;
+      transform: translateX(-50%);
+      z-index: 8;
+      overflow-y: auto;
+    }
+    .servizio-piano.open { display: block; }
+    .servizio-piano h2 { margin: 0 0 3px; font-size: 15px; }
+    .servizio-piano p { margin: 4px 0 6px; color: #c5d0d9; font-size: 10px; line-height: 1.3; }
+    .servizio-piano label { display: grid; gap: 3px; margin-top: 5px; color: #eafcff; font-size: 10px; font-weight: 700; }
+    .servizio-piano select {
+      width: 100%;
+      padding: 6px 7px;
+      border: 1px solid #7892a8;
+      border-radius: 7px;
+      background: #f4f8fb;
+      color: #14202a;
+      font: inherit;
+      font-size: 11px;
+    }
+    .servizio-piano .avvia-servizio { width: 100%; margin-top: 7px; padding: 7px; font-size: 11px; }
+    .servizio-stato { min-height: 28px; padding: 5px; border-radius: 7px; background: rgba(255,255,255,.07); }
+    @media (max-width: 600px) {
+      .servizio-piano { left: 8px; bottom: 8px; width: min(260px, calc(100vw - 16px)); transform: none; max-height: 38vh; }
+    }
+    #avviaMercato { background: #e0a542; }
+    #avviaMeccanico { background: #65c4d8; }
+    #avviaBenzina { background: #57c26a; }
+
+    #bagnoInterno {
+      display: none;
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(5, 14, 20, .92);
+    }
+    #bagnoInterno.open { display: flex; }
+    .stanza-bagno {
+      position: relative;
+      width: min(900px, 100%);
+      min-height: min(590px, calc(100vh - 44px));
+      overflow: hidden;
+      border: 8px solid #d5e4e8;
+      border-radius: 24px;
+      background:
+        linear-gradient(rgba(255,255,255,.68), rgba(255,255,255,.68)),
+        repeating-linear-gradient(0deg, transparent 0 69px, #9fc7d0 70px 72px),
+        repeating-linear-gradient(90deg, #d9eef2 0 69px, #9fc7d0 70px 72px);
+      box-shadow: 0 28px 80px rgba(0,0,0,.55);
+    }
+    .stanza-bagno h2 {
+      margin: 0;
+      padding: 14px 20px;
+      color: #fff;
+      background: #2d7180;
+      text-align: center;
+    }
+    .arredi-bagno {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: end;
+      min-height: 420px;
+      padding: 35px;
+    }
+    .arredo-bagno {
+      display: grid;
+      place-items: center;
+      align-content: end;
+      min-height: 300px;
+      color: #18353d;
+      font-weight: 800;
+      text-align: center;
+    }
+    .icona-arredo { font-size: clamp(72px, 11vw, 126px); filter: drop-shadow(0 10px 9px rgba(0,0,0,.18)); }
+    .specchio-bagno {
+      width: 150px;
+      height: 190px;
+      border: 12px solid #e8eef0;
+      border-radius: 75px 75px 18px 18px;
+      background: linear-gradient(135deg, #a9dcf2, #eefaff 48%, #86bfd8 50%, #d9f3ff);
+      box-shadow: 0 8px 18px rgba(0,0,0,.2);
+    }
+    .lavabo-bagno {
+      width: 170px;
+      height: 65px;
+      margin-top: 12px;
+      border-radius: 18px 18px 50px 50px;
+      background: #f8fbfc;
+      box-shadow: inset 0 -12px 0 #c7d7dc, 0 8px 14px rgba(0,0,0,.18);
+    }
+    .accessori-bagno {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 25px;
+      font-size: 58px;
+    }
+    #esciBagnoInterno {
+      display: block;
+      width: min(320px, calc(100% - 40px));
+      margin: 0 auto 22px;
+      background: #ffd23f;
+      font-size: 17px;
+    }
+    @media (max-width: 650px) {
+      .arredi-bagno { grid-template-columns: 1fr; min-height: 0; max-height: 68vh; overflow: auto; }
+      .arredo-bagno { min-height: 180px; }
+      .specchio-bagno { width: 105px; height: 125px; }
+      .icona-arredo { font-size: 72px; }
+    }
+
+    #cinemaPanel {
+      top: 8px;
+      left: 50%;
+      width: min(175px, calc(100vw - 20px));
+      max-height: 34px;
+      padding: 8px 10px;
+      overflow: hidden;
+      transform: translateX(-50%);
+      text-align: center;
+      transition: max-height .25s ease, width .25s ease;
+    }
+    #cinemaPanel.espanso {
+      width: min(255px, calc(100vw - 20px));
+      max-height: min(82vh, 520px);
+      overflow-y: auto;
+    }
+    #cinemaPanel.nascosto-piano { display: none !important; }
+    #cinemaPanel h2 { margin: 0 0 3px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+    #cinemaPanel h2::after { content: " ▾"; color: #ffd23f; }
+    #cinemaPanel.espanso h2::after { content: " ▴"; }
+    #cinemaPanel > *:not(h2) { display: none; }
+    #cinemaPanel.espanso > * { display: block; }
+    #cinemaPanel.espanso .cinema-acquisto { display: grid; }
+    #cinemaPanel > p:first-of-type { display: none; }
+    #cinemaPanel p { margin: 0 0 5px; color: #c5d0d9; font-size: 10px; }
+    #cinemaPanel label {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3px;
+      align-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: left;
+    }
+    #cinemaFilm {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px;
+      padding: 6px 7px;
+      color: #10161b;
+      background: #f4f7fa;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cinema-acquisto {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,.16);
+    }
+    .cinema-acquisto label {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 4px !important;
+      text-align: left;
+    }
+    .cinema-acquisto select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 7px;
+      padding: 5px 6px;
+      color: #10161b;
+      background: #f4f7fa;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    #pagaCinema {
+      grid-column: 1 / -1;
+      width: 100%;
+      padding: 7px;
+      font-size: 11px;
+      background: #ffd23f;
+    }
+    #apriPiattaformaCinema {
+      grid-column: 1 / -1;
+      width: 100%;
+      padding: 7px;
+      font-size: 11px;
+      color: #fff;
+      background: #1769aa;
+    }
+    #statoBigliettoCinema {
+      margin: 5px 0 0 !important;
+      color: #dff8e5 !important;
+      font-size: 9px !important;
+      font-weight: 700;
+    }
+
+    #elevatorFade {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: #05070a;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffd23f;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    #elevatorFade.visibile { opacity: 1; pointer-events: all; }
+
+    #modal {
+      display: none;
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, .62);
+    }
+
+    #modal.open { display: flex; }
+
+    #avatarModal {
+      display: flex;
+      position: fixed;
+      z-index: 7;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, .7);
+    }
+
+    #avatarModal.closed { display: none; }
+
+    #avatarCreator {
+      width: min(760px, 100%);
+      padding: 26px;
+      border-radius: 26px;
+      color: #22304a;
+      background: #eef4ff;
+      box-shadow: 0 0 0 6px #ffd23f, 0 24px 60px rgba(0, 0, 0, .5);
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      align-items: center;
+      max-height: 92vh;
+      overflow: auto;
+    }
+
+    @media (max-width: 640px) {
+      #avatarCreator { grid-template-columns: 1fr; }
+    }
+
+    #avatarCreator h2 { margin-top: 0; color: #22304a; }
+    #avatarCreator p { color: #22304a; opacity: .8; font-size: 13px; margin: 0 0 10px; }
+
+    #anteprimaAvatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      border: 3px dashed #ffd23f;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #dbe8ff, #eaf6ff);
+    }
+
+    #anteprimaAvatar img {
+      display: block;
+      width: 100%;
+      height: 260px;
+      border-radius: 16px;
+      object-fit: cover;
+    }
+
+    .gruppo { margin-bottom: 12px; }
+
+    .gruppo .etichetta {
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: .05em;
+      margin-bottom: 5px;
+      color: #22304a;
+    }
+
+    .scelte {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 3px solid #22304a;
+      background: #fff;
+      font-weight: 700;
+      color: #22304a;
+      font-size: 14px;
+    }
+
+    .chip.sel {
+      background: #ffe680;
+      border-color: #2563eb;
+    }
+
+    .pallino {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #22304a;
+    }
+
+    .pallino.sel { box-shadow: 0 0 0 4px #2563eb; }
+
+    #saveAvatar {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      border-radius: 16px;
+      background: #57c26a;
+      color: #123018;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 0 #2f8e42;
+    }
+
+    #modalContent {
+      width: min(680px, 100%);
+      max-height: 92vh;
+      padding: 22px;
+      overflow: auto;
+    }
+
+    #modalContent h2 { margin-top: 0; }
+
+    .secondary {
+      color: white;
+      background: #435168;
+    }
+
+    .checkout-progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .checkout-progress span {
+      flex: 1;
+      border-radius: 20px;
+      padding: 7px;
+      color: #aebbc4;
+      background: #29323e;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .checkout-progress span.active {
+      color: #101826;
+      background: #74a8dc;
+      font-weight: 800;
+    }
+
+    .checkout-step { display: none; }
+    .checkout-step.active { display: block; }
+
+    #reviewItems {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .review-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .review-row small {
+      display: block;
+      margin-top: 3px;
+      color: #aebbc4;
+    }
+
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .summary-box {
+      margin: 14px 0;
+      border-radius: 12px;
+      padding: 13px;
+      background: rgba(116, 168, 220, .12);
+      line-height: 1.6;
+    }
+
+    .error {
+      color: #ffadb4;
+      font-weight: 700;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      margin: 12px 0;
+      color: #d5dde1;
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid #526259;
+      border-radius: 9px;
+      padding: 11px;
+      color: white;
+      background: #202c25;
+    }
+
+    #mobileControls {
+      display: none;
+      position: fixed;
+      z-index: 3;
+      left: 18px;
+      bottom: 18px;
+      grid-template-columns: repeat(3, 48px);
+      gap: 5px;
+    }
+
+    #mobileControls button {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      color: white;
+      background: rgba(20, 30, 35, .82);
+      font-size: 20px;
+    }
+
+    #mobileControls .up { grid-column: 2; }
+    #mobileControls .left { grid-column: 1; grid-row: 2; }
+    #mobileControls .down { grid-column: 2; grid-row: 2; }
+    #mobileControls .right { grid-column: 3; grid-row: 2; }
+
+    @media (max-width: 800px) {
+      .logistics-banner,
+      .store-filters { grid-template-columns: 1fr; }
+      .food-gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 120px; }
+      .food-gallery figure:nth-child(1),
+      .food-gallery figure:nth-child(7) { grid-column: span 1; }
+      #header {
+        top: 8px;
+        left: 8px;
+        right: auto;
+        width: 43vw;
+        max-width: none;
+        padding: 8px 10px;
+      }
+      #header h1 { font-size: 15px; }
+      #header p { display: none; }
+      .header-actions { gap: 3px; margin-top: 5px; }
+      .header-actions button,
+      .header-actions a { padding: 5px 6px; font-size: 9px; }
+      #voicePanel { top: 70px; width: calc(100vw - 16px); left: 8px; }
+      #cart {
+        top: 8px;
+        right: 8px;
+        width: 46vw;
+        max-height: 26vh;
+        padding: 8px;
+      }
+      #cart h2 { margin-bottom: 4px; font-size: 14px; }
+      #cartItems { max-height: 7vh; margin-bottom: 4px; overflow: auto; }
+      #cart p { margin: 5px 0; font-size: 12px; }
+      #checkoutButton { padding: 7px 5px; font-size: 11px; }
+      #shelfView {
+        left: auto;
+        right: 8px;
+        bottom: 8px;
+        width: 54vw;
+        max-height: 24vh;
+        padding: 8px;
+      }
+      #shelfView h2 { font-size: 13px; }
+      #shelfView .shelf-note { display: none; }
+      #shelfProducts { grid-template-columns: repeat(2, minmax(72px, 1fr)); gap: 4px; }
+      .shelf-product { gap: 3px; padding: 6px; }
+      .shelf-product strong,
+      .shelf-product span { font-size: 9px; }
+      .shelf-product button { padding: 5px 3px; font-size: 9px; }
+      #closeShelf { min-width: 24px; padding: 2px 6px; font-size: 14px; }
+      #productCard {
+        left: auto;
+        right: 8px;
+        bottom: 8px;
+        width: 54vw;
+        padding: 9px;
+        transform: none;
+      }
+      #productCard h2 { font-size: 15px; }
+      #productCard p { font-size: 11px; }
+      #productCard .price { margin: 5px 0; font-size: 17px; }
+      #productCard .actions button { padding: 6px; font-size: 9px; }
+      #mobileControls {
+        display: grid;
+        left: 8px;
+        bottom: 8px;
+        grid-template-columns: repeat(3, 42px);
+        gap: 4px;
+      }
+      #mobileControls button { width: 42px; height: 42px; font-size: 17px; }
+      #hint { display: none; }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      #header {
+        top: 5px;
+        left: 5px;
+        width: 170px;
+        max-height: 30px;
+        padding: 6px 8px;
+        overflow: hidden;
+        transition: max-height .25s ease, width .25s ease;
+      }
+      #header.espanso { width: 245px; max-height: 78vh; overflow-y: auto; }
+      #header h1 { margin: 0; font-size: 12px; }
+      #floorBadge { padding: 1px 5px; font-size: 9px; }
+      #header p { display: none; }
+      #header .header-actions { margin-top: 4px; }
+      #header .header-actions > * { display: none; }
+      #header.espanso p { display: block; font-size: 9px; }
+      #header.espanso .header-actions > * { display: inline-block; padding: 4px 6px; font-size: 9px; }
+
+      #cart {
+        top: 5px;
+        right: 5px;
+        width: 150px;
+        max-height: 30px;
+        padding: 6px 8px;
+        overflow: hidden;
+        transition: max-height .25s ease, width .25s ease;
+      }
+      #cart.espanso { width: 230px; max-height: 78vh; overflow-y: auto; }
+      #cart h2 { margin: 0; font-size: 10px; }
+      #cartItems, #cart p, #cameraButton, #checkoutButton { display: none; }
+      #cart.espanso #cartItems { display: grid; }
+      #cart.espanso p, #cart.espanso #cameraButton, #cart.espanso #checkoutButton { display: block; }
+
+      #cinemaPanel {
+        display: block !important;
+        top: 5px;
+        left: 50%;
+        width: 128px;
+        max-height: 30px;
+        padding: 6px 8px;
+        overflow: hidden;
+        transform: translateX(-50%);
+        transition: max-height .25s ease, width .25s ease;
+      }
+      #cinemaPanel.espanso { width: 240px; max-height: 88vh; overflow-y: auto; }
+      #cinemaPanel > *:not(h2) { display: none; }
+      #cinemaPanel.espanso > * { display: block; }
+      #cinemaPanel.espanso .cinema-acquisto { display: grid; }
+
+      .pulsante-musica, .pulsante-rotazione, .pulsante-libro {
+        right: 5px;
+        padding: 5px 8px;
+        font-size: 9px;
+      }
+      .pulsante-musica { top: 56px; }
+      .pulsante-rotazione { top: 85px; }
+      .pulsante-libro { top: 114px; }
+
+      #mobileControls {
+        left: 5px;
+        bottom: 5px;
+        grid-template-columns: repeat(3, 34px);
+        gap: 3px;
+      }
+      #mobileControls button { width: 34px; height: 34px; font-size: 14px; }
+
+      #elevatorPanel, #driveThruPanel, #bagnoPanel, .servizio-piano {
+        right: 5px;
+        left: auto;
+        bottom: 5px;
+        width: 155px;
+        max-height: 30px;
+        padding: 7px;
+        transform: none;
+        overflow: hidden;
+        transition: max-height .25s ease, width .25s ease;
+      }
+      #elevatorPanel.espanso, #driveThruPanel.espanso, #bagnoPanel.espanso, .servizio-piano.espanso {
+        width: 218px;
+        max-height: 48vh;
+        overflow-y: auto;
+      }
+      .servizio-piano h2, #elevatorPanel h2, #driveThruPanel h2, #bagnoPanel h2 { font-size: 12px; }
+      .servizio-piano p, #driveThruPanel p, #bagnoPanel p { font-size: 9px; }
+      .servizio-piano label, .servizio-piano select, .servizio-piano .avvia-servizio { font-size: 9px; }
+      #shelfView, #productCard {
+        right: 5px;
+        left: auto;
+        bottom: 5px;
+        width: 218px;
+        max-height: 45vh;
+        padding: 7px;
+        transform: none;
+      }
+      #voicePanel { top: 5px; left: 202px; width: 245px; max-height: 72vh; overflow-y: auto; }
+      #hint { display: none; }
+
+      #header h1, #cart h2, #cinemaPanel h2,
+      #elevatorPanel h2, #driveThruPanel h2, #bagnoPanel h2, .servizio-piano h2 {
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #header h1::after, #cart h2::after, #cinemaPanel h2::after,
+      #elevatorPanel h2::after, #driveThruPanel h2::after, #bagnoPanel h2::after, .servizio-piano h2::after {
+        content: " ▾";
+        color: #ffd23f;
+      }
+      #header.espanso h1::after, #cart.espanso h2::after, #cinemaPanel.espanso h2::after,
+      #elevatorPanel.espanso h2::after, #driveThruPanel.espanso h2::after,
+      #bagnoPanel.espanso h2::after, .servizio-piano.espanso h2::after { content: " ▴"; }
+    }
+  </style>
+<script>try{if(localStorage.getItem('misteri_aperta5')!=='1')location.replace('../../index.html#5')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🅿️</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}#anteprimaAvatar svg{width:100%;height:auto;max-height:46vh}#productPrice:empty{display:none}.voice-controls{grid-template-columns:1fr auto!important}#rotateScreen{z-index:9!important}.entry-screen{padding-bottom:80px}@media(max-width:900px) and (orientation:portrait){#rotateScreen{top:130px!important}#tornaLibro{bottom:135px!important}body:has(.entry-screen:not(.hidden)) #tornaLibro{bottom:12px!important}}body:has(#voicePanel.open) #rotateScreen{display:none}@media(max-height:520px){#tornaLibro{bottom:auto!important;top:45%!important}}</style>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+  <button id="rotateScreen" class="pulsante-rotazione" type="button">📱 Gira schermo</button>
+
+  <section id="storeScreen" class="entry-screen">
+    <div class="store-selector">
+      <h1>Scegli zona e parcheggio</h1>
+      <p>
+        Scegli la zona e il tipo di parcheggio, poi entra e guida fino al tuo posto preferito.
+      </p>
+      <div class="logistics-banner">
+        <div><strong>1. Scegli</strong>La zona e il tipo di parcheggio.</div>
+        <div><strong>2. Entra</strong>Guida fino al posto libero che preferisci.</div>
+        <div><strong>3. Esplora</strong>Sei piani con bar, officina, cinema e sala giochi.</div>
+      </div>
+      <div class="store-filters">
+        <label>
+          Zona
+          <select id="serviceArea"></select>
+        </label>
+        <label>
+          Parcheggio
+          <select id="storeChain">
+            <option value="">Tutti i parcheggi</option>
+          </select>
+        </label>
+        <label>
+          Tipo di parcheggio
+          <select id="storeType">
+            <option value="">Tutti i tipi</option>
+            <option value="Multipiano">Multipiano</option>
+            <option value="Sotterraneo">Sotterraneo</option>
+            <option value="Scoperto">Scoperto</option>
+            <option value="Custodito">Custodito</option>
+          </select>
+        </label>
+      </div>
+      <div id="storeResults" aria-live="polite"></div>
+      <div class="store-selection-actions">
+        <button id="confirmStore" disabled>Continua con il parcheggio scelto</button>
+        <p class="integration-note">
+          Zone e parcheggi sono inventati: è un gioco, non si paga e non si prenota niente di vero.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="welcomeScreen" class="entry-screen hidden">
+    <div class="welcome-content">
+      <div class="welcome-heading">
+        <div>
+          <h1 id="welcomeTitle">Eccoci a Sottopassaggio</h1>
+          <p id="welcomeStore">Sali in auto, gira tra i piani e scegli con calma il posto che preferisci.</p>
+        </div>
+        <button id="enterStore">Entra nel parcheggio 3D</button>
+      </div>
+      <div class="food-gallery">
+        <figure>🚗<figcaption>La tua auto</figcaption></figure>
+        <figure>🅿️<figcaption>Posti liberi</figcaption></figure>
+        <figure>🛗<figcaption>Ascensore auto</figcaption></figure>
+        <figure>⚡<figcaption>Colonnine elettriche</figcaption></figure>
+        <figure>♿<figcaption>Posti disabili</figcaption></figure>
+        <figure>🚧<figcaption>Sbarra d'uscita</figcaption></figure>
+        <figure>🎫<figcaption>Prenotazione</figcaption></figure>
+        <figure>🎬<figcaption>Cinema</figcaption></figure>
+        <figure>🏢<figcaption>Più piani</figcaption></figure>
+        <figure>🌙<figcaption>Aperto 24/24</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="header" class="panel">
+    <h1>Sottopassaggio <span id="floorBadge">Piano Terra</span></h1>
+    <p id="activeStoreLabel">Seleziona zona e parcheggio per iniziare.</p>
+    <p>⭐ Punti premio: <strong id="bonusManovre">0</strong></p>
+    <div class="header-actions">
+      <button id="changeStore">Cambia parcheggio</button>
+      <button id="editAvatar">Crea il tuo autista</button>
+      <button id="openVoice">🔎 Trova un posto</button>
+    </div>
+  </section>
+
+  <section id="voicePanel" class="panel" aria-live="polite">
+    <div class="voice-heading">
+      <h2>Trova un posto</h2>
+      <button id="closeVoice" aria-label="Chiudi assistente">×</button>
+    </div>
+    <p>Scrivi, per esempio: “Trova un posto coperto” oppure “Cerco un posto vicino all'ingresso”.</p>
+    <div class="voice-controls">
+      <input id="voiceText" type="text" placeholder="Scrivi qui cosa cerchi">
+      <button id="sendVoiceText">Cerca</button>
+    </div>
+    <p id="voiceStatus">Scrivi che posto cerchi e premi Cerca.</p>
+  </section>
+
+  <aside id="cart" class="panel">
+    <h2><span>Le mie prenotazioni</span><span id="cartCount">0</span></h2>
+    <div id="cartItems"><div class="empty">Nessun posto prenotato.</div></div>
+    <button id="checkoutButton" disabled>Fai il biglietto e preparati a uscire</button>
+  </aside>
+
+  <section id="productCard" class="panel" aria-live="polite">
+    <h2 id="productName"></h2>
+    <p id="productDepartment"></p>
+    <p id="productDescription"></p>
+    <div id="productPrice" class="price"></div>
+    <div class="actions">
+      <button id="addButton">Prenota questo posto</button>
+      <button id="closeProduct" class="secondary">Continua il giro</button>
+    </div>
+  </section>
+
+  <section id="shelfView" class="panel" aria-live="polite">
+    <div class="shelf-heading">
+      <h2 id="shelfTitle"></h2>
+      <button id="closeShelf" aria-label="Chiudi elenco posti">×</button>
+    </div>
+    <p class="shelf-note">Posti liberi in questa zona, aggiornati in tempo reale.</p>
+    <div id="shelfProducts"></div>
+  </section>
+
+  <section id="elevatorPanel" class="panel" aria-live="polite">
+    <h2>🛗 Ascensore auto</h2>
+    <p style="margin:0 0 10px;color:#c5d0d9;font-size:13px;">Scegli il piano da raggiungere</p>
+    <div class="piani" id="elevatorPiani"></div>
+  </section>
+
+  <section id="driveThruPanel" class="panel" aria-live="polite">
+    <h2>🍔 Panini al Volo</h2>
+    <p style="margin:0 0 10px;color:#c5d0d9;font-size:13px;">La cameriera aspetta il tuo ordine: scegli panino e bibita da mangiare in auto</p>
+    <div class="gruppo"><div class="etichetta" style="color:#eafcff;">PANINO</div><div class="scelte" id="menuPanini"></div></div>
+    <div class="gruppo"><div class="etichetta" style="color:#eafcff;">BIBITA</div><div class="scelte" id="menuBibite"></div></div>
+    <button id="ordinaMenu" disabled>Ordina</button>
+  </section>
+
+  <section id="bagnoPanel" class="panel" aria-live="polite">
+    <h2>🚻 Area bagno</h2>
+    <p id="statoBagno">Ferma l’auto e fai scendere l’autista.</p>
+    <div class="azioni-bagno">
+      <button id="scendiAutoBagno" type="button">1. Scendi dalla macchina</button>
+      <button id="entraBagno" type="button" disabled>2. Entra in bagno</button>
+    </div>
+  </section>
+
+  <section id="marketPanel" class="panel servizio-piano" aria-live="polite">
+    <h2>🛍️ Mercato delle Pulci</h2>
+    <p id="statoMercato" class="servizio-stato">Scegli cosa prendere: l'autista scenderà e porterà i sacchetti in macchina.</p>
+    <label for="prodottoMercato">Articolo
+      <select id="prodottoMercato">
+        <option value="8.00">Libri usati</option>
+        <option value="12.00">Dischi in vinile</option>
+        <option value="18.00">Lampada vintage</option>
+        <option value="7.50">Giocattoli</option>
+        <option value="15.00">Oggetti per la casa</option>
+      </select>
+    </label>
+    <button id="avviaMercato" class="avvia-servizio" type="button">Scendi e fai il giro del mercato</button>
+  </section>
+
+  <section id="mechanicPanel" class="panel servizio-piano" aria-live="polite">
+    <h2>🔧 Autosalone Mimmo</h2>
+    <p id="statoMeccanico" class="servizio-stato">Scegli il lavoro dalla tendina. Mimmo porterà l'auto sul ponte e farà il controllo.</p>
+    <label for="lavoroMeccanico">Lavoro da eseguire
+      <select id="lavoroMeccanico">
+        <option value="completo">Tagliando completo</option>
+        <option value="ruote">Cambio delle ruote</option>
+        <option value="olio">Cambio dell'olio</option>
+        <option value="filtri">Cambio dei filtri</option>
+        <option value="tergivetro">Acqua tergivetro</option>
+        <option value="controllo">Controllo e riparazione</option>
+      </select>
+    </label>
+    <button id="avviaMeccanico" class="avvia-servizio" type="button">Scendi e consegna l'auto</button>
+  </section>
+
+  <section id="fuelPanel" class="panel servizio-piano" aria-live="polite">
+    <h2>⛽ Benzinaio Gino</h2>
+    <p id="statoBenzina" class="servizio-stato">Rimani in macchina: Gino verrà al finestrino e farà rifornimento.</p>
+    <label for="quantitaBenzina">Rifornimento
+      <select id="quantitaBenzina">
+        <option value="20">20 litri</option>
+        <option value="40">40 litri</option>
+        <option value="60">Pieno, 60 litri</option>
+      </select>
+    </label>
+    <button id="avviaBenzina" class="avvia-servizio" type="button">Chiama Gino</button>
+  </section>
+
+  <section id="barPanel" class="panel servizio-piano" aria-live="polite">
+    <h2>☕ Bar Terzo Piano</h2>
+    <p id="statoBar" class="servizio-stato">Scendi dall'auto, raggiungi il bancone e ordina.</p>
+    <label for="ordineBar">Cosa ordini
+      <select id="ordineBar">
+        <option value="1.30">Caffè</option>
+        <option value="2.50">Cappuccino</option>
+        <option value="3.50">Cappuccino e brioche</option>
+        <option value="4.50">Succo e panino</option>
+      </select>
+    </label>
+    <button id="avviaBar" class="avvia-servizio" type="button">Scendi e vai al bancone</button>
+  </section>
+
+  <section id="restaurantPanel" class="panel servizio-piano" aria-live="polite">
+    <h2>🍽️ Ristorante del Terzo</h2>
+    <p id="statoRistorante" class="servizio-stato">Scendi, siediti al tavolo e attendi la cameriera.</p>
+    <label for="ordineRistorante">Pranzo
+      <select id="ordineRistorante">
+        <option value="14">Primo, acqua e caffè</option>
+        <option value="18">Secondo con contorno</option>
+        <option value="24">Menu completo</option>
+        <option value="12">Menu vegetariano</option>
+      </select>
+    </label>
+    <button id="avviaRistorante" class="avvia-servizio" type="button">Scendi e siediti</button>
+  </section>
+
+  <section id="gamePanel" class="panel servizio-piano" aria-live="polite">
+    <h2>🎮 Sala Giochi GAME</h2>
+    <p id="statoGame" class="servizio-stato">Auto parcheggiata in G1, G2 o G3: ora puoi scendere e aprire la porta GAME.</p>
+    <button id="avviaGame" class="avvia-servizio" type="button">Scendi ed entra in GAME</button>
+  </section>
+
+  <section id="supermercatoPanel" class="panel servizio-piano" aria-live="polite">
+    <h2>🛒 Supermercato Carrello Pieno</h2>
+    <p id="statoSupermercato" class="servizio-stato">Auto parcheggiata in SP1, SP2 o SP3: ora puoi scendere e raggiungere l'entrata.</p>
+    <button id="avviaSupermercato" class="avvia-servizio" type="button">Scendi ed entra nel supermercato</button>
+  </section>
+
+  <section id="bagnoInterno" aria-modal="true" role="dialog" aria-labelledby="titoloBagnoInterno">
+    <div class="stanza-bagno">
+      <h2 id="titoloBagnoInterno">🚻 Interno del bagno</h2>
+      <div class="arredi-bagno">
+        <div class="arredo-bagno">
+          <div class="specchio-bagno" aria-label="Specchio"></div>
+          <div class="lavabo-bagno" aria-label="Lavabo"></div>
+          <span>Specchio e lavabo</span>
+        </div>
+        <div class="arredo-bagno">
+          <div class="icona-arredo" aria-hidden="true">🚽</div>
+          <span>WC</span>
+        </div>
+        <div class="arredo-bagno">
+          <div class="accessori-bagno" aria-hidden="true"><span>🧼</span><span>🧻</span></div>
+          <div class="icona-arredo" aria-hidden="true">🖐️</div>
+          <span>Sapone, carta e asciugamani</span>
+        </div>
+      </div>
+      <button id="esciBagnoInterno" type="button">Esci dal bagno</button>
+    </div>
+  </section>
+
+  <section id="cinemaPanel" class="panel" aria-live="polite">
+    <h2>🎬 Cinema drive-in</h2>
+    <p>Scegli il film da proiettare sullo schermo a destra</p>
+    <label for="cinemaFilm">
+      Film
+      <select id="cinemaFilm">
+        <option value="citta">La città delle luci</option>
+        <option value="stelle">Il regno delle stelle</option>
+        <option value="oceano">Missione Oceano</option>
+      </select>
+    </label>
+    <div class="cinema-acquisto">
+      <label for="numeroBigliettiCinema">
+        Quanti siete?
+        <select id="numeroBigliettiCinema">
+          <option value="1">1 biglietto</option>
+          <option value="2">2 biglietti</option>
+          <option value="3">3 biglietti</option>
+          <option value="4">4 biglietti</option>
+        </select>
+      </label>
+      <button id="pagaCinema" type="button">🎟️ Prendi i biglietti</button>
+    </div>
+    <p id="statoBigliettoCinema">Scegli il film, prendi i biglietti e guarda lo schermo.</p>
+  </section>
+
+  <div id="hint" class="panel">Tieni premuto il mouse sul pavimento per guidare</div>
+
+  <div id="mobileControls" aria-label="Controlli di guida">
+    <button class="up" data-key="arrowup">▲</button>
+    <button class="left" data-key="arrowleft">◀</button>
+    <button class="down" data-key="arrowdown">▼</button>
+    <button class="right" data-key="arrowright">▶</button>
+  </div>
+
+  <div id="elevatorFade"><span id="elevatorFadeTesto">Cambio piano…</span></div>
+
+  <div id="avatarModal">
+    <section id="avatarCreator">
+      <div id="anteprimaAvatar">
+      </div>
+      <div>
+        <h2>👤 Crea il tuo autista</h2>
+        <p>Scegli chi guiderà l'auto fino al posto: personalizza il tuo autista.</p>
+        <div class="gruppo">
+          <div class="etichetta">CHI SEI?</div>
+          <div class="scelte" id="scelta-genere">
+            <button data-gender="donna" class="chip sel">👩 Donna</button>
+            <button data-gender="uomo" class="chip">👨 Uomo</button>
+          </div>
+        </div>
+        <div class="gruppo">
+          <div class="etichetta">PELLE</div>
+          <div class="scelte" id="scelta-pelle"></div>
+        </div>
+        <div class="gruppo">
+          <div class="etichetta">CAPELLI</div>
+          <div class="scelte" id="scelta-capelli"></div>
+        </div>
+        <div class="gruppo">
+          <div class="etichetta">MAGLIA</div>
+          <div class="scelte" id="scelta-vestito"></div>
+        </div>
+        <div class="gruppo">
+          <div class="etichetta">COLORE AUTO</div>
+          <div class="scelte" id="scelta-auto"></div>
+        </div>
+        <button id="saveAvatar">PARTI ALLA GUIDA 🚗</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal">
+    <section id="modalContent" class="panel">
+      <div class="checkout-progress">
+        <span data-progress="1" class="active">1. Controllo</span>
+        <span data-progress="2">2. Ingresso e uscita</span>
+        <span data-progress="3">3. Biglietto</span>
+      </div>
+
+      <div id="reviewStep" class="checkout-step active">
+        <h2>Controlla le tue prenotazioni</h2>
+        <p>Puoi togliere un posto e liberarlo per altri.</p>
+        <div id="reviewItems"></div>
+        <div class="step-actions">
+          <button id="proceedDelivery">Continua</button>
+          <button class="closeCheckout secondary">Torna al parcheggio</button>
+        </div>
+      </div>
+
+      <div id="deliveryStep" class="checkout-step">
+        <h2>Ingresso e uscita</h2>
+        <label>
+          Targa inventata
+          <input id="address" maxlength="10" autocomplete="off" placeholder="Es. GIOCO7" style="text-transform:uppercase">
+        </label>
+        <label>
+          Giorno
+          <select id="deliveryDate"></select>
+        </label>
+        <label>
+          Durata della sosta
+          <select id="deliveryTime">
+            <option value="1">1 ora</option>
+            <option value="2">2 ore</option>
+            <option value="4">4 ore</option>
+            <option value="8">Giornata intera (8 ore)</option>
+          </select>
+        </label>
+        <p id="deliveryError" class="error"></p>
+        <div class="step-actions">
+          <button id="proceedPayment">Crea il biglietto d'uscita</button>
+          <button data-back="1" class="secondary">Indietro</button>
+          <button class="closeCheckout secondary">Annulla</button>
+        </div>
+      </div>
+
+      <div id="successStep" class="checkout-step">
+        <h2>Buon viaggio!</h2>
+        <div id="orderMessage" class="summary-box"></div>
+        <button class="closeCheckout">Chiudi</button>
+        <button id="restartApp" class="secondary">Torna all'inizio</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("renderCanvas");
+    const engine = new BABYLON.Engine(canvas, true, {
+      preserveDrawingBuffer: true,
+      stencil: true,
+      antialias: true
+    });
+    const visualeTelefono = window.matchMedia("(max-width: 900px), (max-height: 520px)").matches;
+    engine.setHardwareScalingLevel(
+      visualeTelefono ? 1 : Math.max(1, Math.min(1.35, window.devicePixelRatio / 1.5))
+    );
+    const scene = new BABYLON.Scene(engine);
+    scene.clearColor = new BABYLON.Color4(.58, .6, .64, 1);
+    scene.ambientColor = new BABYLON.Color3(.3, .31, .33);
+    scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
+    scene.imageProcessingConfiguration.toneMappingEnabled = true;
+    scene.imageProcessingConfiguration.toneMappingType =
+      BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+    scene.imageProcessingConfiguration.exposure = 1.22;
+    scene.imageProcessingConfiguration.contrast = 1.1;
+
+    const rendering = new BABYLON.DefaultRenderingPipeline("cinema", true, scene, []);
+    rendering.fxaaEnabled = true;
+    rendering.samples = 4;
+    rendering.bloomEnabled = true;
+    rendering.bloomThreshold = .96;
+    rendering.bloomWeight = .05;
+    rendering.bloomKernel = 24;
+
+    const isLandscapeMobile = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+    const isMobileView = window.matchMedia("(max-width: 800px)").matches || isLandscapeMobile;
+    const tendine = [
+      ["header", "#header h1"],
+      ["cart", "#cart h2"],
+      ["cinemaPanel", "#cinemaPanel h2"],
+      ["elevatorPanel", "#elevatorPanel h2"],
+      ["driveThruPanel", "#driveThruPanel h2"],
+      ["bagnoPanel", "#bagnoPanel h2"],
+      ["marketPanel", "#marketPanel h2"],
+      ["mechanicPanel", "#mechanicPanel h2"],
+      ["fuelPanel", "#fuelPanel h2"],
+      ["barPanel", "#barPanel h2"],
+      ["restaurantPanel", "#restaurantPanel h2"],
+      ["gamePanel", "#gamePanel h2"],
+      ["supermercatoPanel", "#supermercatoPanel h2"]
+    ];
+    tendine.forEach(([id, titolo]) => {
+      const pannello = document.getElementById(id);
+      const comando = document.querySelector(titolo);
+      if (!pannello || !comando) return;
+      comando.setAttribute("role", "button");
+      comando.setAttribute("tabindex", "0");
+      comando.setAttribute("aria-expanded", "false");
+      const cambia = event => {
+        event.stopPropagation();
+        const apri = !pannello.classList.contains("espanso");
+        tendine.forEach(([altroId]) => {
+          const altro = document.getElementById(altroId);
+          if (altro && altro !== pannello) altro.classList.remove("espanso");
+        });
+        pannello.classList.toggle("espanso", apri);
+        comando.setAttribute("aria-expanded", String(apri));
+      };
+      comando.addEventListener("click", cambia);
+      comando.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          cambia(event);
+        }
+      });
+    });
+    const camera = new BABYLON.ArcRotateCamera(
+      "camera",
+      -Math.PI / 2,
+      1.05,
+      isLandscapeMobile ? 9.5 : (isMobileView ? 15 : 9.4),
+      new BABYLON.Vector3(0, 1.2, 8),
+      scene
+    );
+    camera.lowerRadiusLimit = isMobileView ? 7 : 6.2;
+    camera.upperRadiusLimit = isLandscapeMobile ? 13 : (isMobileView ? 22 : 16);
+    camera.lowerBetaLimit = 0.65;
+    camera.upperBetaLimit = 1.38;
+    camera.attachControl(canvas, true);
+    camera.inputs.attached.pointers.buttons = [1, 2];
+    rendering.addCamera(camera);
+
+    const light = new BABYLON.HemisphericLight("luce ambiente", new BABYLON.Vector3(0, 1, 0), scene);
+    light.intensity = .92;
+    light.groundColor = new BABYLON.Color3(.28, .29, .3);
+    const sun = new BABYLON.DirectionalLight("sole", new BABYLON.Vector3(-.7, -1.6, .55), scene);
+    sun.position = new BABYLON.Vector3(8, 12, -8);
+    sun.intensity = .72;
+    const shadows = new BABYLON.ShadowGenerator(2048, sun);
+    shadows.useBlurExponentialShadowMap = true;
+    shadows.blurKernel = 24;
+    shadows.bias = .0007;
+
+    const material = (name, hex) => {
+      const value = new BABYLON.StandardMaterial(name, scene);
+      value.diffuseColor = BABYLON.Color3.FromHexString(hex);
+      value.specularColor = new BABYLON.Color3(.11, .11, .11);
+      value.specularPower = 64;
+      return value;
+    };
+
+    function box(name, x, y, z, width, height, depth, boxMaterial, parent, pickable = false) {
+      const mesh = BABYLON.MeshBuilder.CreateBox(name, { width, height, depth }, scene);
+      mesh.position.set(x, y, z);
+      mesh.material = boxMaterial;
+      mesh.isPickable = pickable;
+      if (parent) mesh.parent = parent;
+      shadows.addShadowCaster(mesh);
+      mesh.receiveShadows = true;
+      return mesh;
+    }
+
+    function sign(text, x, y, z, rotationY = 0, parent = null, bg = "#1a3d5c") {
+      const plane = BABYLON.MeshBuilder.CreatePlane("cartello " + text, { width: 3.7, height: .7 }, scene);
+      plane.position.set(x, y, z);
+      plane.rotation.y = rotationY;
+      if (parent) plane.parent = parent;
+      const texture = new BABYLON.DynamicTexture("testo " + text + Math.random(), { width: 512, height: 96 }, scene);
+      texture.hasAlpha = true;
+      texture.drawText(text, null, 65, "bold 34px Arial", "white", bg, true);
+      const signMaterial = new BABYLON.StandardMaterial("materiale " + text + Math.random(), scene);
+      signMaterial.diffuseTexture = texture;
+      signMaterial.emissiveColor = new BABYLON.Color3(.2, .26, .32);
+      signMaterial.backFaceCulling = false;
+      plane.material = signMaterial;
+      return plane;
+    }
+
+    const staffaLampadaMat = material("staffa lampada", "#2a2f36");
+    const paralumeLampadaMat = material("paralume lampada", "#3a4048");
+    function creaLampada(piano, node, x, z, y = 3.3) {
+      box("staffa lampada " + piano.id + x + z, x, y + .16, z, .08, .3, .08, staffaLampadaMat, node);
+      const paralume = BABYLON.MeshBuilder.CreateCylinder("paralume " + piano.id + x + z, { diameterTop: .5, diameterBottom: .32, height: .2, tessellation: 16 }, scene);
+      paralume.parent = node;
+      paralume.position.set(x, y, z);
+      paralume.material = paralumeLampadaMat;
+      const bulboMat = material("bulbo lampada " + piano.id + x + z, "#fff6d0");
+      bulboMat.emissiveColor = new BABYLON.Color3(1, .93, .72);
+      bulboMat.disableLighting = true;
+      const bulbo = BABYLON.MeshBuilder.CreateSphere("bulbo " + piano.id + x + z, { diameter: .26 }, scene);
+      bulbo.parent = node;
+      bulbo.position.set(x, y - .13, z);
+      bulbo.material = bulboMat;
+      const luce = new BABYLON.PointLight("luce lampada " + piano.id + x + z, new BABYLON.Vector3(x, y - .2, z), scene);
+      luce.diffuse = new BABYLON.Color3(1, .94, .78);
+      luce.intensity = .3;
+      luce.range = 8;
+      piano.lights.push(luce);
+    }
+
+    /* ================= PIANI DEL PARCHEGGIO ================= */
+    const floors = [];
+    const elevatorPos = { x: 13, z: -9 };
+    const mercatoIngresso = new BABYLON.Vector3(-10.5, 0, 1.5);
+    const mercatoBanco = new BABYLON.Vector3(-13.1, 0, 1.5);
+    const mercatoCassa = new BABYLON.Vector3(-12.5, 0, 4.2);
+    const officinaIngresso = new BABYLON.Vector3(8, 0, 9);
+    const officinaPonte = new BABYLON.Vector3(8, 0, 4);
+    const officinaAttesa = new BABYLON.Vector3(3.8, 0, 7.5);
+    const benzinaIngresso = new BABYLON.Vector3(2.2, 0, -5);
+    const pompaBenzinaPos = new BABYLON.Vector3(4.8, 0, -5);
+    const barIngresso = new BABYLON.Vector3(-10.4, 0, -4);
+    const barBancone = new BABYLON.Vector3(-12.8, 0, -4);
+    const ristoranteIngresso = new BABYLON.Vector3(9.2, 0, 4);
+    const tavoloRistorante = new BABYLON.Vector3(12, 0, 4);
+    const gameIngresso = new BABYLON.Vector3(-11.2, 0, 0);
+    const gamePorta = new BABYLON.Vector3(-14.1, 0, 0);
+    const supermercatoIngresso = new BABYLON.Vector3(10.2, 0, 1);
+    const supermercatoPorta = new BABYLON.Vector3(14.05, 0, 1);
+
+    function creaAsfalto(nomePiano, tinta) {
+      const floorMaterial = material("asfalto " + nomePiano, tinta);
+      const floorTexture = new BABYLON.DynamicTexture("segnaletica " + nomePiano, 1024, scene);
+      const ctx = floorTexture.getContext();
+      ctx.fillStyle = tinta;
+      ctx.fillRect(0, 0, 1024, 1024);
+      ctx.strokeStyle = "rgba(255,255,255,.5)";
+      ctx.lineWidth = 4;
+      for (let x = 0; x < 1024; x += 128) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 1024);
+        ctx.stroke();
+      }
+      floorTexture.update();
+      floorTexture.uScale = 8;
+      floorTexture.vScale = 6;
+      floorMaterial.diffuseTexture = floorTexture;
+      floorMaterial.specularColor = new BABYLON.Color3(.3, .3, .32);
+      floorMaterial.specularPower = 80;
+      return floorMaterial;
+    }
+
+    function costruiscePiano(id, nome, tinta, costruttore) {
+      const node = new BABYLON.TransformNode("piano " + id, scene);
+      const piano = { id, nome, node, areas: [], spots: [], obstacles: [], lights: [], ground: null };
+      floors.push(piano);
+      const floorMat = creaAsfalto(id, tinta);
+      const ground = BABYLON.MeshBuilder.CreateGround("pavimento " + id, { width: 32, height: 24 }, scene);
+      ground.material = floorMat;
+      ground.receiveShadows = true;
+      ground.parent = node;
+      piano.ground = ground;
+      const wallMat = material("pareti " + id, "#3a4048");
+      box("parete nord " + id, 0, .9, -12, 32, 1.8, .3, wallMat, node);
+      box("parete ovest " + id, -16, .9, 0, .3, 1.8, 24, wallMat, node);
+      box("parete est " + id, 16, .9, 0, .3, 1.8, 24, wallMat, node);
+      box("parete sud sx " + id, -10, .9, 12, 12, 1.8, .3, wallMat, node);
+      box("parete sud dx " + id, 10, .9, 12, 12, 1.8, .3, wallMat, node);
+      const pilastroMat = material("pilastri " + id, "#4a5058");
+      [[-6, -2], [6, -2], [-6, 4], [6, 4]].forEach(([x, z]) => {
+        box("pilastro " + id + " " + x + "_" + z, x, .95, z, .7, 2.2, .7, pilastroMat, node);
+      });
+      const luceCentrale = new BABYLON.PointLight("luce " + id, new BABYLON.Vector3(0, 3.4, 0), scene);
+      luceCentrale.diffuse = new BABYLON.Color3(1, .96, .86);
+      luceCentrale.intensity = .5;
+      luceCentrale.range = 20;
+      piano.lights.push(luceCentrale);
+      [-9, 9].forEach(x => {
+        const l = new BABYLON.PointLight("luce corsia " + id + x, new BABYLON.Vector3(x, 3.2, -6), scene);
+        l.diffuse = new BABYLON.Color3(1, .96, .82);
+        l.intensity = .3;
+        l.range = 11;
+        piano.lights.push(l);
+      });
+      sign(nome.toUpperCase(), 0, 2.6, -11.6, 0, node, "#1a3d5c");
+      costruttore(piano, node);
+      setPianoAttivo(floors.length - 1, floors.length === 1);
+      return piano;
+    }
+
+    function setPianoAttivo(indice, attivo) {
+      const piano = floors[indice];
+      piano.node.setEnabled(attivo);
+      piano.lights.forEach(l => l.setEnabled(attivo));
+    }
+
+    const faroFermoMat = material("faro auto ferma", "#fff6d0");
+    faroFermoMat.emissiveColor = new BABYLON.Color3(.85, .8, .55);
+    faroFermoMat.disableLighting = true;
+    const stopFermoMat = material("stop auto ferma", "#c0392b");
+    stopFermoMat.emissiveColor = new BABYLON.Color3(.5, .08, .06);
+    stopFermoMat.disableLighting = true;
+
+    function creaFilaAutoParcheggiate(piano, node, x, z, larghezza, profondita, rotazione = 0, quante = 4) {
+      const coloriAuto = ["#c0392b", "#2e7aa4", "#8a8f96", "#3f6b3a", "#c9a13b", "#5a4a8a"];
+      for (let i = 0; i < quante; i++) {
+        const along = -larghezza / 2 + (larghezza / quante) * (i + .5);
+        const px = rotazione ? x + Math.sin(rotazione) * along : x + along;
+        const pz = rotazione ? z + Math.cos(rotazione) * along : z;
+        const gruppo = new BABYLON.TransformNode("auto parcheggiata " + piano.id + i + x, scene);
+        gruppo.parent = node;
+        gruppo.position.set(px, 0, pz);
+        gruppo.rotation.y = rotazione;
+        const indiceColore = ((i + Math.round(x)) % coloriAuto.length + coloriAuto.length) % coloriAuto.length;
+        const colore = coloriAuto[indiceColore];
+        const corpoMat = material("corpo auto ferma " + piano.id + i + x, colore);
+        const corpo = box("corpo", 0, .42, 0, 1.7, .55, .95, corpoMat, gruppo);
+        const tetto = box("tetto", 0, .82, -.05, 1, .4, .75, corpoMat, gruppo);
+        const vetriMat = material("vetri auto ferma " + piano.id + i + x, "#1c2733");
+        vetriMat.alpha = .75;
+        box("vetri", 0, .82, -.05, 1.02, .32, .77, vetriMat, gruppo);
+        [[-.6, -.35], [-.6, .35], [.6, -.35], [.6, .35]].forEach(([wx, wz], wi) => {
+          const ruota = BABYLON.MeshBuilder.CreateCylinder("ruota ferma " + piano.id + i + x + wi, { diameter: .34, height: .18, tessellation: 14 }, scene);
+          ruota.parent = gruppo;
+          ruota.position.set(wx, .17, wz);
+          ruota.rotation.z = Math.PI / 2;
+          ruota.material = material("gomma ferma " + piano.id + i + x + wi, "#181818");
+        });
+        box("faro ferma sx " + piano.id + i + x, -.5, .32, .46, .14, .08, .04, faroFermoMat, gruppo);
+        box("faro ferma dx " + piano.id + i + x, .5, .32, .46, .14, .08, .04, faroFermoMat, gruppo);
+        box("stop ferma sx " + piano.id + i + x, -.5, .32, -.46, .14, .08, .04, stopFermoMat, gruppo);
+        box("stop ferma dx " + piano.id + i + x, .5, .32, -.46, .14, .08, .04, stopFermoMat, gruppo);
+      }
+      const w = rotazione ? profondita : larghezza;
+      const d = rotazione ? larghezza : profondita;
+      piano.obstacles.push({ x, z, w: w + 1, d: d + 1 });
+      sign("POSTI OCCUPATI", x, 2.1, z, rotazione, node, "#5c2020");
+    }
+
+    /* colori delle aree di sosta */
+    const paletteAree = ["#2e7aa4", "#3f8a5a", "#c9873b", "#8a5ac9"];
+
+    function creaAreaSosta(piano, node, areaDef) {
+      const area = { name: areaDef.name, x: areaDef.x, z: areaDef.z, spots: [] };
+      piano.areas.push(area);
+      areaDef.spots.forEach((s, i) => {
+        const spot = {
+          code: s.code,
+          floorId: piano.id,
+          floorName: piano.nome,
+          area: areaDef.name,
+          description: s.description,
+          price: s.price,
+          x: s.x,
+          z: s.z,
+          rotation: s.rotation || 0,
+          reserved: false,
+          color: areaDef.color
+        };
+        piano.spots.push(spot);
+        area.spots.push(spot);
+        disegnaPosto(piano, node, spot);
+      });
+      sign(areaDef.name.toUpperCase(), areaDef.x, 2.1, areaDef.z, areaDef.rotation || 0, node, "#173a24");
+    }
+
+    function disegnaPosto(piano, node, spot) {
+      const baseMat = material("segnaposto " + piano.id + spot.code, spot.color);
+      baseMat.alpha = .55;
+      const base = BABYLON.MeshBuilder.CreateGround("segnaposto piano " + piano.id + spot.code, { width: 2.2, height: 3.4 }, scene);
+      base.position.set(spot.x, .02, spot.z);
+      base.rotation.y = spot.rotation;
+      base.material = baseMat;
+      base.parent = node;
+      base.isPickable = true;
+      spot.mesh = base;
+      const paloMat = material("palo " + piano.id + spot.code, "#d9d9d9");
+      const palo = BABYLON.MeshBuilder.CreateCylinder("palo posto " + piano.id + spot.code, { diameter: .09, height: 1.3, tessellation: 10 }, scene);
+      palo.parent = node;
+      palo.position.set(spot.x - .85, .65, spot.z - 1.5);
+      palo.material = paloMat;
+      const bandieraMat = material("bandiera " + piano.id + spot.code, "#57c26a");
+      const bandiera = box("bandiera posto " + piano.id + spot.code, spot.x - .68, 1.15, spot.z - 1.5, .32, .22, .02, bandieraMat, node);
+      spot.bandiera = bandiera;
+      spot.bandieraMat = bandieraMat;
+      const label = new BABYLON.DynamicTexture("etichetta posto " + piano.id + spot.code, { width: 256, height: 256 }, scene);
+      label.hasAlpha = true;
+      const labelCtx = label.getContext();
+      labelCtx.clearRect(0, 0, 256, 256);
+      labelCtx.fillStyle = "#12203a";
+      labelCtx.font = "bold 90px Arial";
+      labelCtx.textAlign = "center";
+      labelCtx.textBaseline = "middle";
+      labelCtx.fillText(spot.code, 128, 140);
+      label.update();
+      const cartello = BABYLON.MeshBuilder.CreatePlane("codice posto " + piano.id + spot.code, { width: 1, height: 1 }, scene);
+      cartello.position.set(spot.x, .03, spot.z);
+      cartello.rotation.x = Math.PI / 2;
+      cartello.rotation.z = -spot.rotation;
+      const cartelloMat = new BABYLON.StandardMaterial("mat codice " + piano.id + spot.code, scene);
+      cartelloMat.diffuseTexture = label;
+      cartelloMat.diffuseTexture.hasAlpha = true;
+      cartelloMat.useAlphaFromDiffuseTexture = true;
+      cartelloMat.backFaceCulling = false;
+      cartello.material = cartelloMat;
+      cartello.parent = node;
+      cartello.isPickable = false;
+      base.actionManager = new BABYLON.ActionManager(scene);
+      base.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+        BABYLON.ActionManager.OnPointerOverTrigger,
+        () => { base.renderOutline = true; base.outlineColor = BABYLON.Color3.White(); base.outlineWidth = .05; canvas.style.cursor = "pointer"; }
+      ));
+      base.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+        BABYLON.ActionManager.OnPointerOutTrigger,
+        () => { base.renderOutline = false; canvas.style.cursor = "default"; }
+      ));
+      base.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+        BABYLON.ActionManager.OnPickTrigger,
+        () => mostraPosto(spot, base)
+      ));
+    }
+
+    function aggiornaBandieraPosto(spot) {
+      spot.bandieraMat.diffuseColor = BABYLON.Color3.FromHexString(spot.reserved ? "#c94d4d" : "#57c26a");
+    }
+
+    /* ===== PIANO TERRA ===== */
+    costruiscePiano("T", "Piano Terra", "#b9b5ac", (piano, node) => {
+      creaFilaAutoParcheggiate(piano, node, -9, -2, 9, 1.6, 0, 4);
+      creaAreaSosta(piano, node, {
+        name: "Fronte ingresso", x: -3, z: -6, color: "#2e7aa4",
+        spots: [
+          { code: "P1", x: -6, z: -6, price: 1.5, description: "Posto generale, vicino all'ingresso" },
+          { code: "P2", x: -3, z: -6, price: 1.5, description: "Posto generale, vicino all'ingresso" },
+          { code: "P3", x: 0, z: -6, price: 1.5, description: "Posto generale, vicino all'ingresso" }
+        ]
+      });
+      creaAreaSosta(piano, node, {
+        name: "Posti disabili", x: 7.5, z: -6, color: "#8a5ac9",
+        spots: [
+          { code: "D1", x: 6, z: -6, price: 1.0, description: "Posto per disabili, largo e vicino all'ascensore" },
+          { code: "D2", x: 9, z: -6, price: 1.0, description: "Posto per disabili, largo e vicino all'ascensore" }
+        ]
+      });
+      creaAreaSosta(piano, node, {
+        name: "Colonnine elettriche", x: 7.5, z: 2, color: "#3f8a5a",
+        spots: [
+          { code: "E1", x: 6, z: 2, price: 2.0, description: "Posto con colonnina di ricarica elettrica" },
+          { code: "E2", x: 9, z: 2, price: 2.0, description: "Posto con colonnina di ricarica elettrica" }
+        ]
+      });
+      /* piattaforma di segnalazione ascensore (visiva, la struttura vera è globale) */
+      sign("ASCENSORE AUTO", elevatorPos.x, 2.4, elevatorPos.z - 2.2, 0, node, "#5c4a1a");
+
+      /* cabina e sbarra d'uscita */
+      const cassaMat = material("cassa T", "#1d3a24");
+      box("cassa uscita", 0, .6, 9.6, 2.2, 1.3, 1.6, cassaMat, node);
+      sign("USCITA", 0, 2.6, 9.6, 0, node, "#173a24");
+      const sbarraSupportoMat = material("supporto sbarra", "#c94d4d");
+      box("supporto sbarra", -1.7, .55, 11, .3, 1.1, .3, sbarraSupportoMat, node);
+      const sbarraMat = material("asta sbarra", "#e5e5e5");
+      const sbarra = box("sbarra uscita", -1.7, 1.05, 11.6, .12, .12, 3.2, sbarraMat, node);
+      sbarra.setPivotPoint(new BABYLON.Vector3(1.6, 0, 0));
+      window.sbarraUscita = sbarra;
+
+      /* ===== Area bagno con ingresso sul lato parcheggio ===== */
+      const bagnoMat = material("pareti bagno", "#d9e5e8");
+      const bagnoTettoMat = material("tetto bagno", "#4b6670");
+      box("struttura bagno", -14, 1.5, -8, 3.2, 3, 5, bagnoMat, node);
+      box("tetto bagno", -14, 3.05, -8, 3.5, .18, 5.3, bagnoTettoMat, node);
+      const portaBagnoMat = material("porta bagno", "#2d7180");
+      window.portaBagno = box("porta bagno", -12.35, 1.05, -8, .08, 2.1, 1.15, portaBagnoMat, node);
+      sign("BAGNI 🚻", -12.28, 2.55, -8, -Math.PI / 2, node, "#2d7180");
+      box("pensilina bagno", -11.9, 2.65, -8, .9, .12, 1.8, bagnoTettoMat, node);
+      piano.obstacles.push({ x: -14, z: -8, w: 3.4, d: 5.2 });
+      creaLampada(piano, node, -11.2, -8);
+
+      /* ===== Panini al Volo: corridoio da asporto con la cameriera alla finestra ===== */
+      const burgerRosso = material("chiosco burger rosso", "#c0392b");
+      const burgerGiallo = material("chiosco burger giallo", "#ffd23f");
+      box("chiosco burger corpo", -13.5, .9, 4.5, 2.2, 1.9, 5, burgerRosso, node);
+      box("chiosco burger tetto", -13.5, 2, 4.5, 2.7, .2, 5.5, burgerGiallo, node);
+      box("finestra ordini burger", -12.35, 1.15, 4.5, .15, .7, 1.1, material("finestra burger", "#8fd0f3"), node);
+      sign("PANINI AL VOLO", -13.5, 2.7, 2.6, 0, node, "#c0392b");
+      sign("ORDINA QUI 🍔", -11.2, 1.7, 4.5, Math.PI / 2, node, "#c0392b");
+      const cordoloMat = material("cordolo corsia burger", "#d9c86a");
+      box("cordolo corsia burger", -9.3, .15, 5, .4, .3, 6.2, cordoloMat, node);
+      piano.obstacles.push({ x: -13.5, z: 4.5, w: 2.4, d: 5.2 });
+      piano.obstacles.push({ x: -9.3, z: 5, w: .6, d: 6.4 });
+
+      /* cameriera alla finestra, con il vassoio del pranzo */
+      const signorinaSkin = material("pelle signorina burger", "#e8b98f");
+      const signorinaDivisa = material("divisa signorina burger", "#c0392b");
+      const signorinaCapelli = material("capelli signorina burger", "#3a2a1c");
+      const signorina = new BABYLON.TransformNode("signorina burger", scene);
+      signorina.parent = node;
+      signorina.position.set(-11.9, 0, 4.5);
+      signorina.rotation.y = -Math.PI / 2;
+      const gambeSignorina = box("gambe signorina burger", 0, .5, 0, .4, 1, .3, material("pantaloni signorina burger", "#2b3a4a"), signorina);
+      const bustoSignorina = BABYLON.MeshBuilder.CreateCapsule("busto signorina burger", { height: 1, radius: .27, tessellation: 16 }, scene);
+      bustoSignorina.parent = signorina;
+      bustoSignorina.position.y = 1.15;
+      bustoSignorina.material = signorinaDivisa;
+      const braccioSignorina = BABYLON.MeshBuilder.CreateCapsule("braccio signorina burger", { height: .7, radius: .08, tessellation: 12 }, scene);
+      braccioSignorina.parent = signorina;
+      braccioSignorina.position.set(.28, 1.05, .18);
+      braccioSignorina.rotation.x = -1.15;
+      braccioSignorina.material = signorinaDivisa;
+      const testaSignorina = BABYLON.MeshBuilder.CreateSphere("testa signorina burger", { diameter: .46 }, scene);
+      testaSignorina.parent = signorina;
+      testaSignorina.position.y = 1.85;
+      testaSignorina.material = signorinaSkin;
+      const capelliSignorina = BABYLON.MeshBuilder.CreateSphere("capelli signorina burger", { diameter: .5 }, scene);
+      capelliSignorina.parent = signorina;
+      capelliSignorina.position.set(0, 1.92, -.03);
+      capelliSignorina.scaling.y = .6;
+      capelliSignorina.material = signorinaCapelli;
+      [-.09, .09].forEach(ex => {
+        const occhio = BABYLON.MeshBuilder.CreateSphere("occhio signorina burger " + ex, { diameter: .05 }, scene);
+        occhio.parent = signorina;
+        occhio.position.set(ex, 1.88, .19);
+        occhio.material = material("occhio mat signorina " + ex, "#232323");
+      });
+      box("vassoio signorina burger", .48, 1.0, .3, .3, .04, .22, material("vassoio signorina burger", "#d9d9d9"), signorina);
+
+      /* ===== Cinema drive-in: schermo sulla parete destra, visibile dall'ingresso ===== */
+      const schermoStruttura = material("struttura schermo cinema", "#2a2f36");
+      box("struttura schermo", 14.5, 3.7, -4, .4, 7.4, 13, schermoStruttura, node);
+      const schermoTexture = new BABYLON.DynamicTexture("schermo cinema texture", { width: 512, height: 288 }, scene);
+      const schermoMat = new BABYLON.StandardMaterial("materiale schermo cinema", scene);
+      schermoMat.diffuseTexture = schermoTexture;
+      schermoMat.emissiveColor = new BABYLON.Color3(1, 1, 1);
+      schermoMat.emissiveTexture = schermoTexture;
+      schermoMat.disableLighting = true;
+      schermoMat.backFaceCulling = false;
+      const schermoProiezione = BABYLON.MeshBuilder.CreatePlane("proiezione cinema", { width: 12.2, height: 6.6 }, scene);
+      schermoProiezione.position.set(14.25, 3.9, -4);
+      schermoProiezione.rotation.y = -Math.PI / 2;
+      schermoProiezione.material = schermoMat;
+      schermoProiezione.parent = node;
+      schermoProiezione.isPickable = false;
+      window.schermoCinemaCtx = schermoTexture.getContext();
+      window.schermoCinemaTexture = schermoTexture;
+      [-8.5, -5.5, -2.5, .5].forEach(pz => {
+        const palo = BABYLON.MeshBuilder.CreateCylinder("palo altoparlante " + pz, { diameter: .1, height: .9, tessellation: 10 }, scene);
+        palo.parent = node;
+        palo.position.set(12.7, .45, pz);
+        palo.material = material("palo altoparlante mat " + pz, "#3a4048");
+        box("altoparlante " + pz, 12.7, .85, pz, .18, .18, .3, material("altoparlante mat " + pz, "#1c2733"), node);
+      });
+      sign("CINEMA DRIVE-IN 🎬", 14.2, 7.6, -4, -Math.PI / 2, node, "#1a2035");
+      piano.obstacles.push({ x: 14.5, z: -4, w: .8, d: 13.4 });
+      const biglietteriaMat = material("biglietteria cinema", "#6d2030");
+      box("biglietteria cinema", 12.8, 1, 5.2, 2.8, 2, 2.2, biglietteriaMat, node);
+      box("finestra biglietteria cinema", 11.35, 1.25, 5.2, .08, .7, 1.15, material("vetro biglietteria cinema", "#8fd0f3"), node);
+      sign("BIGLIETTI 🎟", 11.3, 2.35, 5.2, -Math.PI / 2, node, "#6d2030");
+      piano.obstacles.push({ x: 12.8, z: 5.2, w: 3, d: 2.4 });
+      creaAreaSosta(piano, node, {
+        name: "Cinema Drive-in", x: 10.5, z: -4, color: "#e8b93f",
+        spots: [
+          { code: "K1", x: 10.5, z: -8.5, rotation: Math.PI / 2, price: 2.5, description: "Posto frontale rivolto verso lo schermo del cinema" },
+          { code: "K2", x: 10.5, z: -5.5, rotation: Math.PI / 2, price: 2.5, description: "Posto frontale rivolto verso lo schermo del cinema" },
+          { code: "K3", x: 10.5, z: -2.5, rotation: Math.PI / 2, price: 2.5, description: "Posto frontale rivolto verso lo schermo del cinema" },
+          { code: "K4", x: 10.5, z: .5, rotation: Math.PI / 2, price: 2.5, description: "Posto frontale rivolto verso lo schermo del cinema" }
+        ]
+      });
+      creaLampada(piano, node, 8.2, -9);
+      creaLampada(piano, node, 8.2, -4);
+      creaLampada(piano, node, 8.2, 1);
+      creaLampada(piano, node, -11, 3);
+      creaLampada(piano, node, -11, 6.5);
+      creaLampada(piano, node, -2.5, -3);
+      creaLampada(piano, node, 2.5, -3);
+      creaLampada(piano, node, 7.5, -1.5);
+      creaLampada(piano, node, 0, 7);
+      creaLampada(piano, node, 13, -6);
+    });
+
+    /* ===== PRIMO PIANO ===== */
+    costruiscePiano("-1", "Primo Piano", "#8f8f94", (piano, node) => {
+      creaFilaAutoParcheggiate(piano, node, -3, -9.5, 13, 1.4, 0, 5);
+      creaFilaAutoParcheggiate(piano, node, -3, 9.5, 13, 1.4, 0, 5);
+      creaAreaSosta(piano, node, {
+        name: "Ala nord coperta", x: -4.5, z: -7, color: "#2e7aa4",
+        spots: [
+          { code: "N1", x: -9, z: -7, price: 1.2, description: "Posto coperto, ala nord" },
+          { code: "N2", x: -6, z: -7, price: 1.2, description: "Posto coperto, ala nord" },
+          { code: "N3", x: -3, z: -7, price: 1.2, description: "Posto coperto, ala nord" },
+          { code: "N4", x: 0, z: -7, price: 1.2, description: "Posto coperto, ala nord" }
+        ]
+      });
+      creaAreaSosta(piano, node, {
+        name: "Ala sud coperta", x: -4.5, z: 7, color: "#2e7aa4",
+        spots: [
+          { code: "S1", x: -9, z: 7, price: 1.2, description: "Posto coperto, ala sud" },
+          { code: "S2", x: -6, z: 7, price: 1.2, description: "Posto coperto, ala sud" },
+          { code: "S3", x: -3, z: 7, price: 1.2, description: "Posto coperto, ala sud" },
+          { code: "S4", x: 0, z: 7, price: 1.2, description: "Posto coperto, ala sud" }
+        ]
+      });
+      creaAreaSosta(piano, node, {
+        name: "Corsia centrale", x: 8, z: 0, color: "#c9873b",
+        spots: [
+          { code: "C1", x: 8, z: -2.5, price: 1.35, description: "Posto in corsia centrale" },
+          { code: "C2", x: 8, z: 0, price: 1.35, description: "Posto in corsia centrale" },
+          { code: "C3", x: 8, z: 2.5, price: 1.35, description: "Posto in corsia centrale" }
+        ]
+      });
+
+      /* Mercato delle Pulci: negozio visitabile a piedi */
+      const mercatoPareti = material("pareti mercato pulci", "#7b4a2d");
+      const mercatoTetto = material("tetto mercato pulci", "#d29a46");
+      const mercatoBancoMat = material("banchi mercato pulci", "#b66b35");
+      box("mercato parete fondo", -14.7, 1.45, 1.5, .25, 2.9, 8.2, mercatoPareti, node);
+      box("mercato tetto", -13.2, 2.85, 1.5, 3.2, .18, 8.2, mercatoTetto, node);
+      [-1, 1.5, 4].forEach((z, i) => {
+        box("banco mercato " + i, -13.1, .55, z, 2.2, 1.05, 1.1, mercatoBancoMat, node);
+      });
+      sign("MERCATO DELLE PULCI 🛍", -11.2, 2.45, 1.5, Math.PI / 2, node, "#7b4a2d");
+      sign("ENTRATA", -10.75, 1.45, 1.5, Math.PI / 2, node, "#2d6a4f");
+      piano.obstacles.push({ x: -14.6, z: 1.5, w: .7, d: 8.5 });
+      creaLampada(piano, node, -11.3, 1.5);
+      sign("ASCENSORE AUTO", elevatorPos.x, 2.4, elevatorPos.z - 2.2, 0, node, "#5c4a1a");
+      creaLampada(piano, node, -4.5, -7);
+      creaLampada(piano, node, -4.5, 7);
+      creaLampada(piano, node, 8, 0);
+      creaLampada(piano, node, 13, -6);
+    });
+
+    /* ===== SECONDO PIANO ===== */
+    costruiscePiano("-2", "Secondo Piano", "#75767c", (piano, node) => {
+      creaFilaAutoParcheggiate(piano, node, -3, -9.5, 13, 1.4, 0, 5);
+      creaAreaSosta(piano, node, {
+        name: "Abbonati", x: -6, z: 0, color: "#8a5ac9",
+        spots: [
+          { code: "A1", x: -9, z: 0, price: 0.8, description: "Riservato agli abbonati mensili" },
+          { code: "A2", x: -6, z: 0, price: 0.8, description: "Riservato agli abbonati mensili" },
+          { code: "A3", x: -3, z: 0, price: 0.8, description: "Riservato agli abbonati mensili" }
+        ]
+      });
+      creaAreaSosta(piano, node, {
+        name: "Posti tranquilli", x: -6, z: 6, color: "#3f8a5a",
+        spots: [
+          { code: "X1", x: -9, z: 6, price: 0.6, description: "Posto tranquillo, un po' più lontano" },
+          { code: "X2", x: -6, z: 6, price: 0.6, description: "Posto tranquillo, un po' più lontano" },
+          { code: "X3", x: -3, z: 6, price: 0.6, description: "Posto tranquillo, un po' più lontano" }
+        ]
+      });
+
+      /* Autosalone Mimmo: officina con ponte sollevatore */
+      const officinaBlu = material("pareti autosalone mimmo", "#234b68");
+      const officinaMetallo = material("ponte autosalone mimmo", "#d6a52f");
+      box("parete fondo autosalone", 13.9, 1.6, 4, .25, 3.2, 10, officinaBlu, node);
+      box("parete lato autosalone", 9.6, 1.6, -.9, 8.8, 3.2, .25, officinaBlu, node);
+      /* Officina aperta dall'alto: solo travi sottili, così il lavoro resta visibile. */
+      box("trave autosalone nord", 10, 3.15, -.8, 8, .16, .18, officinaBlu, node);
+      box("trave autosalone sud", 10, 3.15, 8.8, 8, .16, .18, officinaBlu, node);
+      box("trave autosalone est", 13.8, 3.15, 4, .18, .16, 9.6, officinaBlu, node);
+      box("trave autosalone ovest", 6.2, 3.15, 4, .18, .16, 9.6, officinaBlu, node);
+      window.ponteOfficinaSx = box("ponte officina sx", 7.25, .13, 4, .32, .22, 4, officinaMetallo, node);
+      window.ponteOfficinaDx = box("ponte officina dx", 8.75, .13, 4, .32, .22, 4, officinaMetallo, node);
+      box("colonna ponte sx", 6.6, 1.5, 4, .35, 3, .45, officinaMetallo, node);
+      box("colonna ponte dx", 9.4, 1.5, 4, .35, 3, .45, officinaMetallo, node);
+      sign("AUTOSALONE MIMMO 🔧", 8, 2.75, -.75, 0, node, "#234b68");
+      sign("ACCETTAZIONE", 8, 1.8, 8.8, 0, node, "#2d6a4f");
+      creaLampada(piano, node, 8, 4);
+
+      /* Pompa di benzina di Gino, aperta e ben visibile. */
+      const pompaMat = material("pompa benzina Gino", "#d93832");
+      const pompaBianco = material("dettagli pompa Gino", "#f2f4f5");
+      box("base pompa Gino", pompaBenzinaPos.x, .18, pompaBenzinaPos.z, 1.25, .35, 1.1, material("base pompa Gino", "#26313a"), node);
+      box("corpo pompa Gino", pompaBenzinaPos.x, 1.05, pompaBenzinaPos.z, .9, 1.55, .7, pompaMat, node);
+      box("schermo pompa Gino", pompaBenzinaPos.x, 1.35, pompaBenzinaPos.z - .36, .58, .38, .03, pompaBianco, node);
+      box("colonnina Gino", 5.8, 1.5, -5, .22, 3, .22, pompaMat, node);
+      box("trave insegna Gino", 3.8, 2.9, -5, 4.2, .18, .22, pompaMat, node);
+      sign("BENZINAIO GINO ⛽", 3.8, 3.45, -5, 0, node, "#a32622");
+      window.tuboBenzinaGino = BABYLON.MeshBuilder.CreateTube(
+        "tubo benzina Gino",
+        { path: [new BABYLON.Vector3(4.45, 1.1, -5), new BABYLON.Vector3(3.8, .55, -5), new BABYLON.Vector3(2.8, .55, -5)], radius: .045, tessellation: 10 },
+        scene
+      );
+      window.tuboBenzinaGino.parent = node;
+      window.tuboBenzinaGino.material = material("gomma tubo benzina Gino", "#171717");
+      window.tuboBenzinaGino.isVisible = false;
+      piano.obstacles.push({ x: pompaBenzinaPos.x, z: pompaBenzinaPos.z, w: 1.5, d: 1.4 });
+      sign("ASCENSORE AUTO", elevatorPos.x, 2.4, elevatorPos.z - 2.2, 0, node, "#5c4a1a");
+      creaLampada(piano, node, -6, -3);
+      creaLampada(piano, node, -6, 3);
+      creaLampada(piano, node, 13, -6);
+    });
+
+    /* ===== TERZO PIANO: BAR E RISTORANTE ===== */
+    costruiscePiano("3", "Terzo Piano", "#928a80", (piano, node) => {
+      creaAreaSosta(piano, node, {
+        name: "Parcheggio Bar", x: -9, z: -4, color: "#c58a46",
+        spots: [
+          { code: "B1", x: -9, z: -7.5, price: 1.1, description: "Posto per il Bar del Terzo Piano" },
+          { code: "B2", x: -9, z: -4, price: 1.1, description: "Posto vicino al bancone del Bar" },
+          { code: "B3", x: -9, z: -.5, price: 1.1, description: "Posto per il Bar del Terzo Piano" }
+        ]
+      });
+      creaAreaSosta(piano, node, {
+        name: "Parcheggio Ristorante", x: 3.5, z: 4, color: "#a84a55",
+        spots: [
+          { code: "R1", x: 3.5, z: .5, price: 1.3, description: "Posto per il Ristorante del Terzo" },
+          { code: "R2", x: 3.5, z: 4, price: 1.3, description: "Posto per pranzare al Ristorante" },
+          { code: "R3", x: 3.5, z: 7.5, price: 1.3, description: "Posto per il Ristorante del Terzo" }
+        ]
+      });
+      const barLegno = material("legno bar terzo piano", "#75462d");
+      const barCrema = material("pareti bar terzo piano", "#d8b77f");
+      box("parete bar", -14.5, 1.45, -4, .25, 2.9, 7.5, barCrema, node);
+      box("bancone bar", -12.8, .65, -4, 1.3, 1.2, 5.4, barLegno, node);
+      box("mensola bar", -14.1, 1.65, -4, .25, .15, 4.8, barLegno, node);
+      sign("BAR TERZO PIANO ☕", -11.25, 2.45, -4, Math.PI / 2, node, "#75462d");
+      sign("ORDINA AL BANCONE", -10.8, 1.55, -4, Math.PI / 2, node, "#2d6a4f");
+      piano.obstacles.push({ x: -14.5, z: -4, w: .6, d: 7.8 });
+      piano.obstacles.push({ x: -12.8, z: -4, w: 1.5, d: 5.7 });
+
+      const ristoranteRosso = material("ristorante rosso", "#8f3035");
+      const tavoloMat = material("tavoli ristorante", "#8a5a35");
+      box("parete ristorante", 14.5, 1.45, 4, .25, 2.9, 9, ristoranteRosso, node);
+      sign("RISTORANTE DEL TERZO 🍽", 11.1, 2.55, .2, 0, node, "#8f3035");
+      [[12, 4], [12, 7], [8.5, 1]].forEach(([x, z], i) => {
+        const tavolo = BABYLON.MeshBuilder.CreateCylinder("tavolo ristorante " + i, { diameter: 1.5, height: .12, tessellation: 20 }, scene);
+        tavolo.parent = node;
+        tavolo.position.set(x, .8, z);
+        tavolo.material = tavoloMat;
+        box("gamba tavolo " + i, x, .4, z, .22, .8, .22, tavoloMat, node);
+        box("sedia tavolo " + i, x - 1.15, .45, z, .65, .85, .65, material("sedia ristorante " + i, "#31475a"), node);
+      });
+      window.piattoRistorante = BABYLON.MeshBuilder.CreateCylinder("piatto pranzo", { diameter: .72, height: .05, tessellation: 24 }, scene);
+      window.piattoRistorante.parent = node;
+      window.piattoRistorante.position.set(tavoloRistorante.x, .9, tavoloRistorante.z);
+      window.piattoRistorante.material = material("piatto pranzo bianco", "#f5f5ef");
+      window.piattoRistorante.isVisible = false;
+      piano.obstacles.push({ x: 14.5, z: 4, w: .6, d: 9.3 });
+      sign("ASCENSORE AUTO", elevatorPos.x, 2.4, elevatorPos.z - 2.2, 0, node, "#5c4a1a");
+      creaLampada(piano, node, -10, -4);
+      creaLampada(piano, node, 9, 4);
+      creaLampada(piano, node, 13, -6);
+    });
+
+    /* ===== QUARTO PIANO: SALA GIOCHI GAME ===== */
+    costruiscePiano("4", "Quarto Piano", "#858b91", (piano, node) => {
+      creaAreaSosta(piano, node, {
+        name: "Parcheggio GAME", x: -9, z: 0, color: "#7e52a8",
+        spots: [
+          { code: "G1", x: -9, z: -3.4, price: 1.2, description: "Posto per la Sala Giochi GAME" },
+          { code: "G2", x: -9, z: 0, price: 1.2, description: "Posto vicino all'entrata GAME" },
+          { code: "G3", x: -9, z: 3.4, price: 1.2, description: "Posto per la Sala Giochi GAME" }
+        ]
+      });
+      const salaViola = material("pareti sala giochi GAME", "#4f2b72");
+      const portaGameMat = material("porta sala giochi GAME", "#161827");
+      box("parete sala giochi nord", -14.5, 1.55, -4.1, 2.6, 3.1, .25, salaViola, node);
+      box("parete sala giochi sud", -14.5, 1.55, 4.1, 2.6, 3.1, .25, salaViola, node);
+      box("parete sala giochi fondo", -15.7, 1.55, 0, .25, 3.1, 8.4, salaViola, node);
+      window.portaSalaGame = box("porta sala giochi GAME", -14.25, 1.25, 0, .18, 2.5, 2, portaGameMat, node);
+      sign("SALA GIOCHI GAME 🎮", -14.05, 3.15, 0, Math.PI / 2, node, "#4f2b72");
+      sign("ENTRA", -13.95, 1.55, -1.45, Math.PI / 2, node, "#218b62");
+      ["#ff3b7a", "#28d7ff", "#ffe04b"].forEach((colore, i) => {
+        const luce = BABYLON.MeshBuilder.CreateSphere("luce sala GAME " + i, { diameter: .28 }, scene);
+        luce.parent = node;
+        luce.position.set(-14, 2.65, -1.1 + i * 1.1);
+        luce.material = material("luce sala GAME mat " + i, colore);
+        luce.material.emissiveColor = BABYLON.Color3.FromHexString(colore);
+      });
+      piano.obstacles.push({ x: -15.4, z: -4.1, w: 2, d: .5 });
+      piano.obstacles.push({ x: -15.4, z: 4.1, w: 2, d: .5 });
+      sign("ASCENSORE AUTO", elevatorPos.x, 2.4, elevatorPos.z - 2.2, 0, node, "#5c4a1a");
+      creaLampada(piano, node, -10, 0);
+      creaLampada(piano, node, 7, 4);
+      creaLampada(piano, node, 13, -6);
+    });
+
+    /* ===== QUINTO PIANO: SUPERMERCATO CARRELLO PIENO ===== */
+    costruiscePiano("5", "Quinto Piano", "#7c838b", (piano, node) => {
+      creaAreaSosta(piano, node, {
+        name: "Parcheggio Supermercato", x: 9, z: 1, color: "#46a96b",
+        spots: [
+          { code: "SP1", x: 9, z: -2.4, price: 1.1, description: "Posto per Carrello Pieno" },
+          { code: "SP2", x: 9, z: 1, price: 1.1, description: "Posto vicino all'entrata del supermercato" },
+          { code: "SP3", x: 9, z: 4.4, price: 1.1, description: "Posto per Carrello Pieno" }
+        ]
+      });
+      const supermercatoVerde = material("pareti supermercato Carrello Pieno", "#267349");
+      const supermercatoGiallo = material("insegna supermercato Carrello Pieno", "#f1c644");
+      box("parete supermercato fondo", 15.5, 1.55, 1, .25, 3.1, 10, supermercatoVerde, node);
+      box("parete supermercato nord", 13.5, 1.55, -4, 4.2, 3.1, .25, supermercatoVerde, node);
+      box("parete supermercato sud", 13.5, 1.55, 6, 4.2, 3.1, .25, supermercatoVerde, node);
+      window.portaSupermercato = box("porta supermercato Carrello Pieno", 14.25, 1.3, 1, .18, 2.6, 2.2, material("vetro porta supermercato", "#8ed5df"), node);
+      sign("CARRELLO PIENO 🛒", 14.05, 3.25, 1, -Math.PI / 2, node, "#267349");
+      sign("SUPERMERCATO • ENTRATA", 11.2, 2.25, 1, -Math.PI / 2, node, "#c89d19");
+      [-1.4, 3.4].forEach((z, i) => {
+        const carrello = box("carrello spesa quinto piano " + i, 12.4, .5, z, 1.1, .12, .7, supermercatoGiallo, node);
+        box("manico carrello quinto " + i, 11.9, .9, z, .08, .75, .72, supermercatoGiallo, node);
+        [.9, -.9].forEach((dx, j) => {
+          const ruota = BABYLON.MeshBuilder.CreateCylinder("ruota carrello " + i + " " + j, { diameter: .22, height: .1, tessellation: 12 }, scene);
+          ruota.parent = node;
+          ruota.position.set(12.4 + dx * .38, .2, z);
+          ruota.rotation.x = Math.PI / 2;
+          ruota.material = material("ruota carrello mat " + i + " " + j, "#20252b");
+        });
+      });
+      piano.obstacles.push({ x: 15.5, z: 1, w: .5, d: 10.2 });
+      piano.obstacles.push({ x: 13.5, z: -4, w: 4.4, d: .5 });
+      piano.obstacles.push({ x: 13.5, z: 6, w: 4.4, d: .5 });
+      sign("ASCENSORE AUTO", elevatorPos.x, 2.4, elevatorPos.z - 2.2, 0, node, "#5c4a1a");
+      creaLampada(piano, node, -7, -4);
+      creaLampada(piano, node, 9, 1);
+      creaLampada(piano, node, 13, -6);
+    });
+
+    const pianoRichiesto = Number(new URLSearchParams(location.search).get("piano"));
+    let currentFloorIndex = Number.isInteger(pianoRichiesto) && pianoRichiesto >= 0 && pianoRichiesto < floors.length
+      ? pianoRichiesto
+      : 0;
+    floors.forEach((piano, indice) => setPianoAttivo(indice, indice === currentFloorIndex));
+    document.getElementById("floorBadge").textContent = floors[currentFloorIndex].nome;
+    function aggiornaVisibilitaCinema() {
+      const cinemaPanel = document.getElementById("cinemaPanel");
+      cinemaPanel.classList.toggle("nascosto-piano", currentFloorIndex !== 0);
+      if (currentFloorIndex !== 0) cinemaPanel.classList.remove("espanso");
+    }
+    aggiornaVisibilitaCinema();
+
+    /* elenco piatto di tutti i posti, indice stabile per il salvataggio */
+    const allSpots = floors.flatMap(p => p.spots);
+
+    /* ===== ASCENSORE (mesh globale, presente su ogni piano) ===== */
+    const piattaformaMat = material("piattaforma ascensore", "#2a2f36");
+    const piattaforma = BABYLON.MeshBuilder.CreateBox("piattaforma ascensore", { width: 3.4, height: .12, depth: 3.4 }, scene);
+    piattaforma.position.set(elevatorPos.x, .06, elevatorPos.z);
+    piattaforma.material = piattaformaMat;
+    piattaforma.receiveShadows = true;
+    const strisceMat = material("strisce ascensore", "#ffd23f");
+    for (let i = -1; i <= 1; i += 2) {
+      box("striscia ascensore " + i, elevatorPos.x + i * 1.5, .13, elevatorPos.z, .3, .02, 3.4, strisceMat, null);
+    }
+    sign("🛗", elevatorPos.x, 2.6, elevatorPos.z + 1.9, 0, null, "#20242c");
+
+    /* ================= AUTO CON AUTISTA VISIBILE ================= */
+    const car = new BABYLON.TransformNode("auto giocatore", scene);
+    car.position.set(0, 0, 3);
+    car.rotation.y = Math.PI;
+
+    const carroMat = material("carrozzeria", "#d1462f");
+    const vetriAutoMat = material("vetri auto", "#1c2733");
+    vetriAutoMat.alpha = .55;
+    vetriAutoMat.backFaceCulling = false;
+    const gommaMat = material("gomme auto", "#161616");
+    const faroMat = material("fari", "#fff6d0");
+    faroMat.emissiveColor = new BABYLON.Color3(.95, .9, .7);
+    faroMat.disableLighting = true;
+    const stopMat = material("stop", "#c0392b");
+    stopMat.emissiveColor = new BABYLON.Color3(.55, .1, .08);
+    stopMat.disableLighting = true;
+
+    const scoccaBassa = box("scocca bassa", 0, .42, 0, 1.7, .5, 3.3, carroMat, car);
+    const cabina = box("cabina", 0, .84, -.1, 1.46, .48, 1.9, carroMat, car);
+    const cofanoAuto = box("cofano apribile", 0, .7, 1.08, 1.5, .09, 1.05, carroMat, car);
+    cofanoAuto.setPivotPoint(new BABYLON.Vector3(0, 0, -.5));
+    const parabrezza = box("parabrezza", 0, .84, .78, 1.44, .44, .06, vetriAutoMat, car);
+    const lunotto = box("lunotto", 0, .84, -1.03, 1.44, .44, .06, vetriAutoMat, car);
+    const finestrinoSx = box("finestrino sx", -.74, .84, -.1, .06, .4, 1.6, vetriAutoMat, car);
+    const finestrinoDx = box("finestrino dx", .74, .84, -.1, .06, .4, 1.6, vetriAutoMat, car);
+
+    const ruoteAuto = [];
+    [[-.82, 1.05], [.82, 1.05], [-.82, -1.05], [.82, -1.05]].forEach(([x, z], i) => {
+      const ruota = BABYLON.MeshBuilder.CreateCylinder("ruota auto " + i, { diameter: .5, height: .3, tessellation: 20 }, scene);
+      ruota.parent = car;
+      ruota.position.set(x, .27, z);
+      ruota.rotation.z = Math.PI / 2;
+      ruota.material = gommaMat;
+      ruoteAuto.push(ruota);
+    });
+
+    box("faro sx", -.62, .45, 1.63, .22, .16, .05, faroMat, car);
+    box("faro dx", .62, .45, 1.63, .22, .16, .05, faroMat, car);
+    [-.62, .62].forEach((x, indice) => {
+      const fascio = new BABYLON.SpotLight(
+        "fascio faro auto " + indice,
+        new BABYLON.Vector3(x, .48, 1.55),
+        new BABYLON.Vector3(0, -.16, 1),
+        Math.PI / 4.5,
+        12,
+        scene
+      );
+      fascio.parent = car;
+      fascio.diffuse = new BABYLON.Color3(1, .93, .72);
+      fascio.specular = new BABYLON.Color3(1, .9, .65);
+      fascio.intensity = 3.2;
+      fascio.range = 12;
+    });
+    box("stop sx", -.62, .45, -1.63, .22, .16, .05, stopMat, car);
+    box("stop dx", .62, .45, -1.63, .22, .16, .05, stopMat, car);
+    shadows.addShadowCaster(scoccaBassa);
+    shadows.addShadowCaster(cabina);
+
+    /* ===== autista seduto, visibile dentro l'abitacolo ===== */
+    const skinMaterial = material("pelle autista", "#d9a878");
+    const hairMaterial = material("capelli autista", "#38271f");
+    const avatarMaterial = material("maglia autista", "#2776b8");
+    const eyeMaterial = material("occhi autista", "#ffffff");
+    const pupilMaterial = material("pupille autista", "#202020");
+    const driver = new BABYLON.TransformNode("autista", scene);
+    driver.parent = car;
+    driver.position.set(-.32, .6, -.05);
+
+    const torso = BABYLON.MeshBuilder.CreateCapsule("busto autista", { height: .72, radius: .22, tessellation: 18 }, scene);
+    torso.parent = driver;
+    torso.rotation.x = Math.PI / 2;
+    torso.position.set(0, .28, 0);
+    torso.material = avatarMaterial;
+
+    const neck = BABYLON.MeshBuilder.CreateCylinder("collo autista", { diameter: .16, height: .12, tessellation: 14 }, scene);
+    neck.parent = driver;
+    neck.position.set(0, .58, 0);
+    neck.material = skinMaterial;
+
+    const head = BABYLON.MeshBuilder.CreateSphere("testa autista", { diameter: .44, segments: 20 }, scene);
+    head.parent = driver;
+    head.position.set(0, .8, 0);
+    head.material = skinMaterial;
+
+    const irisMaterial = material("iride autista", "#5a3a22");
+    [-.09, .09].forEach(x => {
+      const eye = BABYLON.MeshBuilder.CreateSphere("occhio autista " + x, { diameter: .09, segments: 12 }, scene);
+      eye.parent = driver;
+      eye.position.set(x, .82, .19);
+      eye.scaling.z = .5;
+      eye.material = eyeMaterial;
+      const pupil = BABYLON.MeshBuilder.CreateSphere("pupilla autista " + x, { diameter: .04 }, scene);
+      pupil.parent = driver;
+      pupil.position.set(x, .82, .225);
+      pupil.material = pupilMaterial;
+    });
+
+    const hairCap = BABYLON.MeshBuilder.CreateSphere("capelli autista", { diameter: .48, segments: 18 }, scene);
+    hairCap.parent = driver;
+    hairCap.position.set(0, .93, -.03);
+    hairCap.scaling.y = .5;
+    hairCap.material = hairMaterial;
+    const longHair = BABYLON.MeshBuilder.CreateSphere("capelli lunghi autista", { diameter: .4 }, scene);
+    longHair.parent = driver;
+    longHair.position.set(0, .62, -.15);
+    longHair.scaling.set(.9, 1.3, .5);
+    longHair.material = hairMaterial;
+    longHair.isVisible = false;
+
+    const braccioSx = BABYLON.MeshBuilder.CreateCapsule("braccio autista sx", { height: .5, radius: .07, tessellation: 12 }, scene);
+    braccioSx.parent = driver;
+    braccioSx.position.set(-.17, .45, .28);
+    braccioSx.rotation.x = -1.15;
+    braccioSx.material = avatarMaterial;
+    const braccioDx = braccioSx.clone("braccio autista dx");
+    braccioDx.parent = driver;
+    braccioDx.position.x = .17;
+
+    function creaPersonaAPiedi(nome, pelle, vestito, capelli) {
+      const persona = new BABYLON.TransformNode(nome, scene);
+      const gambaSx = BABYLON.MeshBuilder.CreateCapsule(nome + " gamba sx", { height: .8, radius: .09, tessellation: 12 }, scene);
+      gambaSx.parent = persona;
+      gambaSx.position.set(-.13, .42, 0);
+      gambaSx.material = material(nome + " pantaloni", "#263746");
+      const gambaDx = gambaSx.clone(nome + " gamba dx");
+      gambaDx.parent = persona;
+      gambaDx.position.x = .13;
+      const corpo = BABYLON.MeshBuilder.CreateCapsule(nome + " corpo", { height: .9, radius: .25, tessellation: 16 }, scene);
+      corpo.parent = persona;
+      corpo.position.y = 1.12;
+      corpo.material = vestito;
+      const braccia = [];
+      [-.32, .32].forEach((x, indice) => {
+        const braccio = BABYLON.MeshBuilder.CreateCapsule(nome + " braccio " + indice, { height: .7, radius: .075, tessellation: 10 }, scene);
+        braccio.parent = persona;
+        braccio.position.set(x, 1.12, 0);
+        braccio.material = vestito;
+        braccia.push(braccio);
+      });
+      const testa = BABYLON.MeshBuilder.CreateSphere(nome + " testa", { diameter: .46, segments: 16 }, scene);
+      testa.parent = persona;
+      testa.position.y = 1.83;
+      testa.material = pelle;
+      const chioma = BABYLON.MeshBuilder.CreateSphere(nome + " capelli", { diameter: .49, segments: 14 }, scene);
+      chioma.parent = persona;
+      chioma.position.set(0, 1.94, -.03);
+      chioma.scaling.y = .55;
+      chioma.material = capelli;
+      persona.metadata = { gambaSx, gambaDx, braccia };
+      return persona;
+    }
+
+    const autistaAPiedi = creaPersonaAPiedi("autista a piedi", skinMaterial, avatarMaterial, hairMaterial);
+    autistaAPiedi.parent = floors[0].node;
+    autistaAPiedi.setEnabled(false);
+
+    const sacchettiMercatoPersona = new BABYLON.TransformNode("sacchetti mercato persona", scene);
+    sacchettiMercatoPersona.parent = autistaAPiedi;
+    box("sacchetto mercato persona sx", -.42, .75, .05, .28, .46, .22, material("sacchetto mercato giallo", "#e4b64f"), sacchettiMercatoPersona);
+    box("sacchetto mercato persona dx", .42, .75, .05, .28, .46, .22, material("sacchetto mercato verde", "#4e9a6f"), sacchettiMercatoPersona);
+    sacchettiMercatoPersona.setEnabled(false);
+
+    const sacchettiMercatoAuto = new BABYLON.TransformNode("sacchetti mercato in auto", scene);
+    sacchettiMercatoAuto.parent = car;
+    box("sacchetto mercato auto sx", -.28, .73, -1.12, .28, .42, .25, material("borsa auto gialla", "#e4b64f"), sacchettiMercatoAuto);
+    box("sacchetto mercato auto dx", .28, .73, -1.12, .28, .42, .25, material("borsa auto verde", "#4e9a6f"), sacchettiMercatoAuto);
+    sacchettiMercatoAuto.setEnabled(false);
+
+    const meccanicoPelle = material("pelle meccanico mimmo", "#c98f68");
+    const meccanicoTuta = material("tuta meccanico mimmo", "#24557a");
+    const meccanicoCapelli = material("capelli meccanico mimmo", "#2d211b");
+    const meccanicoMimmo = creaPersonaAPiedi("meccanico Mimmo", meccanicoPelle, meccanicoTuta, meccanicoCapelli);
+    meccanicoMimmo.parent = floors[2].node;
+    meccanicoMimmo.position.set(12, 0, 4);
+    meccanicoMimmo.rotation.y = -Math.PI / 2;
+    const tanicaOlioMat = material("tanica olio", "#c43b32");
+    const tanicaAcquaMat = material("tanica acqua tergivetro", "#2f9bd1");
+    const tanicaOlio = box("tanica olio Mimmo", .38, .7, .12, .25, .38, .2, tanicaOlioMat, meccanicoMimmo);
+    tanicaOlio.isVisible = false;
+    const filtroRicambio = BABYLON.MeshBuilder.CreateCylinder("filtro ricambio Mimmo", { diameter: .25, height: .32, tessellation: 14 }, scene);
+    filtroRicambio.parent = meccanicoMimmo;
+    filtroRicambio.position.set(-.38, .72, .12);
+    filtroRicambio.rotation.z = Math.PI / 2;
+    filtroRicambio.material = material("filtro ricambio", "#e7e8ea");
+    filtroRicambio.isVisible = false;
+
+    const ginoPelle = material("pelle benzinaio Gino", "#d3a078");
+    const ginoDivisa = material("divisa benzinaio Gino", "#2d8a4f");
+    const ginoCapelli = material("capelli benzinaio Gino", "#4a3528");
+    const benzinaioGino = creaPersonaAPiedi("benzinaio Gino", ginoPelle, ginoDivisa, ginoCapelli);
+    benzinaioGino.parent = floors[2].node;
+    benzinaioGino.position.set(5.8, 0, -5);
+    benzinaioGino.rotation.y = -Math.PI / 2;
+
+    const barista = creaPersonaAPiedi(
+      "barista terzo piano",
+      material("pelle barista terzo piano", "#d5a27b"),
+      material("divisa barista terzo piano", "#6e3f2b"),
+      material("capelli barista terzo piano", "#30251f")
+    );
+    barista.parent = floors[3].node;
+    barista.position.set(-13.8, 0, -4);
+    barista.rotation.y = -Math.PI / 2;
+
+    const camerieraRistorante = creaPersonaAPiedi(
+      "cameriera ristorante terzo piano",
+      material("pelle cameriera terzo piano", "#e0aa83"),
+      material("divisa cameriera terzo piano", "#982f3c"),
+      material("capelli cameriera terzo piano", "#3a241d")
+    );
+    camerieraRistorante.parent = floors[3].node;
+    camerieraRistorante.position.set(13.3, 0, 7.5);
+    camerieraRistorante.rotation.y = Math.PI;
+
+    const inservientePelle = material("pelle inserviente bagno", "#c98f68");
+    const inservienteDivisa = material("divisa inserviente bagno", "#46a56b");
+    const inservienteCapelli = material("capelli inserviente bagno", "#47362c");
+    const inservienteBagno = creaPersonaAPiedi("inserviente bagno", inservientePelle, inservienteDivisa, inservienteCapelli);
+    inservienteBagno.parent = floors[0].node;
+    inservienteBagno.position.set(-11.1, 0, -6.8);
+    inservienteBagno.rotation.y = Math.PI;
+    const scopaManico = BABYLON.MeshBuilder.CreateCylinder("manico scopa inserviente", { diameter: .045, height: 1.5, tessellation: 8 }, scene);
+    scopaManico.parent = inservienteBagno;
+    scopaManico.position.set(.38, .75, 0);
+    scopaManico.rotation.z = -.12;
+    scopaManico.material = material("manico scopa", "#a8733f");
+    box("spazzola scopa inserviente", .46, .08, 0, .42, .12, .16, material("spazzola scopa", "#295c43"), inservienteBagno);
+
+    /* volante */
+    const volanteMat = material("volante", "#20242c");
+    const piantoneVolante = BABYLON.MeshBuilder.CreateCylinder("piantone volante", { diameter: .05, height: .3, tessellation: 10 }, scene);
+    piantoneVolante.parent = driver;
+    piantoneVolante.position.set(0, .35, .42);
+    piantoneVolante.rotation.x = Math.PI / 2.4;
+    piantoneVolante.material = volanteMat;
+    const volante = BABYLON.MeshBuilder.CreateTorus("volante ruota", { diameter: .32, thickness: .035, tessellation: 20 }, scene);
+    volante.parent = driver;
+    volante.position.set(0, .48, .5);
+    volante.rotation.x = Math.PI / 2.6;
+    volante.material = volanteMat;
+
+    /* ===== pranzo del Panini al Volo, appoggiato sul cruscotto lato passeggero ===== */
+    const sacchettoMat = material("sacchetto burger", "#e8d9a0");
+    const sacchettoBurger = box("sacchetto burger auto", .34, .62, .48, .22, .26, .18, sacchettoMat, car);
+    sacchettoBurger.isVisible = false;
+    const bicchiereMat = material("bicchiere bibita", "#f2f2f2");
+    const bicchiereBibita = BABYLON.MeshBuilder.CreateCylinder("bicchiere bibita auto", { diameterTop: .14, diameterBottom: .1, height: .22, tessellation: 14 }, scene);
+    bicchiereBibita.parent = car;
+    bicchiereBibita.position.set(.56, .63, .4);
+    bicchiereBibita.material = bicchiereMat;
+    bicchiereBibita.isVisible = false;
+    const cannucciaMat = material("cannuccia bibita", "#d1462f");
+    const cannuccia = BABYLON.MeshBuilder.CreateCylinder("cannuccia auto", { diameter: .02, height: .3, tessellation: 8 }, scene);
+    cannuccia.parent = car;
+    cannuccia.position.set(.56, .78, .4);
+    cannuccia.rotation.z = .3;
+    cannuccia.material = cannucciaMat;
+    cannuccia.isVisible = false;
+
+    camera.lockedTarget = car;
+
+    const destinationMarker = BABYLON.MeshBuilder.CreateTorus(
+      "destinazione",
+      { diameter: 1, thickness: .1, tessellation: 32 },
+      scene
+    );
+    destinationMarker.rotation.x = Math.PI / 2;
+    destinationMarker.position.y = .04;
+    destinationMarker.material = material("destinazione verde", "#57c26a");
+    destinationMarker.isVisible = false;
+    destinationMarker.isPickable = false;
+
+    let moveTarget = null;
+    let mouseMoving = false;
+    let wheelSpin = 0;
+    let headingAngle = Math.PI;
+
+    const keys = {};
+    window.addEventListener("keydown", event => { keys[event.key.toLowerCase()] = true; });
+    window.addEventListener("keyup", event => { keys[event.key.toLowerCase()] = false; });
+
+    document.querySelectorAll("#mobileControls button").forEach(button => {
+      const key = button.dataset.key;
+      const press = event => { event.preventDefault(); keys[key] = true; };
+      const release = event => { event.preventDefault(); keys[key] = false; };
+      button.addEventListener("pointerdown", press);
+      button.addEventListener("pointerup", release);
+      button.addEventListener("pointercancel", release);
+      button.addEventListener("pointerleave", release);
+    });
+
+    document.getElementById("rotateScreen").addEventListener("click", async () => {
+      const orientamento = window.innerWidth >= window.innerHeight ? "portrait-primary" : "landscape-primary";
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (!screen.orientation || !screen.orientation.lock) throw new Error("Orientamento non supportato");
+        await screen.orientation.lock(orientamento);
+        document.getElementById("hint").textContent =
+          orientamento.indexOf("landscape") === 0 ? "Schermo girato in orizzontale 📱" : "Schermo girato in verticale 📱";
+      } catch (error) {
+        document.getElementById("hint").textContent =
+          "Il browser non permette la rotazione automatica: gira fisicamente il telefono e attiva la rotazione automatica.";
+      }
+    });
+
+    function canMoveTo(position) {
+      if (Math.abs(position.x) > 15.2 || Math.abs(position.z) > 11.2) return false;
+      const obstacles = floors[currentFloorIndex].obstacles;
+      return !obstacles.some(area =>
+        Math.abs(position.x - area.x) < area.w / 2 &&
+        Math.abs(position.z - area.z) < area.d / 2
+      );
+    }
+
+    let checkoutZoneEntered = false;
+    let activeShoppingArea = null;
+    let cambiandoPiano = false;
+    let sequenzaBagnoAttiva = false;
+    let sequenzaServizioAttiva = false;
+
+    scene.onBeforeRenderObservable.add(() => {
+      if (!document.getElementById("avatarModal").classList.contains("closed")) return;
+      if (document.getElementById("modal").classList.contains("open")) {
+        document.getElementById("shelfView").classList.remove("open");
+        return;
+      }
+      if (cambiandoPiano) return;
+      if (sequenzaBagnoAttiva) return;
+      if (sequenzaServizioAttiva) return;
+      const posizionePrimaDelFrame = car.position.clone();
+      const speed = engine.getDeltaTime() * .0043;
+      const movement = new BABYLON.Vector3(0, 0, 0);
+      if (keys.w || keys.arrowup) movement.z -= speed;
+      if (keys.s || keys.arrowdown) movement.z += speed;
+      if (keys.a || keys.arrowleft) movement.x -= speed;
+      if (keys.d || keys.arrowright) movement.x += speed;
+      if (movement.lengthSquared() > 0) {
+        moveTarget = null;
+        destinationMarker.isVisible = false;
+      } else if (moveTarget) {
+        const remaining = moveTarget.subtract(car.position);
+        remaining.y = 0;
+        if (remaining.length() < .18) {
+          car.position.copyFrom(moveTarget);
+          moveTarget = null;
+          destinationMarker.isVisible = false;
+        } else {
+          movement.copyFrom(remaining.normalize().scale(speed));
+        }
+      }
+      let sterzata = 0;
+      if (movement.lengthSquared() > 0) {
+        if (movement.length() > speed) movement.normalize().scaleInPlace(speed);
+        const previous = car.position.clone();
+        const next = car.position.add(movement);
+        if (canMoveTo(next)) {
+          car.position.copyFrom(next);
+        } else {
+          const nextX = car.position.add(new BABYLON.Vector3(movement.x, 0, 0));
+          if (Math.abs(movement.x) > .0001 && canMoveTo(nextX)) car.position.copyFrom(nextX);
+          const nextZ = car.position.add(new BABYLON.Vector3(0, 0, movement.z));
+          if (Math.abs(movement.z) > .0001 && canMoveTo(nextZ)) car.position.copyFrom(nextZ);
+          if (BABYLON.Vector3.DistanceSquared(previous, car.position) < .000001 && !mouseMoving) {
+            moveTarget = null;
+            destinationMarker.isVisible = false;
+          }
+        }
+        const actualMovement = car.position.subtract(previous);
+        if (actualMovement.lengthSquared() > .000001) {
+          const nuovoAngolo = Math.atan2(actualMovement.x, actualMovement.z);
+          let delta = nuovoAngolo - headingAngle;
+          delta = Math.atan2(Math.sin(delta), Math.cos(delta));
+          sterzata = delta;
+          headingAngle = nuovoAngolo;
+          car.rotation.y = headingAngle;
+        }
+        wheelSpin += actualMovement.length() * 6;
+        ruoteAuto.forEach(r => r.rotation.x = wheelSpin);
+      }
+      const volanteTarget = Math.max(-.6, Math.min(.6, sterzata * 26));
+      volante.rotation.y += (volanteTarget - volante.rotation.y) * .3;
+
+      const atCheckout = currentFloorIndex === 0 && car.position.z > 8.2 && Math.abs(car.position.x) < 4;
+      if (atCheckout && !checkoutZoneEntered) apriPagamento();
+      checkoutZoneEntered = atCheckout;
+      aggiornaZonaVicina();
+      aggiornaAscensorePanel();
+      aggiornaDriveThru();
+      aggiornaBagnoPanel();
+      aggiornaServiziPiani();
+      gestisciPranzo(BABYLON.Vector3.Distance(posizionePrimaDelFrame, car.position));
+    });
+
+    function updateMouseDestination() {
+      const pick = scene.pick(
+        scene.pointerX,
+        scene.pointerY,
+        mesh => mesh === floors[currentFloorIndex].ground
+      );
+      if (!pick || !pick.hit || !pick.pickedPoint) return;
+      const target = pick.pickedPoint.clone();
+      target.y = 0;
+      if (!canMoveTo(target)) return;
+      moveTarget = target;
+      destinationMarker.position.x = target.x;
+      destinationMarker.position.z = target.z;
+      destinationMarker.isVisible = true;
+      document.getElementById("productCard").style.display = "none";
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      const pick = scene.pick(scene.pointerX, scene.pointerY);
+      if (!pick || !pick.hit || pick.pickedMesh !== floors[currentFloorIndex].ground) return;
+      mouseMoving = true;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.style.cursor = "grabbing";
+      updateMouseDestination();
+    });
+
+    canvas.addEventListener("pointermove", () => {
+      if (mouseMoving) updateMouseDestination();
+    });
+
+    const stopMouseMovement = event => {
+      if (!mouseMoving) return;
+      mouseMoving = false;
+      moveTarget = null;
+      destinationMarker.isVisible = false;
+      canvas.style.cursor = "default";
+      if (event.pointerId !== undefined && canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    };
+    canvas.addEventListener("pointerup", stopMouseMovement);
+    canvas.addEventListener("pointercancel", stopMouseMovement);
+
+    let selectedProduct = null;
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+
+    function mostraPosto(spot, mesh) {
+      const distance = Math.hypot(car.position.x - spot.x, car.position.z - spot.z);
+      if (distance > 4.6) {
+        document.getElementById("hint").textContent = "Avvicinati ancora al posto per guardarlo meglio";
+        setTimeout(() => {
+          document.getElementById("hint").textContent = "Tieni premuto il mouse sul pavimento per guidare";
+        }, 1800);
+        return;
+      }
+      selectedProduct = spot;
+      document.getElementById("shelfView").classList.remove("open");
+      document.getElementById("productName").textContent = "Posto " + spot.code + " — " + spot.floorName;
+      document.getElementById("productDepartment").textContent = spot.area;
+      document.getElementById("productDescription").textContent = spot.description + (spot.reserved ? " (già prenotato)" : "");
+      document.getElementById("productPrice").textContent = "";
+      document.getElementById("addButton").disabled = spot.reserved;
+      document.getElementById("addButton").textContent = spot.reserved ? "Già prenotato" : "Prenota questo posto";
+      document.getElementById("productCard").style.display = "block";
+      camera.radius = isMobileView ? 11 : 8;
+    }
+
+    const cart = [];
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      container.innerHTML = "";
+      cart.forEach((spot, index) => {
+        const row = document.createElement("div");
+        row.className = "cart-row";
+        row.innerHTML = `<span>${spot.code} · ${spot.floorName}</span>`;
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Libera il posto " + spot.code);
+        remove.addEventListener("click", () => {
+          cart.splice(index, 1);
+          spot.reserved = false;
+          aggiornaBandieraPosto(spot);
+          renderCart();
+        });
+        row.appendChild(remove);
+        container.appendChild(row);
+      });
+      if (!cart.length) container.innerHTML = '<div class="empty">Nessun posto prenotato.</div>';
+      document.getElementById("cartCount").textContent = cart.length;
+      document.getElementById("checkoutButton").disabled = !cart.length;
+      salvaPrenotazioni();
+    }
+
+    function salvaPrenotazioni() {
+      try {
+        const ids = cart.map(spot => allSpots.indexOf(spot)).filter(index => index >= 0);
+        localStorage.setItem("sottopassaggio.prenotazioni", JSON.stringify(ids));
+      } catch (error) { /* archiviazione non disponibile */ }
+    }
+
+    function ripristinaPrenotazioni() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("sottopassaggio.prenotazioni") || "[]");
+        if (Array.isArray(saved)) {
+          saved.forEach(index => {
+            const spot = allSpots[index];
+            if (spot && !spot.reserved) {
+              spot.reserved = true;
+              aggiornaBandieraPosto(spot);
+              cart.push(spot);
+            }
+          });
+        }
+      } catch (error) { /* archiviazione non disponibile */ }
+    }
+
+    function prenotaPosto(spot) {
+      if (spot.reserved) return false;
+      spot.reserved = true;
+      aggiornaBandieraPosto(spot);
+      cart.push(spot);
+      renderCart();
+      return true;
+    }
+
+
+    document.getElementById("openVoice").addEventListener("click", () => {
+      document.getElementById("voicePanel").classList.add("open");
+      document.getElementById("voiceText").focus();
+    });
+    document.getElementById("closeVoice").addEventListener("click", () => {
+      document.getElementById("voicePanel").classList.remove("open");
+    });
+
+    const areeVoceCatalogo = [];
+    floors.forEach(piano => {
+      piano.areas.forEach(area => {
+        areeVoceCatalogo.push({ area, piano, aliases: areaAliases(area.name) });
+      });
+    });
+
+    function areaAliases(name) {
+      const n = name.toLowerCase();
+      const base = [n];
+      if (n.includes("ingresso")) base.push("ingresso", "davanti", "entrata");
+      if (n.includes("disabili")) base.push("disabili", "invalidi", "handicap");
+      if (n.includes("elettric")) base.push("elettrica", "elettrico", "ricarica", "colonnina", "colonnine");
+      if (n.includes("nord")) base.push("nord");
+      if (n.includes("sud")) base.push("sud");
+      if (n.includes("central")) base.push("centrale", "centro");
+      if (n.includes("abbonati")) base.push("abbonati", "abbonamento");
+      if (n.includes("tranquilli")) base.push("tranquillo", "tranquilli", "lontano");
+      if (n.includes("coperta")) base.push("coperto", "coperta");
+      return [...new Set(base)];
+    }
+
+    function normalizeSpeech(value) {
+      return value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    }
+
+    function speakAssistant(message) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const reply = new SpeechSynthesisUtterance(message);
+      reply.lang = "it-IT";
+      window.speechSynthesis.speak(reply);
+    }
+
+    function cercaPostoDaVoce(comando) {
+      const normalizzato = normalizeSpeech(comando);
+      const status = document.getElementById("voiceStatus");
+      let match = null;
+      for (const voce of areeVoceCatalogo) {
+        if (voce.aliases.some(alias => normalizzato.includes(alias))) { match = voce; break; }
+      }
+      if (!match) {
+        const message = "Non ho capito la zona. Prova con: ingresso, disabili, elettrica, coperto nord, coperto sud, centrale, abbonati o tranquilli.";
+        status.textContent = message;
+        speakAssistant(message);
+        return;
+      }
+      const libero = match.area.spots.find(spot => !spot.reserved);
+      if (!libero) {
+        const message = `Mi dispiace, in "${match.area.name}" al ${match.piano.nome} non ci sono posti liberi.`;
+        status.textContent = message;
+        speakAssistant(message);
+        return;
+      }
+      prenotaPosto(libero);
+      const message = `Prenotato il posto ${libero.code} in "${match.area.name}", ${match.piano.nome}.` +
+        (match.piano.id !== floors[currentFloorIndex].id ? " Usa l'ascensore auto per raggiungerlo." : "");
+      status.textContent = message;
+      speakAssistant(message);
+    }
+
+    document.getElementById("sendVoiceText").addEventListener("click", () => {
+      const input = document.getElementById("voiceText");
+      if (!input.value.trim()) {
+        document.getElementById("voiceStatus").textContent = "Scrivi almeno una zona.";
+        return;
+      }
+      cercaPostoDaVoce(input.value);
+      input.value = "";
+    });
+    document.getElementById("voiceText").addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); document.getElementById("sendVoiceText").click(); }
+    });
+
+
+    function aggiornaZonaVicina() {
+      if (document.getElementById("productCard").style.display === "block") {
+        activeShoppingArea = null;
+        document.getElementById("shelfView").classList.remove("open");
+        return;
+      }
+      let nearest = null;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      floors[currentFloorIndex].areas.forEach(area => {
+        const distance = Math.hypot(car.position.x - area.x, car.position.z - area.z);
+        if (distance < 6 && distance < nearestDistance) { nearest = area; nearestDistance = distance; }
+      });
+      if (nearest !== activeShoppingArea) {
+        activeShoppingArea = nearest;
+        renderShelfView();
+      }
+      const landscapeTelefonoAdesso = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+      const mobileAdesso = window.matchMedia("(max-width: 800px)").matches || landscapeTelefonoAdesso;
+      let targetRadius;
+      if (currentFloorIndex === 3 && mobileAdesso) {
+        targetRadius = landscapeTelefonoAdesso ? (nearest ? 6.8 : 7.8) : (nearest ? 8.5 : 10);
+      } else {
+        targetRadius = landscapeTelefonoAdesso
+          ? (nearest ? 8 : 9.5)
+          : (mobileAdesso ? (nearest ? 12 : 16) : (nearest ? 8 : 12));
+      }
+      camera.radius += (targetRadius - camera.radius) * .04;
+    }
+
+    function renderShelfView() {
+      const panel = document.getElementById("shelfView");
+      if (!activeShoppingArea) { panel.classList.remove("open"); return; }
+      document.getElementById("shelfTitle").textContent = activeShoppingArea.name;
+      const container = document.getElementById("shelfProducts");
+      container.innerHTML = "";
+      activeShoppingArea.spots.forEach(spot => {
+        const card = document.createElement("article");
+        card.className = "shelf-product" + (spot.reserved ? " occupato" : "");
+        card.innerHTML = `<strong>Posto ${spot.code}</strong><span>${spot.reserved ? "occupato" : "libero"}</span>`;
+        const add = document.createElement("button");
+        add.textContent = spot.reserved ? "Occupato" : "Prenota";
+        add.disabled = spot.reserved;
+        add.addEventListener("click", () => {
+          if (prenotaPosto(spot)) {
+            add.textContent = "Prenotato ✓";
+            add.disabled = true;
+            card.classList.add("occupato");
+          }
+        });
+        card.appendChild(add);
+        container.appendChild(card);
+      });
+      panel.classList.add("open");
+    }
+    document.getElementById("closeShelf").addEventListener("click", () => {
+      document.getElementById("shelfView").classList.remove("open");
+    });
+
+    /* ================= ASCENSORE: cambio piano ================= */
+    function aggiornaAscensorePanel() {
+      const distanza = Math.hypot(car.position.x - elevatorPos.x, car.position.z - elevatorPos.z);
+      const panel = document.getElementById("elevatorPanel");
+      if (distanza < 2.6) {
+        if (!panel.classList.contains("open")) renderElevatorPanel();
+        panel.classList.add("open");
+      } else {
+        panel.classList.remove("open");
+      }
+    }
+
+    function renderElevatorPanel() {
+      const container = document.getElementById("elevatorPiani");
+      container.innerHTML = "";
+      floors.forEach((piano, indice) => {
+        const bottone = document.createElement("button");
+        bottone.textContent = piano.nome;
+        if (indice === currentFloorIndex) {
+          bottone.classList.add("corrente");
+          bottone.disabled = true;
+        } else {
+          bottone.addEventListener("click", () => vaiAlPiano(indice));
+        }
+        container.appendChild(bottone);
+      });
+    }
+
+    function vaiAlPiano(nuovoIndice) {
+      if (nuovoIndice === currentFloorIndex || cambiandoPiano || sequenzaServizioAttiva) return;
+      cambiandoPiano = true;
+      const fade = document.getElementById("elevatorFade");
+      document.getElementById("elevatorFadeTesto").textContent = "Salendo al " + floors[nuovoIndice].nome + "…";
+      fade.classList.add("visibile");
+      document.getElementById("elevatorPanel").classList.remove("open");
+      setTimeout(() => {
+        setPianoAttivo(currentFloorIndex, false);
+        currentFloorIndex = nuovoIndice;
+        setPianoAttivo(currentFloorIndex, true);
+        car.position.set(elevatorPos.x, 0, elevatorPos.z);
+        document.getElementById("floorBadge").textContent = floors[currentFloorIndex].nome;
+        aggiornaVisibilitaCinema();
+        setTimeout(() => {
+          fade.classList.remove("visibile");
+          cambiandoPiano = false;
+        }, 320);
+      }, 420);
+    }
+
+    /* ================= PANINI AL VOLO: ordina e mangia in auto ================= */
+    const driveThruPos = { x: -11.2, z: 4.5 };
+    const menuPanini = [
+      { id: "cheeseburger", nome: "Cheeseburger", prezzo: 3.5 },
+      { id: "classico", nome: "Hamburger Classico", prezzo: 3.0 },
+      { id: "pollo", nome: "Panino al Pollo Croccante", prezzo: 4.0 }
+    ];
+    const menuBibite = [
+      { id: "cola", nome: "Cola", prezzo: 1.8 },
+      { id: "aranciata", nome: "Aranciata", prezzo: 1.8 },
+      { id: "acqua", nome: "Acqua naturale", prezzo: 1.2 }
+    ];
+    let selezionePanino = null;
+    let selezioneBibita = null;
+    let ordineAttivo = null;
+    let fermoDaMs = 0;
+    let prossimoMorsoMs = 0;
+
+    function aggiornaTotaleMenu() {
+      document.getElementById("ordinaMenu").disabled = !(selezionePanino && selezioneBibita);
+    }
+
+    function costruisciMenu(idContenitore, lista, chiaveGlobale) {
+      const contenitore = document.getElementById(idContenitore);
+      lista.forEach(voce => {
+        const bottone = document.createElement("button");
+        bottone.type = "button";
+        bottone.className = "chip";
+        bottone.textContent = voce.nome;
+        bottone.addEventListener("click", () => {
+          if (chiaveGlobale === "panino") selezionePanino = voce; else selezioneBibita = voce;
+          contenitore.querySelectorAll(".chip").forEach(c => c.classList.remove("sel"));
+          bottone.classList.add("sel");
+          aggiornaTotaleMenu();
+        });
+        contenitore.appendChild(bottone);
+      });
+    }
+    costruisciMenu("menuPanini", menuPanini, "panino");
+    costruisciMenu("menuBibite", menuBibite, "bibita");
+
+    const chiaveBonusManovre = "autototal_parking_bonus";
+    const chiaveServiziCompletati = "autototal_servizi_completati";
+    const chiavePianiPremiati = "autototal_piani_premiati";
+    const serviziRichiestiPerPiano = {
+      0: ["bagno", "burger", "cinema"],
+      1: ["mercato"],
+      2: ["meccanico", "benzina"],
+      3: ["bar", "ristorante"],
+      4: ["game"],
+      5: ["supermercato"]
+    };
+
+    function leggiElencoSalvato(chiave) {
+      try {
+        const valore = JSON.parse(localStorage.getItem(chiave) || "[]");
+        return Array.isArray(valore) ? valore : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function aggiornaBonusVisualizzato() {
+      const bonus = Math.max(0, Number(localStorage.getItem(chiaveBonusManovre)) || 0);
+      document.getElementById("bonusManovre").textContent = bonus;
+    }
+
+    function completaServizio(piano, servizio) {
+      const completati = leggiElencoSalvato(chiaveServiziCompletati);
+      const codice = piano + ":" + servizio;
+      if (!completati.includes(codice)) {
+        completati.push(codice);
+        localStorage.setItem(chiaveServiziCompletati, JSON.stringify(completati));
+      }
+      const richiesti = serviziRichiestiPerPiano[piano] || [];
+      const premiati = leggiElencoSalvato(chiavePianiPremiati);
+      if (!richiesti.length || premiati.includes(piano) ||
+          !richiesti.every(voce => completati.includes(piano + ":" + voce))) return false;
+      premiati.push(piano);
+      localStorage.setItem(chiavePianiPremiati, JSON.stringify(premiati));
+      const nuovoBonus = Math.max(0, Number(localStorage.getItem(chiaveBonusManovre)) || 0) + 10;
+      localStorage.setItem(chiaveBonusManovre, String(nuovoBonus));
+      aggiornaBonusVisualizzato();
+      document.getElementById("hint").textContent =
+        "🏆 Piano completato: hai guadagnato 10 punti!";
+      setTimeout(() => {
+        if (document.getElementById("hint").textContent.includes("Piano completato"))
+          document.getElementById("hint").textContent = "Tieni premuto il mouse sul pavimento per guidare";
+      }, 5200);
+      return true;
+    }
+    aggiornaBonusVisualizzato();
+
+    document.getElementById("ordinaMenu").addEventListener("click", () => {
+      if (!selezionePanino || !selezioneBibita) return;
+      ordineAttivo = { panino: selezionePanino, bibita: selezioneBibita, morsi: 0 };
+      sacchettoBurger.isVisible = true;
+      sacchettoBurger.scaling.set(1, 1, 1);
+      bicchiereBibita.isVisible = true;
+      cannuccia.isVisible = true;
+      completaServizio(0, "burger");
+      document.getElementById("driveThruPanel").classList.remove("open");
+      document.getElementById("hint").textContent = "La cameriera ti dà il vassoio: fermati in un posto libero per mangiare in auto 🍔";
+      setTimeout(() => {
+        if (document.getElementById("hint").textContent.includes("cameriera"))
+          document.getElementById("hint").textContent = "Tieni premuto il mouse sul pavimento per guidare";
+      }, 4000);
+    });
+
+    function aggiornaDriveThru() {
+      const distanza = Math.hypot(car.position.x - driveThruPos.x, car.position.z - driveThruPos.z);
+      const panel = document.getElementById("driveThruPanel");
+      const vicino = currentFloorIndex === 0 && distanza < 3.4 && !ordineAttivo;
+      panel.classList.toggle("open", vicino);
+    }
+
+    const ingressoBagno = new BABYLON.Vector3(-11.3, 0, -8);
+    const internoBagno = new BABYLON.Vector3(-13.2, 0, -8);
+    let puntoDiscesaBagno = null;
+
+    function aggiornaBagnoPanel() {
+      const distanza = Math.hypot(car.position.x - ingressoBagno.x, car.position.z - ingressoBagno.z);
+      document.getElementById("bagnoPanel").classList.toggle(
+        "open",
+        currentFloorIndex === 0 && distanza < 3.6
+      );
+    }
+
+    function attendi(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function animaNumero(da, a, durata, applica) {
+      return new Promise(resolve => {
+        let trascorso = 0;
+        const animazione = scene.onBeforeRenderObservable.add(() => {
+          trascorso += engine.getDeltaTime();
+          const t = Math.min(1, trascorso / durata);
+          const morbido = t * t * (3 - 2 * t);
+          applica(da + (a - da) * morbido);
+          if (t >= 1) {
+            scene.onBeforeRenderObservable.remove(animazione);
+            resolve();
+          }
+        });
+      });
+    }
+
+    function muoviNodo(nodo, destinazione, durata) {
+      const partenza = nodo.position.clone();
+      return animaNumero(0, 1, durata, t => {
+        nodo.position.copyFrom(BABYLON.Vector3.Lerp(partenza, destinazione, t));
+      });
+    }
+
+    function puntoDiscesaDallAuto() {
+      car.computeWorldMatrix(true);
+      const punto = BABYLON.Vector3.TransformCoordinates(
+        new BABYLON.Vector3(-1.25, 0, 0),
+        car.getWorldMatrix()
+      );
+      punto.y = 0;
+      return punto;
+    }
+
+    function bloccaGuida() {
+      sequenzaServizioAttiva = true;
+      moveTarget = null;
+      destinationMarker.isVisible = false;
+      Object.keys(keys).forEach(key => { keys[key] = false; });
+      document.getElementById("elevatorPanel").classList.remove("open");
+      document.getElementById("shelfView").classList.remove("open");
+    }
+
+    function aggiornaServiziPiani() {
+      const autoInPostoServizio = (pianoIndice, codici) =>
+        floors[pianoIndice].spots.some(spot =>
+          codici.includes(spot.code) &&
+          Math.hypot(car.position.x - spot.x, car.position.z - spot.z) < 1.35
+        );
+      const vicinoMercato = currentFloorIndex === 1 &&
+        Math.hypot(car.position.x - mercatoIngresso.x, car.position.z - mercatoIngresso.z) < 3.8;
+      const vicinoOfficina = currentFloorIndex === 2 &&
+        Math.hypot(car.position.x - officinaIngresso.x, car.position.z - officinaIngresso.z) < 4;
+      const vicinoBenzina = currentFloorIndex === 2 &&
+        Math.hypot(car.position.x - benzinaIngresso.x, car.position.z - benzinaIngresso.z) < 3.8;
+      const vicinoBar = currentFloorIndex === 3 && autoInPostoServizio(3, ["B1", "B2", "B3"]);
+      const vicinoRistorante = currentFloorIndex === 3 && autoInPostoServizio(3, ["R1", "R2", "R3"]);
+      const vicinoGame = currentFloorIndex === 4 && autoInPostoServizio(4, ["G1", "G2", "G3"]);
+      const vicinoSupermercato = currentFloorIndex === 5 && autoInPostoServizio(5, ["SP1", "SP2", "SP3"]);
+      document.getElementById("marketPanel").classList.toggle("open", vicinoMercato);
+      document.getElementById("mechanicPanel").classList.toggle("open", vicinoOfficina);
+      document.getElementById("fuelPanel").classList.toggle("open", vicinoBenzina);
+      document.getElementById("barPanel").classList.toggle("open", vicinoBar);
+      document.getElementById("restaurantPanel").classList.toggle("open", vicinoRistorante);
+      document.getElementById("gamePanel").classList.toggle("open", vicinoGame);
+      document.getElementById("supermercatoPanel").classList.toggle("open", vicinoSupermercato);
+      aggiornaVisibilitaCinema();
+    }
+
+    document.getElementById("avviaMercato").addEventListener("click", async () => {
+      if (sequenzaServizioAttiva || currentFloorIndex !== 1) return;
+      bloccaGuida();
+      const stato = document.getElementById("statoMercato");
+      const bottone = document.getElementById("avviaMercato");
+      const scelta = document.getElementById("prodottoMercato");
+      const articolo = scelta.options[scelta.selectedIndex].text.split(" — ")[0];
+      bottone.disabled = true;
+      const ritorno = puntoDiscesaDallAuto();
+      autistaAPiedi.parent = floors[1].node;
+      autistaAPiedi.position.copyFrom(ritorno);
+      driver.setEnabled(false);
+      autistaAPiedi.setEnabled(true);
+
+      stato.textContent = "L'autista scende dalla macchina e va al Mercato delle Pulci…";
+      await camminaPersona(autistaAPiedi, mercatoIngresso, 1200);
+      await camminaPersona(autistaAPiedi, mercatoBanco, 900);
+      stato.textContent = "Ha scelto: " + articolo + ".";
+      await attendi(900);
+      sacchettiMercatoPersona.setEnabled(true);
+      await camminaPersona(autistaAPiedi, mercatoCassa, 850);
+      stato.textContent = "Tutto pronto, si torna alla macchina.";
+      await attendi(1000);
+      stato.textContent = "Porta i sacchetti alla macchina…";
+      await camminaPersona(autistaAPiedi, mercatoIngresso, 750);
+      await camminaPersona(autistaAPiedi, ritorno, 1250);
+      sacchettiMercatoPersona.setEnabled(false);
+      sacchettiMercatoAuto.setEnabled(true);
+      stato.textContent = "Sacchetti sistemati in macchina. L'autista rientra.";
+      await attendi(650);
+      autistaAPiedi.setEnabled(false);
+      driver.setEnabled(true);
+      bottone.disabled = false;
+      bottone.textContent = "Scegli un altro articolo";
+      stato.textContent = "✅ Fatto: " + articolo + " è in macchina.";
+      sequenzaServizioAttiva = false;
+      completaServizio(1, "mercato");
+    });
+
+    let faseMeccanico = "pronto";
+    let puntoRientroMeccanico = null;
+
+    async function eseguiLavoroMeccanico() {
+      bloccaGuida();
+      faseMeccanico = "lavorazione";
+      const stato = document.getElementById("statoMeccanico");
+      const bottone = document.getElementById("avviaMeccanico");
+      const tendina = document.getElementById("lavoroMeccanico");
+      const lavoro = tendina.value;
+      const completo = lavoro === "completo";
+      bottone.disabled = true;
+      tendina.disabled = true;
+
+      puntoRientroMeccanico = puntoDiscesaDallAuto();
+      autistaAPiedi.parent = floors[2].node;
+      autistaAPiedi.position.copyFrom(puntoRientroMeccanico);
+      driver.setEnabled(false);
+      autistaAPiedi.setEnabled(true);
+      stato.textContent = "L'autista scende e consegna l'auto a Mimmo…";
+      await camminaPersona(autistaAPiedi, officinaAttesa, 1200);
+
+      stato.textContent = "Mimmo porta la macchina sul ponte sollevatore.";
+      await camminaPersona(meccanicoMimmo, new BABYLON.Vector3(9.4, 0, 5.5), 800);
+      await muoviNodo(car, officinaPonte, 1500);
+      await Promise.all([
+        animaNumero(window.ponteOfficinaSx.position.y, 1.15, 900, y => { window.ponteOfficinaSx.position.y = y; }),
+        animaNumero(window.ponteOfficinaDx.position.y, 1.15, 900, y => { window.ponteOfficinaDx.position.y = y; }),
+        animaNumero(car.position.y, 1.05, 900, y => { car.position.y = y; })
+      ]);
+
+      if (completo || lavoro === "ruote") {
+        stato.textContent = "🔧 Mimmo smonta e cambia le quattro ruote…";
+        await camminaPersona(meccanicoMimmo, new BABYLON.Vector3(9.3, 0, 4), 650);
+        await animaNumero(0, Math.PI * 4, 1500, valore => {
+          ruoteAuto.forEach((ruota, i) => { ruota.rotation.x = wheelSpin + valore * (i % 2 ? 1 : -1); });
+        });
+        gommaMat.diffuseColor = BABYLON.Color3.FromHexString("#090909");
+      }
+
+      if (completo || lavoro === "olio") {
+        stato.textContent = "🛢️ Mimmo scarica l'olio vecchio e mette quello nuovo…";
+        tanicaOlio.material = tanicaOlioMat;
+        tanicaOlio.isVisible = true;
+        await attendi(1700);
+        tanicaOlio.isVisible = false;
+      }
+
+      stato.textContent = "Il ponte scende lentamente.";
+      await Promise.all([
+        animaNumero(window.ponteOfficinaSx.position.y, .13, 900, y => { window.ponteOfficinaSx.position.y = y; }),
+        animaNumero(window.ponteOfficinaDx.position.y, .13, 900, y => { window.ponteOfficinaDx.position.y = y; }),
+        animaNumero(car.position.y, 0, 900, y => { car.position.y = y; })
+      ]);
+
+      stato.textContent = "Mimmo apre il cofano anteriore.";
+      await camminaPersona(meccanicoMimmo, new BABYLON.Vector3(8, 0, 6.1), 700);
+      await animaNumero(0, -1.05, 650, valore => { cofanoAuto.rotation.x = valore; });
+
+      if (completo || lavoro === "filtri") {
+        stato.textContent = "🧰 Cambio dei filtri in corso…";
+        filtroRicambio.isVisible = true;
+        await attendi(1400);
+        filtroRicambio.isVisible = false;
+      }
+      stato.textContent = "💧 Mimmo riempie l'acqua del tergivetro…";
+      tanicaOlio.material = tanicaAcquaMat;
+      tanicaOlio.isVisible = true;
+      await attendi(1300);
+      tanicaOlio.isVisible = false;
+
+      stato.textContent = "🔍 Controllo finale: Mimmo verifica e sistema ciò che non va.";
+      await attendi(completo || lavoro === "controllo" ? 1800 : 1100);
+      stato.textContent = "Mimmo chiude il cofano. L'auto è pronta.";
+      await animaNumero(cofanoAuto.rotation.x, 0, 650, valore => { cofanoAuto.rotation.x = valore; });
+      await camminaPersona(meccanicoMimmo, new BABYLON.Vector3(10.8, 0, 4), 700);
+
+      faseMeccanico = "consegna";
+      bottone.disabled = false;
+      bottone.textContent = "Rientra in macchina";
+      stato.textContent = "Lavoro terminato: l'auto è come nuova!";
+    }
+
+    async function pagaMeccanicoERientra() {
+      const stato = document.getElementById("statoMeccanico");
+      const bottone = document.getElementById("avviaMeccanico");
+      const tendina = document.getElementById("lavoroMeccanico");
+      const lavoro = tendina.value;
+      bottone.disabled = true;
+      stato.textContent = "Mimmo consegna le chiavi.";
+      await attendi(900);
+      const rientro = new BABYLON.Vector3(car.position.x - 1.25, 0, car.position.z);
+      stato.textContent = "L'autista saluta Mimmo e torna alla macchina.";
+      await camminaPersona(autistaAPiedi, rientro, 1300);
+      autistaAPiedi.setEnabled(false);
+      driver.setEnabled(true);
+      await camminaPersona(meccanicoMimmo, new BABYLON.Vector3(12, 0, 4), 800);
+      faseMeccanico = "pronto";
+      sequenzaServizioAttiva = false;
+      tendina.disabled = false;
+      bottone.disabled = false;
+      bottone.textContent = "Scendi e consegna l'auto";
+      stato.textContent = "✅ Lavoro finito. Esci dall'autosalone e raggiungi il Benzinaio Gino.";
+      completaServizio(2, "meccanico");
+    }
+
+    document.getElementById("avviaMeccanico").addEventListener("click", () => {
+      if (faseMeccanico === "consegna") {
+        pagaMeccanicoERientra();
+      } else if (!sequenzaServizioAttiva && currentFloorIndex === 2) {
+        eseguiLavoroMeccanico();
+      }
+    });
+
+    document.getElementById("avviaBenzina").addEventListener("click", async () => {
+      if (sequenzaServizioAttiva || currentFloorIndex !== 2) return;
+      bloccaGuida();
+      const stato = document.getElementById("statoBenzina");
+      const bottone = document.getElementById("avviaBenzina");
+      const litri = Number(document.getElementById("quantitaBenzina").value);
+      bottone.disabled = true;
+
+      car.computeWorldMatrix(true);
+      const finestrino = BABYLON.Vector3.TransformCoordinates(
+        new BABYLON.Vector3(-1.2, 0, 0),
+        car.getWorldMatrix()
+      );
+      finestrino.y = 0;
+      const bocchettone = BABYLON.Vector3.TransformCoordinates(
+        new BABYLON.Vector3(-1.15, 0, -1.05),
+        car.getWorldMatrix()
+      );
+      bocchettone.y = 0;
+
+      stato.textContent = "Gino arriva al finestrino mentre l'autista resta in macchina.";
+      await camminaPersona(benzinaioGino, finestrino, 1200);
+      stato.textContent = "Gino saluta e chiede quanti litri servono: " + litri + ".";
+      await attendi(1100);
+      stato.textContent = "Gino prende la pompa e raggiunge il bocchettone.";
+      await camminaPersona(benzinaioGino, pompaBenzinaPos, 800);
+      window.tuboBenzinaGino.isVisible = true;
+      await camminaPersona(benzinaioGino, bocchettone, 800);
+
+      for (let parte = 1; parte <= 4; parte++) {
+        const erogati = Math.round(litri * parte / 4);
+        stato.textContent = "⛽ Rifornimento in corso: " + erogati + " / " + litri + " litri.";
+        await attendi(650);
+      }
+
+      window.tuboBenzinaGino.isVisible = false;
+      stato.textContent = "Pieno completato. Gino saluta dal finestrino.";
+      await camminaPersona(benzinaioGino, finestrino, 800);
+      await attendi(750);
+      await camminaPersona(benzinaioGino, new BABYLON.Vector3(5.8, 0, -5), 1000);
+      stato.textContent = "✅ Rifornimento terminato. Puoi ripartire.";
+      bottone.disabled = false;
+      bottone.textContent = "Fai un altro rifornimento";
+      sequenzaServizioAttiva = false;
+      completaServizio(2, "benzina");
+    });
+
+    document.getElementById("avviaBar").addEventListener("click", async () => {
+      if (sequenzaServizioAttiva || currentFloorIndex !== 3) return;
+      bloccaGuida();
+      const stato = document.getElementById("statoBar");
+      const bottone = document.getElementById("avviaBar");
+      const scelta = document.getElementById("ordineBar");
+      const ordine = scelta.options[scelta.selectedIndex].text.split(" — ")[0];
+      const ritorno = puntoDiscesaDallAuto();
+      bottone.disabled = true;
+      autistaAPiedi.parent = floors[3].node;
+      autistaAPiedi.position.copyFrom(ritorno);
+      driver.setEnabled(false);
+      autistaAPiedi.setEnabled(true);
+
+      stato.textContent = "L'autista scende e raggiunge il Bar del Terzo Piano…";
+      await camminaPersona(autistaAPiedi, barIngresso, 1100);
+      await camminaPersona(autistaAPiedi, barBancone, 750);
+      stato.textContent = "Al bancone ordina: " + ordine + ".";
+      await attendi(950);
+      stato.textContent = "Il barista prepara e consegna l'ordine.";
+      await attendi(1300);
+      stato.textContent = "Tutto pronto, si torna alla macchina.";
+      await attendi(850);
+      stato.textContent = "L'autista saluta e torna alla macchina.";
+      await camminaPersona(autistaAPiedi, barIngresso, 700);
+      await camminaPersona(autistaAPiedi, ritorno, 1150);
+      autistaAPiedi.setEnabled(false);
+      driver.setEnabled(true);
+      bottone.disabled = false;
+      bottone.textContent = "Ordina di nuovo";
+      stato.textContent = "✅ Servizio al bar completato. Ora visita anche il ristorante.";
+      sequenzaServizioAttiva = false;
+      completaServizio(3, "bar");
+    });
+
+    document.getElementById("avviaRistorante").addEventListener("click", async () => {
+      if (sequenzaServizioAttiva || currentFloorIndex !== 3) return;
+      bloccaGuida();
+      const stato = document.getElementById("statoRistorante");
+      const bottone = document.getElementById("avviaRistorante");
+      const scelta = document.getElementById("ordineRistorante");
+      const ordine = scelta.options[scelta.selectedIndex].text.split(" — ")[0];
+      const ritorno = puntoDiscesaDallAuto();
+      const sedia = new BABYLON.Vector3(tavoloRistorante.x - 1.15, 0, tavoloRistorante.z);
+      const raggioPrimaRistorante = camera.radius;
+      bottone.disabled = true;
+      autistaAPiedi.parent = floors[3].node;
+      autistaAPiedi.position.copyFrom(ritorno);
+      driver.setEnabled(false);
+      autistaAPiedi.setEnabled(true);
+      camera.lockedTarget = autistaAPiedi;
+      camera.radius = Math.min(
+        camera.radius,
+        window.matchMedia("(max-width: 900px), (max-height: 520px)").matches ? 6.4 : 7.5
+      );
+
+      stato.textContent = "L'autista scende e entra nel Ristorante del Terzo…";
+      await camminaPersona(autistaAPiedi, ristoranteIngresso, 1100);
+      await camminaPersona(autistaAPiedi, sedia, 850);
+      autistaAPiedi.rotation.y = Math.PI / 2;
+      await animaNumero(0, -.38, 450, y => { autistaAPiedi.position.y = y; });
+      stato.textContent = "L'autista si siede. La cameriera arriva al tavolo.";
+      await camminaPersona(camerieraRistorante, new BABYLON.Vector3(12, 0, 5.2), 1000);
+      stato.textContent = "Ordina: " + ordine + ".";
+      await attendi(1000);
+      stato.textContent = "La cameriera porta il pranzo al tavolo.";
+      await camminaPersona(camerieraRistorante, new BABYLON.Vector3(13.3, 0, 7.5), 850);
+      await attendi(850);
+      window.piattoRistorante.isVisible = true;
+      await camminaPersona(camerieraRistorante, new BABYLON.Vector3(12, 0, 5.2), 850);
+      stato.textContent = "🍽️ Il pranzo è servito. L'autista mangia…";
+      for (let boccone = 1; boccone <= 5; boccone++) {
+        autistaAPiedi.metadata.braccia[1].rotation.x = -1.9;
+        stato.textContent = "🍽️ Sta mangiando: boccone " + boccone + " di 5.";
+        await attendi(430);
+        autistaAPiedi.metadata.braccia[1].rotation.x = 0;
+        await attendi(250);
+      }
+      window.piattoRistorante.isVisible = false;
+      stato.textContent = "Pranzo terminato. Che buono!";
+      await attendi(950);
+      await camminaPersona(camerieraRistorante, new BABYLON.Vector3(13.3, 0, 7.5), 800);
+      await animaNumero(-.38, 0, 400, y => { autistaAPiedi.position.y = y; });
+      stato.textContent = "L'autista si alza e torna alla macchina.";
+      await camminaPersona(autistaAPiedi, ristoranteIngresso, 700);
+      await camminaPersona(autistaAPiedi, ritorno, 1150);
+      camera.lockedTarget = car;
+      camera.radius = raggioPrimaRistorante;
+      autistaAPiedi.setEnabled(false);
+      driver.setEnabled(true);
+      bottone.disabled = false;
+      bottone.textContent = "Pranza di nuovo";
+      stato.textContent = "✅ Pranzo finito e autista di nuovo in auto.";
+      sequenzaServizioAttiva = false;
+      completaServizio(3, "ristorante");
+    });
+
+    document.getElementById("avviaGame").addEventListener("click", async () => {
+      if (sequenzaServizioAttiva || currentFloorIndex !== 4) return;
+      bloccaGuida();
+      const stato = document.getElementById("statoGame");
+      const bottone = document.getElementById("avviaGame");
+      const ritorno = puntoDiscesaDallAuto();
+      bottone.disabled = true;
+      autistaAPiedi.parent = floors[4].node;
+      autistaAPiedi.position.copyFrom(ritorno);
+      driver.setEnabled(false);
+      autistaAPiedi.setEnabled(true);
+
+      stato.textContent = "L'autista scende dalla macchina e raggiunge la Sala Giochi GAME…";
+      await camminaPersona(autistaAPiedi, gameIngresso, 1200);
+      await camminaPersona(autistaAPiedi, gamePorta, 750);
+      stato.textContent = "L'autista apre la porta GAME.";
+      await animaNumero(window.portaSalaGame.position.z, 1.8, 650, z => {
+        window.portaSalaGame.position.z = z;
+      });
+      await camminaPersona(autistaAPiedi, new BABYLON.Vector3(-15.2, 0, 0), 650);
+      stato.textContent = "🎮 Si apre il gioco del parcheggio!";
+      completaServizio(4, "game");
+      await attendi(700);
+      location.href = "../scuola-guida/parcheggio-gioco.html";
+    });
+
+    document.getElementById("avviaSupermercato").addEventListener("click", async () => {
+      if (sequenzaServizioAttiva || currentFloorIndex !== 5) return;
+      bloccaGuida();
+      const stato = document.getElementById("statoSupermercato");
+      const bottone = document.getElementById("avviaSupermercato");
+      const ritorno = puntoDiscesaDallAuto();
+      bottone.disabled = true;
+      autistaAPiedi.parent = floors[5].node;
+      autistaAPiedi.position.copyFrom(ritorno);
+      driver.setEnabled(false);
+      autistaAPiedi.setEnabled(true);
+
+      stato.textContent = "L'autista scende dalla macchina e cammina verso Carrello Pieno…";
+      await camminaPersona(autistaAPiedi, supermercatoIngresso, 1250);
+      await camminaPersona(autistaAPiedi, supermercatoPorta, 800);
+      stato.textContent = "Le porte del supermercato si aprono.";
+      await animaNumero(window.portaSupermercato.position.z, 2.5, 650, z => {
+        window.portaSupermercato.position.z = z;
+      });
+      await camminaPersona(autistaAPiedi, new BABYLON.Vector3(15, 0, 1), 600);
+      stato.textContent = "🛒 Entrata nel supermercato completata.";
+      completaServizio(5, "supermercato");
+      await attendi(700);
+      stato.textContent = "🛒 Frutta, pane e latte: la spesa è nel carrello.";
+      await attendi(1600);
+      sacchettiMercatoPersona.setEnabled(true);
+      await camminaPersona(autistaAPiedi, supermercatoPorta, 700);
+      await camminaPersona(autistaAPiedi, supermercatoIngresso, 750);
+      await camminaPersona(autistaAPiedi, ritorno, 1250);
+      sacchettiMercatoPersona.setEnabled(false);
+      sacchettiMercatoAuto.setEnabled(true);
+      await animaNumero(window.portaSupermercato.position.z, 1, 500, z => { window.portaSupermercato.position.z = z; });
+      autistaAPiedi.setEnabled(false);
+      driver.setEnabled(true);
+      bottone.disabled = false;
+      bottone.textContent = "Torna a fare la spesa";
+      stato.textContent = "✅ Spesa fatta: i sacchetti sono in macchina.";
+      sequenzaServizioAttiva = false;
+    });
+
+    function mostraInternoBagno() {
+      return new Promise(resolve => {
+        const pagina = document.getElementById("bagnoInterno");
+        const esci = document.getElementById("esciBagnoInterno");
+        pagina.classList.add("open");
+        esci.focus();
+        esci.addEventListener("click", () => {
+          pagina.classList.remove("open");
+          resolve();
+        }, { once: true });
+      });
+    }
+
+    function camminaPersona(persona, destinazione, durata) {
+      return new Promise(resolve => {
+        const partenza = persona.position.clone();
+        const direzione = destinazione.subtract(partenza);
+        persona.rotation.y = Math.atan2(direzione.x, direzione.z);
+        let trascorso = 0;
+        const passo = scene.onBeforeRenderObservable.add(() => {
+          trascorso += engine.getDeltaTime();
+          const t = Math.min(1, trascorso / durata);
+          persona.position.copyFrom(BABYLON.Vector3.Lerp(partenza, destinazione, t));
+          persona.position.y += Math.abs(Math.sin(t * Math.PI * 8)) * .045;
+          persona.metadata.gambaSx.rotation.x = Math.sin(t * Math.PI * 8) * .45;
+          persona.metadata.gambaDx.rotation.x = -persona.metadata.gambaSx.rotation.x;
+          if (t >= 1) {
+            scene.onBeforeRenderObservable.remove(passo);
+            persona.position.copyFrom(destinazione);
+            persona.metadata.gambaSx.rotation.x = 0;
+            persona.metadata.gambaDx.rotation.x = 0;
+            resolve();
+          }
+        });
+      });
+    }
+
+    scene.onBeforeRenderObservable.add(() => {
+      const persone = [autistaAPiedi, inservienteBagno];
+      const personaVicina = persone.some(persona =>
+        persona.isEnabled() &&
+        BABYLON.Vector3.Distance(persona.position, ingressoBagno) < 1.15
+      );
+      const posizionePorta = personaVicina ? -8.95 : -8;
+      window.portaBagno.position.z += (posizionePorta - window.portaBagno.position.z) * .14;
+    });
+
+    document.getElementById("scendiAutoBagno").addEventListener("click", () => {
+      if (sequenzaBagnoAttiva || currentFloorIndex !== 0) return;
+      sequenzaBagnoAttiva = true;
+      moveTarget = null;
+      destinationMarker.isVisible = false;
+      Object.keys(keys).forEach(key => { keys[key] = false; });
+      const stato = document.getElementById("statoBagno");
+      const scendi = document.getElementById("scendiAutoBagno");
+      const entra = document.getElementById("entraBagno");
+
+      car.computeWorldMatrix(true);
+      puntoDiscesaBagno = BABYLON.Vector3.TransformCoordinates(
+        new BABYLON.Vector3(-1.25, 0, 0),
+        car.getWorldMatrix()
+      );
+      puntoDiscesaBagno.y = 0;
+      driver.setEnabled(false);
+      autistaAPiedi.position.copyFrom(puntoDiscesaBagno);
+      autistaAPiedi.setEnabled(true);
+      stato.textContent = "L’autista è sceso. Ora premi “Entra in bagno”.";
+      scendi.disabled = true;
+      entra.disabled = false;
+    });
+
+    document.getElementById("entraBagno").addEventListener("click", async () => {
+      if (!sequenzaBagnoAttiva || !autistaAPiedi.isEnabled() || !puntoDiscesaBagno) return;
+      const stato = document.getElementById("statoBagno");
+      const scendi = document.getElementById("scendiAutoBagno");
+      const entra = document.getElementById("entraBagno");
+      entra.disabled = true;
+      stato.textContent = "L’autista si avvicina: la porta si aprirà automaticamente…";
+      await camminaPersona(autistaAPiedi, ingressoBagno, 1700);
+      await camminaPersona(autistaAPiedi, internoBagno, 700);
+      autistaAPiedi.setEnabled(false);
+      stato.textContent = "L’autista è dentro il bagno.";
+      await mostraInternoBagno();
+
+      autistaAPiedi.position.copyFrom(internoBagno);
+      autistaAPiedi.setEnabled(true);
+      await camminaPersona(autistaAPiedi, ingressoBagno, 700);
+      stato.textContent = "L’autista torna all’auto. L’inserviente aspetta il suo turno.";
+      await camminaPersona(autistaAPiedi, puntoDiscesaBagno, 1700);
+      autistaAPiedi.setEnabled(false);
+      driver.setEnabled(true);
+      await attendi(500);
+
+      stato.textContent = "L’inserviente entra con la scopa per pulire i bagni…";
+      await camminaPersona(inservienteBagno, ingressoBagno, 650);
+      await camminaPersona(inservienteBagno, internoBagno, 700);
+      inservienteBagno.setEnabled(false);
+      await attendi(2400);
+
+      inservienteBagno.position.copyFrom(internoBagno);
+      inservienteBagno.setEnabled(true);
+      await camminaPersona(inservienteBagno, ingressoBagno, 700);
+      await camminaPersona(inservienteBagno, new BABYLON.Vector3(-11.1, 0, -6.8), 650);
+      inservienteBagno.rotation.y = Math.PI;
+      stato.textContent = "✅ Bagni puliti. L’autista è di nuovo in auto.";
+      completaServizio(0, "bagno");
+      scendi.disabled = false;
+      scendi.textContent = "1. Scendi di nuovo";
+      entra.disabled = true;
+      puntoDiscesaBagno = null;
+      sequenzaBagnoAttiva = false;
+    });
+
+    function gestisciPranzo(spostamento) {
+      if (!ordineAttivo) { fermoDaMs = 0; return; }
+      if (spostamento > .002) { fermoDaMs = 0; prossimoMorsoMs = 900; return; }
+      fermoDaMs += engine.getDeltaTime();
+      if (fermoDaMs < 1200) return;
+      prossimoMorsoMs -= engine.getDeltaTime();
+      if (prossimoMorsoMs > 0) return;
+      prossimoMorsoMs = 900;
+      ordineAttivo.morsi++;
+      braccioDx.rotation.x = -1.9;
+      setTimeout(() => { braccioDx.rotation.x = -1.15; }, 260);
+      const scala = Math.max(.2, 1 - ordineAttivo.morsi * .18);
+      sacchettoBurger.scaling.set(scala, scala, scala);
+      if (ordineAttivo.morsi >= 5) {
+        document.getElementById("hint").textContent = "Pranzo finito, che buono! 😋";
+        sacchettoBurger.isVisible = false;
+        bicchiereBibita.isVisible = false;
+        cannuccia.isVisible = false;
+        ordineAttivo = null;
+        setTimeout(() => { document.getElementById("hint").textContent = "Tieni premuto il mouse sul pavimento per guidare"; }, 2600);
+      } else {
+        document.getElementById("hint").textContent = "🍔 morso " + ordineAttivo.morsi + "/5 — che buono!";
+      }
+    }
+
+    /* ================= CINEMA DRIVE-IN: film animati selezionabili ================= */
+    let faseSchermoCinema = 0;
+    let filmCinema = "citta";
+    const cinemaFilm = document.getElementById("cinemaFilm");
+    const numeroBigliettiCinema = document.getElementById("numeroBigliettiCinema");
+    const pagaCinema = document.getElementById("pagaCinema");
+    cinemaFilm.addEventListener("change", () => {
+      filmCinema = cinemaFilm.value;
+      faseSchermoCinema = 0;
+      document.getElementById("statoBigliettoCinema").textContent =
+        "Film cambiato: guarda lo schermo grande.";
+    });
+    pagaCinema.addEventListener("click", () => {
+      const quantita = Number(numeroBigliettiCinema.value);
+      const film = cinemaFilm.options[cinemaFilm.selectedIndex].text;
+      const codice = "CIN-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      document.getElementById("statoBigliettoCinema").textContent =
+        `✅ ${quantita} ${quantita === 1 ? "biglietto" : "biglietti"} per «${film}». Codice ${codice}. Buona visione!`;
+      completaServizio(0, "cinema");
+    });
+
+    function titoloFilm(ctx, piattaforma, titolo, colore) {
+      ctx.fillStyle = "rgba(0,0,0,.58)";
+      ctx.fillRect(0, 0, 512, 54);
+      ctx.fillStyle = colore;
+      ctx.font = "bold 22px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText(piattaforma, 18, 34);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 20px Arial";
+      ctx.textAlign = "right";
+      ctx.fillText(titolo, 494, 34);
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      ctx.fillRect(18, 268, 476, 5);
+      ctx.fillStyle = colore;
+      ctx.fillRect(18, 268, (faseSchermoCinema * 18) % 476, 5);
+    }
+
+    function disegnaSchermoCinema() {
+      const ctx = window.schermoCinemaCtx;
+      if (!ctx) return;
+      faseSchermoCinema += .04;
+      const w = 512, h = 288;
+
+      if (filmCinema === "citta") {
+        const cielo = ctx.createLinearGradient(0, 0, 0, h);
+        cielo.addColorStop(0, "#11152e");
+        cielo.addColorStop(1, "#8b1527");
+        ctx.fillStyle = cielo;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#f5e7c6";
+        ctx.beginPath();
+        ctx.arc(410, 92, 36, 0, Math.PI * 2);
+        ctx.fill();
+        for (let x = 0; x < w; x += 42) {
+          const altezza = 55 + ((x * 17) % 90);
+          ctx.fillStyle = x % 84 ? "#12131a" : "#1c1d27";
+          ctx.fillRect(x, h - altezza, 38, altezza);
+          ctx.fillStyle = "#f0b64b";
+          for (let y = h - altezza + 14; y < h - 18; y += 22) ctx.fillRect(x + 8, y, 7, 9);
+        }
+        const autoX = (faseSchermoCinema * 80) % 600 - 70;
+        ctx.fillStyle = "#d81f32";
+        ctx.fillRect(autoX, 232, 64, 18);
+        ctx.fillStyle = "#fff3a0";
+        ctx.fillRect(autoX + 58, 235, 16, 6);
+        titoloFilm(ctx, "PRIMO FILM", "LA CITTÀ DELLE LUCI", "#e50914");
+      } else if (filmCinema === "stelle") {
+        const cielo = ctx.createLinearGradient(0, 0, 0, h);
+        cielo.addColorStop(0, "#10145d");
+        cielo.addColorStop(1, "#5b3bb2");
+        ctx.fillStyle = cielo;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#fff";
+        for (let i = 0; i < 32; i++) {
+          const x = (i * 83) % w;
+          const y = 60 + (i * 47) % 125;
+          const r = 1 + Math.abs(Math.sin(faseSchermoCinema * 2 + i)) * 2;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#1c225d";
+        ctx.fillRect(180, 190, 155, 78);
+        ctx.fillRect(238, 135, 42, 133);
+        [198, 305].forEach(x => {
+          ctx.beginPath();
+          ctx.moveTo(x, 190);
+          ctx.lineTo(x + 18, 150);
+          ctx.lineTo(x + 36, 190);
+          ctx.fill();
+        });
+        const stellaX = 80 + (faseSchermoCinema * 45) % 370;
+        const stellaY = 145 - Math.sin(faseSchermoCinema * 1.7) * 45;
+        ctx.fillStyle = "#ffe680";
+        ctx.beginPath();
+        ctx.arc(stellaX, stellaY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        titoloFilm(ctx, "SECONDO FILM", "IL REGNO DELLE STELLE", "#7ec8ff");
+      } else {
+        const mare = ctx.createLinearGradient(0, 0, 0, h);
+        mare.addColorStop(0, "#063d62");
+        mare.addColorStop(1, "#041c32");
+        ctx.fillStyle = mare;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(120,220,255,.42)";
+        ctx.lineWidth = 3;
+        for (let y = 85; y < h; y += 28) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 12) {
+            const onda = y + Math.sin(x * .035 + faseSchermoCinema * 2 + y) * 6;
+            x ? ctx.lineTo(x, onda) : ctx.moveTo(x, onda);
+          }
+          ctx.stroke();
+        }
+        const subX = 95 + (faseSchermoCinema * 38) % 350;
+        ctx.fillStyle = "#f1b51c";
+        ctx.beginPath();
+        ctx.ellipse(subX, 175, 58, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(subX - 8, 137, 16, 22);
+        ctx.fillStyle = "#9be8ff";
+        [-25, 0, 25].forEach(dx => {
+          ctx.beginPath();
+          ctx.arc(subX + dx, 173, 7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        titoloFilm(ctx, "TERZO FILM", "MISSIONE OCEANO", "#36b8f4");
+      }
+      window.schermoCinemaTexture.update();
+    }
+    setInterval(disegnaSchermoCinema, 120);
+
+    /* ================= PARCHEGGI (catalogo strutture) ================= */
+    const facilityCatalog = [
+      { area: "Zona Stazione", chain: "Parcheggio Bussola", type: "Sotterraneo" },
+      { area: "Zona Stazione", chain: "Parcheggio Orologio", type: "Multipiano" },
+      { area: "Zona Parco", chain: "Parcheggio Girasole", type: "Scoperto" },
+      { area: "Zona Parco", chain: "Parcheggio Bussola", type: "Sotterraneo" },
+      { area: "Zona Museo", chain: "Parcheggio Orologio", type: "Multipiano" },
+      { area: "Zona Museo", chain: "Parcheggio Lanterna", type: "Custodito" },
+      { area: "Zona Lago", chain: "Parcheggio Girasole", type: "Scoperto" },
+      { area: "Zona Lago", chain: "Parcheggio Lanterna", type: "Custodito" }
+    ];
+    let selectedStore = null;
+    let activeStore = null;
+    const serviceArea = document.getElementById("serviceArea");
+    const storeChain = document.getElementById("storeChain");
+    [...new Set(facilityCatalog.map(s => s.area))].forEach(area => serviceArea.add(new Option(area, area)));
+    [...new Set(facilityCatalog.map(s => s.chain))].sort().forEach(chain => storeChain.add(new Option(chain, chain)));
+
+    function renderStoreOptions() {
+      const area = serviceArea.value;
+      const chain = storeChain.value;
+      const type = document.getElementById("storeType").value;
+      const matches = facilityCatalog.filter(s => s.area === area && (!chain || s.chain === chain) && (!type || s.type === type));
+      const container = document.getElementById("storeResults");
+      container.innerHTML = "";
+      selectedStore = matches.find(s => activeStore && s.area === activeStore.area && s.chain === activeStore.chain && s.type === activeStore.type) || matches[0] || null;
+      matches.forEach(store => {
+        const button = document.createElement("button");
+        button.className = "store-option";
+        button.type = "button";
+        button.innerHTML = `<strong>${store.chain}</strong><span>${store.type} • ${store.area}</span>` +
+          "<small>Sei piani, ascensore auto incluso</small>";
+        if (store === selectedStore) button.classList.add("selected");
+        button.addEventListener("click", () => {
+          selectedStore = store;
+          document.querySelectorAll(".store-option").forEach(o => o.classList.toggle("selected", o === button));
+          document.getElementById("confirmStore").disabled = false;
+        });
+        container.appendChild(button);
+      });
+      if (!matches.length) container.innerHTML = '<p class="integration-note">Nessun parcheggio corrisponde ai filtri scelti.</p>';
+      document.getElementById("confirmStore").disabled = !selectedStore;
+    }
+    [serviceArea, storeChain, document.getElementById("storeType")].forEach(c => c.addEventListener("change", renderStoreOptions));
+    renderStoreOptions();
+
+    document.getElementById("confirmStore").addEventListener("click", () => {
+      if (!selectedStore) return;
+      activeStore = { ...selectedStore };
+      const description = `${activeStore.chain} • ${activeStore.type} • ${activeStore.area}`;
+      document.getElementById("activeStoreLabel").textContent = description + " — parcheggio su più piani, ascensore auto incluso.";
+      document.getElementById("welcomeTitle").textContent = "Eccoci a Sottopassaggio!";
+      document.getElementById("welcomeStore").textContent = `Hai scelto ${description}. Entra, guida fino al posto e prenota.`;
+      document.getElementById("storeScreen").classList.add("hidden");
+      document.getElementById("welcomeScreen").classList.remove("hidden");
+    });
+    document.getElementById("changeStore").addEventListener("click", () => {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("storeScreen").classList.remove("hidden");
+      if (activeStore) {
+        serviceArea.value = activeStore.area;
+        storeChain.value = activeStore.chain;
+        document.getElementById("storeType").value = activeStore.type;
+      }
+      renderStoreOptions();
+    });
+
+    document.getElementById("enterStore").addEventListener("click", () => {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+    });
+
+    /* ================= CREAZIONE AUTISTA ================= */
+    const pers = { genere: "donna", pelle: "#f3c39a", capelli: "#5b3a1e", vestito: "#2776b8", auto: "#d1462f" };
+    const pelli = ["#f7d7b6", "#f3c39a", "#c98a5b", "#8d5a3a"];
+    const capelliCol = ["#2b2b2b", "#5b3a1e", "#b0651f", "#e8c33a", "#c0392b"];
+    const vestiti = ["#2776b8", "#57c26a", "#e84393", "#fb923c", "#a855f7", "#e8f542"];
+    const autoColori = ["#d1462f", "#2e7aa4", "#e5e5e5", "#1c1c1c", "#3f8a5a", "#c9a13b"];
+
+    function svgPersona(p) {
+      const g = p.genere === "donna";
+      return `<svg viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="6" y="52" width="58" height="30" rx="6" fill="#20242c"/>
+        <rect x="10" y="56" width="50" height="10" rx="3" fill="#5b6572"/>
+        <line x1="30" y1="48" x2="24" y2="70" stroke="${p.pelle}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="40" y1="48" x2="46" y2="70" stroke="${p.pelle}" stroke-width="6" stroke-linecap="round"/>
+        ${g
+          ? `<path d="M35 18 L20 50 Q35 56 50 50 Z" fill="${p.vestito}" stroke="#00000022"/>`
+          : `<rect x="24" y="18" width="22" height="32" rx="8" fill="${p.vestito}" stroke="#00000022"/>`}
+        <circle cx="35" cy="12" r="12" fill="${p.pelle}"/>
+        ${g
+          ? `<path d="M23 10 Q23 -2 35 -2 Q47 -2 47 10 L47 22 Q43 18 43 10 Q39 1 30 3 Q24 5 26 14 Q26 20 23 22 Z" fill="${p.capelli}"/>`
+          : `<path d="M24 8 Q25 -1 35 -1 Q45 -1 46 8 Q40 3 35 4 Q30 3 24 8 Z" fill="${p.capelli}"/>`}
+        <circle cx="30" cy="12" r="1.6" fill="#222"/>
+        <circle cx="40" cy="12" r="1.6" fill="#222"/>
+        <path d="M30 17 Q35 20 40 17" stroke="#a33" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="35" cy="65" r="9" fill="none" stroke="${p.auto}" stroke-width="4"/>
+      </svg>`;
+    }
+    function disegnaAnteprima() {
+      document.getElementById("anteprimaAvatar").innerHTML = svgPersona(pers);
+    }
+    function creaPallini(idContenitore, colori, chiave) {
+      const contenitore = document.getElementById(idContenitore);
+      colori.forEach((colore, indice) => {
+        const bottone = document.createElement("button");
+        bottone.type = "button";
+        bottone.className = "pallino" + (pers[chiave] === colore ? " sel" : "");
+        bottone.style.background = colore;
+        bottone.setAttribute("aria-label", chiave + " " + (indice + 1));
+        bottone.addEventListener("click", () => {
+          pers[chiave] = colore;
+          contenitore.querySelectorAll(".pallino").forEach(a => a.classList.remove("sel"));
+          bottone.classList.add("sel");
+          disegnaAnteprima();
+          applyAvatarChoices();
+        });
+        contenitore.appendChild(bottone);
+      });
+    }
+    creaPallini("scelta-pelle", pelli, "pelle");
+    creaPallini("scelta-capelli", capelliCol, "capelli");
+    creaPallini("scelta-vestito", vestiti, "vestito");
+    creaPallini("scelta-auto", autoColori, "auto");
+
+    document.querySelectorAll("[data-gender]").forEach(button => {
+      button.addEventListener("click", () => {
+        pers.genere = button.dataset.gender;
+        document.querySelectorAll("[data-gender]").forEach(o => o.classList.toggle("sel", o === button));
+        disegnaAnteprima();
+        applyAvatarChoices();
+      });
+    });
+
+    function applyAvatarChoices() {
+      skinMaterial.diffuseColor = BABYLON.Color3.FromHexString(pers.pelle);
+      avatarMaterial.diffuseColor = BABYLON.Color3.FromHexString(pers.vestito);
+      hairMaterial.diffuseColor = BABYLON.Color3.FromHexString(pers.capelli);
+      carroMat.diffuseColor = BABYLON.Color3.FromHexString(pers.auto);
+      const isWoman = pers.genere === "donna";
+      torso.scaling.x = isWoman ? .88 : 1.12;
+      torso.scaling.z = isWoman ? .9 : 1.05;
+      longHair.isVisible = isWoman;
+      hairCap.scaling.y = isWoman ? .58 : .5;
+    }
+    disegnaAnteprima();
+    applyAvatarChoices();
+
+    document.getElementById("saveAvatar").addEventListener("click", () => {
+      applyAvatarChoices();
+      document.getElementById("avatarModal").classList.add("closed");
+      document.getElementById("editAvatar").textContent = "Modifica autista";
+    });
+    document.getElementById("editAvatar").addEventListener("click", () => {
+      document.getElementById("avatarModal").classList.remove("closed");
+    });
+
+    /* ================= USCITA ================= */
+    function setCheckoutStep(step) {
+      document.querySelectorAll(".checkout-step").forEach(el => el.classList.toggle("active", el.id === step));
+      const progressStep = { reviewStep: 1, deliveryStep: 2, successStep: 3 }[step];
+      document.querySelectorAll("[data-progress]").forEach(el => el.classList.toggle("active", Number(el.dataset.progress) <= progressStep));
+    }
+
+    function renderCheckoutReview() {
+      const container = document.getElementById("reviewItems");
+      container.innerHTML = "";
+      cart.forEach((spot, index) => {
+        const row = document.createElement("div");
+        row.className = "review-row";
+        row.innerHTML = `<div><strong>Posto ${spot.code}</strong><small>${spot.floorName} · ${spot.area}</small></div>`;
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "Libera";
+        remove.addEventListener("click", () => {
+          cart.splice(index, 1);
+          spot.reserved = false;
+          aggiornaBandieraPosto(spot);
+          renderCart();
+          renderCheckoutReview();
+        });
+        row.appendChild(remove);
+        container.appendChild(row);
+      });
+      if (!cart.length) container.innerHTML = '<div class="empty">Nessun posto prenotato. Torna a guidare per scegliere un posto.</div>';
+      document.getElementById("proceedDelivery").disabled = !cart.length;
+    }
+
+    function apriPagamento() {
+      moveTarget = null;
+      destinationMarker.isVisible = false;
+      document.getElementById("shelfView").classList.remove("open");
+      renderCheckoutReview();
+      setCheckoutStep("reviewStep");
+      document.getElementById("deliveryError").textContent = "";
+      document.getElementById("modal").classList.add("open");
+    }
+
+    document.getElementById("addButton").addEventListener("click", () => {
+      if (!selectedProduct) return;
+      if (prenotaPosto(selectedProduct)) document.getElementById("productCard").style.display = "none";
+    });
+    document.getElementById("closeProduct").addEventListener("click", () => {
+      document.getElementById("productCard").style.display = "none";
+    });
+    document.getElementById("checkoutButton").addEventListener("click", apriPagamento);
+    document.querySelectorAll(".closeCheckout").forEach(button => {
+      button.addEventListener("click", () => document.getElementById("modal").classList.remove("open"));
+    });
+    document.getElementById("proceedDelivery").addEventListener("click", () => {
+      if (!cart.length) return;
+      setCheckoutStep("deliveryStep");
+    });
+
+    document.getElementById("proceedPayment").addEventListener("click", () => {
+      const targa = document.getElementById("address").value.trim().toUpperCase();
+      const date = document.getElementById("deliveryDate").value;
+      if (!targa || targa.length < 4 || !date) {
+        document.getElementById("deliveryError").textContent = "Inventa una targa (almeno 4 lettere o numeri) e scegli il giorno.";
+        return;
+      }
+      document.getElementById("deliveryError").textContent = "";
+      const ore = Number(document.getElementById("deliveryTime").value);
+      document.getElementById("orderMessage").innerHTML =
+        `<strong>🎫 Biglietto d'uscita</strong><br>Targa: ${escapeHtml(targa)}<br>Giorno: ${escapeHtml(date.split("-").reverse().join("/"))}, ${ore} ${ore === 1 ? "ora" : "ore"}<br>` +
+        `Parcheggio: ${activeStore ? activeStore.chain + " — " + activeStore.area : "Sottopassaggio"}<br>Posti: ${cart.map(spot => spot.code).join(", ")}<br>La sbarra si alza: puoi uscire!`;
+      cart.forEach(spot => { spot.reserved = false; aggiornaBandieraPosto(spot); });
+      cart.splice(0, cart.length);
+      renderCart();
+      setCheckoutStep("successStep");
+      animaSbarra();
+    });
+    document.querySelectorAll("[data-back]").forEach(button => {
+      button.addEventListener("click", () => setCheckoutStep(button.dataset.back === "1" ? "reviewStep" : "deliveryStep"));
+    });
+
+    function animaSbarra() {
+      const sbarra = window.sbarraUscita;
+      if (!sbarra) return;
+      let t = 0;
+      const salita = scene.onBeforeRenderObservable.add(() => {
+        t += engine.getDeltaTime() / 400;
+        sbarra.rotation.z = -Math.min(1, t) * Math.PI / 2.1;
+        if (t >= 1) {
+          scene.onBeforeRenderObservable.remove(salita);
+          setTimeout(() => {
+            let t2 = 0;
+            const discesa = scene.onBeforeRenderObservable.add(() => {
+              t2 += engine.getDeltaTime() / 400;
+              sbarra.rotation.z = -(1 - Math.min(1, t2)) * Math.PI / 2.1;
+              if (t2 >= 1) scene.onBeforeRenderObservable.remove(discesa);
+            });
+          }, 2200);
+        }
+      });
+    }
+
+    document.getElementById("restartApp").addEventListener("click", () => window.location.reload());
+
+    const deliveryDate = document.getElementById("deliveryDate");
+    for (let offset = 0; offset <= 5; offset++) {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      const value = date.toISOString().slice(0, 10);
+      const label = offset === 0
+        ? "Oggi, " + date.toLocaleDateString("it-IT", { day: "numeric", month: "long" })
+        : date.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      deliveryDate.add(new Option(label, value));
+    }
+
+    ripristinaPrenotazioni();
+    renderCart();
+
+    engine.runRenderLoop(() => scene.render());
+    function aggiornaSchermoDopoRotazione() {
+      const telefonoAdesso = window.matchMedia("(max-width: 900px), (max-height: 520px)").matches;
+      engine.setHardwareScalingLevel(
+        telefonoAdesso ? 1 : Math.max(1, Math.min(1.35, window.devicePixelRatio / 1.5))
+      );
+      [0, 160, 420].forEach(ritardo => {
+        setTimeout(() => {
+          engine.resize();
+          if (currentFloorIndex === 3 &&
+              window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches) {
+            camera.radius = Math.min(camera.radius, 7.8);
+          }
+        }, ritardo);
+      });
+    }
+    window.addEventListener("resize", aggiornaSchermoDopoRotazione);
+    window.addEventListener("orientationchange", aggiornaSchermoDopoRotazione);
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener("change", aggiornaSchermoDopoRotazione);
+    }
+
+  </script>
+<a id="tornaLibro" href="../../index.html#5">◀ Libro</a>
+<!--icona-corpo--><script>/* tasto «Salva l'app» */(()=>{
+const NOME="Sottopassaggio",WEB=/^http/.test(location.protocol),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let invito=null,gia=false;
+const motore=()=>{if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('salva.js').catch(()=>{})};
+if(SOLA){motore();return}
+const S=document.createElement('style');S.textContent='#salvaApp{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid #1d4ed8;background:#fff;font:22px/1 "Segoe UI Emoji",sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0005}#salvaApp:focus-visible,#salvaBox button:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}#salvaBox{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:#fff;color:#1e293b;font:18px/1.45 "Segoe UI",Arial,sans-serif;text-align:center}#salvaBox::backdrop{background:#000a}#salvaBox img{width:96px;height:96px}#salvaBox h2{margin:6px 0;font:bold 22px/1.2 "Segoe UI",Arial,sans-serif;color:#1e3a8a;letter-spacing:0;text-transform:none}#salvaBox p{margin:8px 0;font-size:18px;color:#1e293b}#salvaBox ol{text-align:left;margin:8px 0;padding-left:26px}#salvaBox li{margin:6px 0;color:#1e293b}#salvaBox button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1e3a8a;font:bold 18px "Segoe UI",Arial,sans-serif;cursor:pointer}#salvaBox button.si{background:#1d4ed8;color:#fff}@media print{#salvaApp{display:none}}';
+document.head.append(S);const b=document.createElement('button');b.id='salvaApp';b.type='button';b.textContent='📲';b.title="Salva l'app";b.setAttribute('aria-label',"Salva l'app con la sua icona");
+const D=document.createElement('dialog');D.id='salvaBox';D.setAttribute('aria-labelledby','salvaTit');document.body.append(b,D);
+['pointerdown','mousedown','touchstart','keydown','keyup'].forEach(e=>{D.addEventListener(e,x=>x.stopPropagation());b.addEventListener(e,x=>x.stopPropagation())});
+const posto=()=>{const f=document.getElementById('tornaLibro'),t=f||document.querySelector('a.back'),r=t&&t.getBoundingClientRect(),s=b.style;s.position=t&&!f&&getComputedStyle(t).position!=='fixed'?'absolute':'fixed';const giu=s.position==='absolute'?scrollY:0;s.left=s.right=s.top=s.bottom='auto';if(!r||!r.width){s.right='12px';s.bottom='12px';return}s.top=Math.round(r.top+giu+r.height/2-22)+'px';if(r.left<innerWidth/2)s.left=Math.round(r.right+8)+'px';else s.right=Math.round(innerWidth-r.left+8)+'px'};
+posto();addEventListener('resize',posto);addEventListener('load',posto);document.addEventListener('click',()=>setTimeout(posto,60));
+const p=(q,t)=>{const e=document.createElement(q);e.textContent=t;return e},lista=v=>{const o=document.createElement('ol');v.forEach(x=>o.append(p('li',x)));return o};
+function apri(){D.replaceChildren();const i=new Image();i.src='icona-192.png';i.alt='';const h=p('h2','Salva «'+NOME+'»');h.id='salvaTit';D.append(i,h);
+ if(!WEB)D.append(p('p',"Questa è l'icona dell'app. Per salvarla serve la versione online del libro."));
+ else if(gia)D.append(p('p',"Fatto! Cerca questa icona tra le tue app."));
+ else if(invito){D.append(p('p',"Avrai la sua icona, come una vera app. Si apre anche senza internet."));const s=p('button',"📲 Salva l'app");s.className='si';s.onclick=async()=>{const v=invito;invito=null;D.close();v.prompt();const r=await v.userChoice;if(r.outcome==='accepted'){gia=true;motore()}};D.append(s)}
+ else if(IOS)D.append(lista(["Tocca il tasto Condividi (il quadrato con la freccia in su).","Scegli «Aggiungi alla schermata Home».","Tocca «Aggiungi»."]));
+ else D.append(p('p',"Se l'hai già salvata, cerca questa icona tra le tue app. Se no:"),lista(["Apri il menu del browser (i tre puntini in alto).","Scegli «Installa app» oppure «Aggiungi a schermata Home».","Conferma."]));
+ const c=p('button','Chiudi');c.onclick=()=>D.close();D.append(c);D.showModal()}
+b.onclick=e=>{e.stopPropagation();apri()};addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{gia=true;motore();b.remove()});
+})()</script><!--/icona-corpo-->
+</body>
+</html>

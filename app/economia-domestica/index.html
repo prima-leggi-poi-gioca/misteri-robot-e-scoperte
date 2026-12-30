@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!--icona-testa--><script>try{if(new URLSearchParams(location.search).get('app')==='1')localStorage.setItem('misteri_aperta7','1')}catch(e){}</script>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icona-mela.png">
+<meta name="apple-mobile-web-app-title" content="Economia">
+<meta name="theme-color" content="#166534"><!--/icona-testa-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economia Domestica</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { min-height: 100%; overflow: hidden; background: #050505; font-family: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif; color: #f1ead2; }
+  :focus-visible { outline: 3px solid #ffcf33; outline-offset: 3px; }
+
+  /* ---------- STANZA CON LAMPADA ---------- */
+  .stanza { position: relative; height: 100%; overflow-y: auto; display: flex; align-items: safe center; justify-content: center; gap: 90px; transition: background 1s, opacity .8s; padding-inline: 16px; }
+  .stanza.accesa { background: radial-gradient(circle at 28% 55%, rgba(44,37,18,.35) 0%, rgba(20,18,10,.55) 45%, rgba(7,7,6,.75) 100%); }
+  /* video di sfondo del login, come in Coraggio: al buio si intravede, con la luce si accende */
+  #sfondoLogin { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; filter: brightness(.22) saturate(.7); transition: filter 1.2s ease; }
+  .stanza.accesa #sfondoLogin { filter: brightness(.75) saturate(1.05); }
+  .stanza > *:not([id="sfondoLogin"]) { position: relative; z-index: 1; }
+  .stanza > .nebbia, .stanza > .lucciola { position: absolute; }
+  .stanza.via { opacity: 0; pointer-events: none; }
+  .lampada { position: relative; width: 200px; height: 420px; flex-shrink: 0; z-index: 2; }
+  .paralume { position: absolute; top: 0; left: 30px; width: 140px; height: 50px; background: linear-gradient(#2a2a2a, #111); border-radius: 70px 70px 8px 8px; z-index: 3; }
+  .lampadina { position: absolute; top: 44px; left: 86px; width: 28px; height: 14px; border-radius: 0 0 14px 14px; background: #333; z-index: 2; transition: background .4s, box-shadow .4s; }
+  .accesa .lampadina { background: #fff6c8; box-shadow: 0 0 30px 12px #ffd76a; }
+  .asta { position: absolute; top: 50px; left: 98px; width: 4px; height: 340px; background: #1c1c1c; }
+  .base { position: absolute; bottom: 0; left: 55px; width: 90px; height: 14px; border-radius: 50%; background: #1c1c1c; }
+  .cono { position: absolute; top: 50px; left: -80px; width: 360px; height: 370px; background: linear-gradient(rgba(255,215,110,.45), rgba(255,215,110,0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity .8s; pointer-events: none; }
+  .accesa .cono { opacity: 1; }
+  .cordicella { position: absolute; top: 50px; left: 134px; width: 14px; height: 80px; background: none; border: none; cursor: grab; z-index: 4; transform-origin: top center; }
+  .cordicella::before { content: ""; position: absolute; top: 0; left: 6px; width: 2px; height: 70px; background: #bfa46a; transition: height .2s; }
+  .cordicella::after { content: ""; position: absolute; top: 66px; left: 1px; width: 12px; height: 12px; border-radius: 50%; background: #e7d29a; }
+  .cordicella.tirata { animation: tira .5s ease; }
+  @keyframes tira { 0% { transform: translateY(0); } 40% { transform: translateY(30px); } 70% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+  .suggerimento { position: absolute; top: 140px; left: 160px; white-space: nowrap; font-size: 15px; color: #a8966a; animation: lampeggia 1.6s infinite; }
+  .accesa .suggerimento { display: none; }
+  @keyframes lampeggia { 50% { opacity: .25; } }
+  .nebbia { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .banco { position: absolute; left: -50%; width: 200%; height: 45%;
+    background: radial-gradient(ellipse 30% 50% at 20% 50%, rgba(175,185,195,.34), transparent 70%), radial-gradient(ellipse 25% 40% at 55% 60%, rgba(155,165,180,.28), transparent 70%), radial-gradient(ellipse 30% 45% at 85% 45%, rgba(175,185,195,.3), transparent 70%);
+    filter: blur(18px); animation: scorri var(--t) linear infinite alternate; transition: filter 1s, opacity 1s; }
+  .banco.b1 { bottom: -5%; --t: 38s; } .banco.b2 { bottom: 20%; --t: 55s; opacity: .7; animation-direction: alternate-reverse; } .banco.b3 { top: 5%; --t: 70s; opacity: .45; }
+  @keyframes scorri { from { transform: translateX(-18%); } to { transform: translateX(18%); } }
+  .accesa .banco { filter: blur(18px) sepia(1) saturate(2.5) hue-rotate(-10deg) brightness(1.25); }
+  /* nebbia più fitta al buio, prima di accendere la lampada */
+  .stanza:not(.accesa) .banco { opacity: 1; filter: blur(22px) brightness(1.7); }
+  .stanza:not(.accesa) .banco.b4 { opacity: .9; }
+  .banco.b4 { top: 38%; --t: 46s; opacity: .55; height: 40%; }
+  .stanza:not(.accesa) .nebbia::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 70%, rgba(150,165,185,.22), transparent 70%); animation: respira 9s ease-in-out infinite alternate; }
+  @keyframes respira { from { opacity: .5; } to { opacity: 1; } }
+  .lucciola { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff08a; box-shadow: 0 0 10px 3px #ffe14d; opacity: 0; pointer-events: none; }
+  .accesa .lucciola { animation: svolazza var(--t) ease-in-out infinite alternate, brilla 2s ease-in-out infinite alternate; }
+  @keyframes svolazza { to { transform: translate(var(--dx), var(--dy)); } }
+  @keyframes brilla { from { opacity: .1; } to { opacity: 1; } }
+
+  .scheda { width: 380px; margin-block: 16px; padding: 26px 30px 22px; background: rgba(40,36,24,.55); border: 1px solid rgba(255,220,120,.15); border-radius: 18px; backdrop-filter: blur(6px);
+    opacity: 0; transform: translateY(20px) scale(.97); transition: opacity .9s .3s, transform .9s .3s; pointer-events: none; position: relative; z-index: 5; text-align: center; }
+  .accesa .scheda { opacity: 1; transform: none; pointer-events: auto; }
+  .logo { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; background: #fff; border: 4px solid #ffcf33; box-shadow: 0 0 30px rgba(255,207,51,.35); margin: 0 auto 14px; display: block; }
+  .scheda h1 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; font-size: 30px; font-weight: 800; margin-bottom: 4px; }
+  .scheda p.sotto { font-size: 14px; color: #bfb392; margin-bottom: 20px; }
+  .campo { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 0 14px; margin-bottom: 14px; text-align: left; }
+  .campo:focus-within { border-color: #ffcf33; box-shadow: 0 0 0 3px rgba(255,207,51,.15); }
+  .campo span { color: #8a826a; font-size: 16px; }
+  .campo input { flex: 1; background: none; border: none; outline: none; color: #f1ead2; font-size: 16px; padding: 13px 0; font-family: inherit; }
+  .campo input::placeholder { color: #8d8468; }
+  .entra { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #ffcf1f; color: #221c05; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 0 20px rgba(255,207,31,.35); transition: transform .15s, box-shadow .2s; font-family: inherit; }
+  .entra:hover { box-shadow: 0 0 32px rgba(255,207,31,.6); }
+  .entra:active { transform: scale(.97); }
+  .etichetta { font-size: 13px; color: #cbbf9c; text-align: left; margin: 2px 0 6px; }
+  .occhio { background: none; border: none; color: #cbbf9c; font-size: 18px; cursor: pointer; padding: 4px; }
+  .link-piccolo { background: none; border: none; color: #e7d29a; font-size: 14px; text-decoration: underline; cursor: pointer; margin-top: 10px; display: block; width: 100%; font-family: inherit; }
+  .msg { font-size: 14px; margin-top: 10px; }
+  .msg:empty { display: none; }
+  .msg.errore { color: #ff9a8a; } .msg.ok { color: #ffcf33; font-weight: 700; }
+  .divisore { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; font-size: 11px; letter-spacing: 1px; color: #9a9077; }
+  .divisore::before, .divisore::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.12); }
+  .qr-btn { width: 100%; padding: 12px; border-radius: 10px; cursor: pointer; background: rgba(0,0,0,.3); border: 1px solid rgba(255,220,120,.3); color: #f1ead2; font-size: 15px; font-weight: 700; font-family: inherit; }
+  .qr-btn:hover { background: rgba(255,255,255,.06); }
+  .qr-nota { font-size: 13px; color: #cbbf9c; margin-top: 8px; }
+
+  /* ---------- MENU ---------- */
+  .menu { position: fixed; inset: 0; overflow-y: auto; opacity: 0; transition: opacity .9s; padding-inline: 16px; }
+  .menu.vista { opacity: 1; }
+  .menu video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .menu .velo { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(8,20,35,.55), rgba(8,20,35,.25) 45%, rgba(8,20,35,.65)); z-index: 0; }
+  .menu-in { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding-block: 40px 60px; display: grid; gap: 28px; }
+  .testa { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .testa img { width: 84px; height: 84px; border-radius: 50%; background: #fff; border: 3px solid #fff; object-fit: cover; }
+  .testa h2 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.4); }
+  .testa p { color: #e9f2f8; font-size: 18px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  .carte { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .carta { display: grid; gap: 10px; align-content: start; text-decoration: none; color: #1B232C; background: rgba(250,251,252,.95); border-radius: 18px; padding: 22px; box-shadow: 0 14px 40px rgba(0,0,0,.28); transition: transform .2s, box-shadow .2s; }
+  .carta:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .carta .ico { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; }
+  .carta .ico svg { width: 38px; height: 38px; }
+  .carta h3 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; font-size: 26px; font-weight: 800; }
+  .carta p { font-size: 15.5px; color: #3c4650; }
+  .carta .vai { font-weight: 700; color: #1F55D8; margin-top: 4px; }
+  .esci { margin-left: auto; border: 1.5px solid rgba(255,255,255,.6); background: rgba(20,24,28,.5); color: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .ordine { color: #e9f2f8; font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  .musica { position: relative; z-index: 6; border: 1.5px solid rgba(255,255,255,.5); background: rgba(20,24,28,.6); color: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+
+  /* ---------- CAROSELLO DEI REPARTI ---------- */
+  .palco { position: relative; height: 420px; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; }
+  .palco.trascino { cursor: grabbing; }
+  .reparto { position: absolute; left: 50%; top: 0; width: 270px; height: 400px; margin-left: -135px; border-radius: 18px; overflow: hidden; text-decoration: none; color: #fff;
+    box-shadow: 0 25px 50px rgba(0,0,0,.35); transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .6s, opacity .6s; filter: grayscale(1) brightness(.8); }
+  .reparto.centro { filter: none; }
+  .reparto .fondo { position: absolute; inset: 0; }
+  .reparto .disegno { position: absolute; left: 50%; top: 40px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); }
+  .reparto .disegno svg { width: 92px; height: 92px; }
+  .reparto .num { position: absolute; top: 14px; left: 16px; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 2px; opacity: .85; }
+  .reparto .testo { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px 18px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+  .reparto h3 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; font-size: 25px; font-weight: 800; line-height: 1.05; margin-bottom: 6px; }
+  .reparto p { font-size: 14.5px; line-height: 1.35; opacity: .95; }
+  .reparto .vai { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 14px; background: rgba(255,255,255,.95); color: #1B232C; border-radius: 999px; padding: 5px 12px; opacity: 0; transition: opacity .4s; }
+  .reparto.centro .vai { opacity: 1; }
+  .reparto.nuovo::after { content: "NUOVO"; position: absolute; top: 14px; right: -30px; transform: rotate(35deg); background: #FFCF1F; color: #221c05; font-weight: 800; font-size: 11px; letter-spacing: 1px; padding: 4px 34px; }
+  .contatore { text-align: center; font-size: 14px; letter-spacing: 2px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .contatore b { color: #FFCF1F; }
+  .controlli { display: flex; justify-content: center; align-items: center; gap: 16px; }
+  .freccia { width: 46px; height: 46px; border-radius: 50%; cursor: pointer; border: 1.5px solid rgba(255,255,255,.7); background: rgba(20,24,28,.5); color: #fff; font-size: 22px; font-family: inherit; }
+  .freccia.avanti { background: #FFCF1F; color: #221c05; border-color: #FFCF1F; }
+  .puntini { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .puntino { width: 22px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); cursor: pointer; border: none; padding: 0; }
+  .puntino.attivo { background: #FFCF1F; width: 32px; }
+  .apri-riga { text-align: center; }
+  .apri-btn { display: inline-block; background: #FFCF1F; color: #221c05; font-weight: 800; font-size: 17px; text-decoration: none; border-radius: 999px; padding: 12px 26px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  .aiuto { text-align: center; font-size: 11px; letter-spacing: 3px; color: #e9f2f8; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  @media (max-width: 760px) { .palco { height: 360px; } .reparto { width: 220px; height: 340px; margin-left: -110px; } .reparto .disegno { width: 120px; height: 120px; margin-left: -60px; } .puntini { gap: 5px; flex-wrap: nowrap; } .puntino { width: 14px; } .puntino.attivo { width: 24px; } }
+
+  @media (max-width: 760px) {
+    .stanza { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 28px 16px 20px; }
+    .lampada { transform: scale(.62); transform-origin: top center; height: 262px; margin: 0 auto; }
+    /* cordicella piu' larga: si prende bene con il dito */
+    .cordicella { width: 64px; left: 109px; }
+    .cordicella::before { left: 31px; }
+    .cordicella::after { left: 26px; width: 14px; height: 14px; }
+    .suggerimento { font-size: 22px; top: 150px; }
+    .scheda { width: 100%; max-width: 380px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .banco, .lucciola, .suggerimento { animation: none !important; } }
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}.stanza{background:radial-gradient(circle at 28% 55%,#1a1a22,#050505 70%)}.stanza.accesa{background:radial-gradient(circle at 28% 45%,#6b5118,#2a1f0c 55%,#0c0905)!important}.menu{background:linear-gradient(160deg,#10324a,#1f6a7a 50%,#17402c)}.campo{margin-top:16px}.scheda p.sotto{color:#e4d8b4}.reparto p{opacity:1}@media(max-width:760px){.menu-in{padding-top:64px!important}.aiuto{display:none}#tornaLibro{top:12px;bottom:auto!important}}</style>
+</head>
+<body>
+<main class="stanza" id="stanza">
+  
+  <div class="nebbia"><div class="banco b1"></div><div class="banco b2"></div><div class="banco b3"></div><div class="banco b4"></div></div>
+  <div class="lampada">
+    <div class="cono"></div><div class="paralume"></div><div class="lampadina"></div><div class="asta"></div><div class="base"></div>
+    <button class="cordicella" id="cordicella" type="button" aria-label="Tira la cordicella per accendere la luce"></button>
+    <div class="suggerimento">&larr; tira la cordicella</div>
+  </div>
+  <div class="scheda" id="modulo">
+    <img class="logo" src="logo.svg" alt="">
+    <h1>Economia Domestica</h1>
+    <p class="sotto">Guide e consigli per la casa, un passo alla volta</p>
+    <form id="passoCrea">
+      <label class="campo"><span aria-hidden="true">&#128100;</span><input type="text" id="nome" placeholder="Come ti chiami? (facoltativo)" aria-label="Come ti chiami? Facoltativo" autocomplete="off" maxlength="30"></label>
+      <button class="entra" type="submit">Entra</button>
+    </form>
+    <p class="qr-nota">Il nome resta solo su questo dispositivo.</p>
+  </div>
+</main>
+
+<section class="menu" id="menu" hidden>
+  
+  <div class="velo"></div>
+  <div class="menu-in">
+    <div class="testa">
+      <img src="logo.svg" alt="">
+      <div><h2 id="saluto">Ciao!</h2><p>Scegli da dove cominciare.</p></div>
+      <button class="esci" id="esci" type="button">Esci</button>
+    </div>
+    <div class="palco" id="palco" aria-label="Reparti: trascina o usa le frecce"></div>
+    <div class="contatore"><b id="numAttuale">01</b> / <span id="numTot">09</span></div>
+    <div class="controlli">
+      <button class="freccia" id="indietro" type="button" aria-label="Reparto precedente">&#8249;</button>
+      <div class="puntini" id="puntini"></div>
+      <button class="freccia avanti" id="avanti" type="button" aria-label="Reparto successivo">&#8250;</button>
+    </div>
+    <div class="apri-riga"><a class="apri-btn" id="apriBtn" href="#">Entra in <span id="nomeAttuale"></span> &rarr;</a></div>
+    <div class="aiuto">TRASCINA &middot; ROTELLINA &middot; FRECCE &middot; CLICCA LA CARTA AL CENTRO PER ENTRARE</div>
+    <p class="ordine">L'ordine giusto per i panni: prima il bucato, poi lo stiro, infine si piega.</p>
+  </div>
+</section>
+
+
+<script>
+  const stanza = document.getElementById("stanza");
+  const cordicella = document.getElementById("cordicella");
+  const menu = document.getElementById("menu");
+  const nome = document.getElementById("nome");
+  const $ = id => document.getElementById(id);
+
+  /* ---------- memoria sicura (il browser potrebbe bloccarla) ---------- */
+  const leggi = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const scrivi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const CHIAVE_NOME = "ed-nome";
+  const autorizzato = () => { try { return sessionStorage.getItem("ed_auth") === "ok"; } catch (e) { return false; } };
+
+  for (let i = 0; i < 28; i++) {
+    const l = document.createElement("div");
+    l.className = "lucciola";
+    l.style.left = Math.random() * 100 + "vw";
+    l.style.top = Math.random() * 100 + "vh";
+    l.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    l.style.setProperty("--dy", (Math.random() * 160 - 80) + "px");
+    l.style.setProperty("--t", (4 + Math.random() * 5) + "s");
+    l.style.animationDelay = (Math.random() * 3) + "s, " + (Math.random() * 2) + "s";
+    stanza.appendChild(l);
+  }
+
+  function suonoClick(f = 1800) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(), vol = ctx.createGain();
+      osc.frequency.value = f;
+      vol.gain.setValueAtTime(.15, ctx.currentTime);
+      vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .06);
+      osc.connect(vol).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + .07);
+    } catch (e) {}
+  }
+
+  if (leggi(CHIAVE_NOME)) nome.value = leggi(CHIAVE_NOME);
+
+  cordicella.addEventListener("click", () => {
+    cordicella.classList.remove("tirata");
+    void cordicella.offsetWidth;
+    cordicella.classList.add("tirata");
+    suonoClick();
+    setTimeout(() => { stanza.classList.toggle("accesa"); if (stanza.classList.contains("accesa")) setTimeout(() => document.querySelector('.entra').focus(), 900); }, 200);
+  });
+
+  $("passoCrea").addEventListener("submit", e => {
+    e.preventDefault(); scrivi(CHIAVE_NOME, nome.value.trim()); suonoClick(1200);
+    try { sessionStorage.setItem("ed_auth", "ok"); } catch (e) {}
+    apriMenu();
+  });
+  function apriMenu(subito) {
+    const n = leggi(CHIAVE_NOME);
+    $("saluto").textContent = n ? "Ciao, " + n + "!" : "Ciao!";
+    stanza.classList.add("via");
+    menu.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add("vista")));
+    setTimeout(() => { stanza.hidden = true; }, subito ? 0 : 900);
+  }
+  $("esci").addEventListener("click", () => {
+    try { sessionStorage.removeItem("ed_auth"); } catch (e) {}
+    location.reload();
+  });
+
+  /* ---------- carosello dei reparti ---------- */
+  const W = 'fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+  const REPARTI = [
+    { href: "lavatrice/index.html", t: "Bucato Facile", d: "Dividi i panni, carica la lavatrice, scegli il programma e usa l'asciugatrice.", c: ["#2A8FB8", "#15506B"], svg: `<rect x="4" y="2.5" width="16" height="19" rx="2" ${W}/><circle cx="12" cy="13" r="5" ${W}/><path d="M7 6h4" ${W}/>` },
+    { href: "stiro/index.html", t: "Stiro Facile", d: "Maglietta, camicia, pantaloni e lenzuola: si stira col vapore e si piega.", c: ["#E07A3A", "#8C3A12"], svg: `<path d="M3 17h17v-3c0-3-2.5-5-6-5H8c-1 0-1.6.5-1.8 1.3L3 17z" ${W}/><path d="M9 9V6h6" ${W}/>` },
+    { href: "piegamagliette/index.html", t: "Piegamagliette", d: "La tavola di cartone che piega le magliette tutte uguali.", c: ["#8A5BC4", "#472476"], svg: `<path d="M3 4h6v8H3zM10 4h4v8h-4zM15 4h6v8h-6zM3 13h6v7H3zM10 13h4v7h-4zM15 13h6v7h-6z" ${W}/>` },
+    { href: "pulizie/index.html", t: "Pulizie di Casa", d: "Casa in 3D con 4 stanze e giardino: scegli chi pulisce e segui i 5 trucchi.", c: ["#43A05A", "#1C5A2C"], svg: `<path d="M3 11l9-7 9 7v9H3z" ${W}/><path d="M10 20v-5h4v5" ${W}/>`, nuovo: true },
+    { href: "pulizie/settimana.html", t: "Programma Pulizie", d: "La settimana con gli orari e le spunte, e le pulizie straordinarie: tende, armadi, lampadari…", c: ["#E0663F", "#7A2A12"], svg: `<rect x="3" y="4.5" width="18" height="16" rx="2" ${W}/><path d="M3 9h18M8 2.5v4M16 2.5v4M7.5 14l2 2 4-4" ${W}/>`, nuovo: true },
+    { href: "letto/index.html", t: "Rifare il Letto", d: "Lenzuolo con gli angoli, angoli a busta, coperta, risvolto e cuscini.", c: ["#4F7FC0", "#1F3F70"], svg: `<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" ${W}/><circle cx="7" cy="11" r="2" ${W}/>`, nuovo: true },
+    { href: "piatti/index.html", t: "Lavare i Piatti", d: "A mano con i tuoi clic: lava, sciacqua e asciuga. E come si carica la lavastoviglie.", c: ["#2BA3A0", "#0F5C5A"], svg: `<circle cx="12" cy="12" r="7" ${W}/><circle cx="12" cy="12" r="4" ${W}/><path d="M2 4v5M4 4v5M3 9v11M21 3c-2 1-2 5 0 7v10" ${W}/>`, nuovo: true },
+    { href: "scarpe/index.html", t: "Scarpe in Lavatrice", d: "A freddo, senza centrifuga, poi ad asciugare all'aria sul balcone.", c: ["#E2A12B", "#8A5A06"], svg: `<path d="M3 16c0-3 1-7 3-7l3 2c2 1 4 1 6 2l5 1c1 0 1 2 1 3v1H3z" ${W}/><path d="M3 19h18" ${W}/>`, nuovo: true },
+    { href: "cucito/index.html", t: "Imparo a Cucire", d: "L'orlo ai pantaloni: segna, taglia, cuci. E come si attacca un bottone.", c: ["#D2527A", "#7A1E3E"], svg: `<path d="M4 20L18 6" ${W}/><circle cx="19" cy="5" r="1.6" ${W}/><path d="M6 13c3 1 5 3 5 7" ${W} stroke-dasharray="2 2"/>`, nuovo: true },
+    { href: "consigli.html", t: "Indice dei Consigli", d: "Tutti i consigli in un posto solo: cerca una parola, scegli un argomento e fatteli leggere.", c: ["#F2B632", "#8A5A06"], svg: `<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" ${W}/>`, nuovo: true },
+    { href: "cucina/index.html", t: "Cucina", d: "Il ricettario PuntoRealizzo: scrivi le tue ricette, passo per passo.", c: ["#C4473A", "#6E1C14"], svg: `<path d="M5 11h14v2a7 7 0 0 1-14 0v-2z" ${W}/><path d="M3 11h18M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5" ${W}/>` }
+  ];
+  const palco = $("palco"), puntini = $("puntini");
+  const leggiNum = () => { const v = parseInt(leggi("ed-reparto"), 10); return isNaN(v) ? 3 : Math.max(0, Math.min(REPARTI.length - 1, v)); };
+  let attuale = leggiNum(), haTrascinato = false;
+  $("numTot").textContent = String(REPARTI.length).padStart(2, "0");
+  const carteR = REPARTI.map((r, i) => {
+    const a = document.createElement("a");
+    a.className = "reparto" + (r.nuovo ? " nuovo" : ""); a.href = r.href; a.draggable = false;
+    a.innerHTML = `<div class="fondo" style="background:linear-gradient(160deg,${r.c[0]},${r.c[1]})"></div><span class="num">${String(i + 1).padStart(2, "0")}</span><div class="disegno"><svg viewBox="0 0 24 24" aria-hidden="true">${r.svg}</svg></div><div class="testo"><h3>${r.t}</h3><p>${r.d}</p><span class="vai">Entra &rarr;</span></div>`;
+    a.addEventListener("click", e => { if (haTrascinato || i !== attuale) { e.preventDefault(); if (!haTrascinato) vaiA(i); } else scrivi("ed-reparto", String(i)); });
+    palco.appendChild(a);
+    const d = document.createElement("button"); d.className = "puntino"; d.type = "button"; d.setAttribute("aria-label", r.t); d.addEventListener("click", () => vaiA(i)); puntini.appendChild(d);
+    return a;
+  });
+  function disegnaCarosello() {
+    const passo = window.innerWidth < 760 ? 120 : 175;
+    carteR.forEach((c, i) => { const dd = i - attuale, ad = Math.abs(dd);
+      c.style.transform = `translateX(${dd * passo}px) translateZ(${-ad * 140}px) rotateY(${dd * -18}deg)`;
+      c.style.zIndex = 100 - ad; c.style.opacity = ad > 3 ? 0 : 1; c.style.pointerEvents = ad > 3 ? "none" : "auto";
+      c.classList.toggle("centro", dd === 0); c.tabIndex = dd === 0 ? 0 : -1; });
+    [...puntini.children].forEach((d, i) => d.classList.toggle("attivo", i === attuale));
+    $("numAttuale").textContent = String(attuale + 1).padStart(2, "0");
+    $("nomeAttuale").textContent = REPARTI[attuale].t; $("apriBtn").href = REPARTI[attuale].href;
+  }
+  function vaiA(i) { attuale = Math.max(0, Math.min(REPARTI.length - 1, i)); scrivi("ed-reparto", String(attuale)); disegnaCarosello(); suonoClick(1500); }
+  $("apriBtn").addEventListener("click", () => scrivi("ed-reparto", String(attuale)));
+  $("avanti").onclick = () => vaiA(attuale + 1); $("indietro").onclick = () => vaiA(attuale - 1);
+  document.addEventListener("keydown", e => { if (menu.hidden || e.target.closest("input")) return; if (e.key === "ArrowRight") vaiA(attuale + 1); if (e.key === "ArrowLeft") vaiA(attuale - 1); });
+  let bloccoRotella = false;
+  palco.addEventListener("wheel", e => { e.preventDefault(); if (bloccoRotella) return; vaiA(attuale + (e.deltaY > 0 || e.deltaX > 0 ? 1 : -1)); bloccoRotella = true; setTimeout(() => bloccoRotella = false, 350); }, { passive: false });
+  let inizioX = null;
+  palco.addEventListener("pointerdown", e => { inizioX = e.clientX; haTrascinato = false; palco.classList.add("trascino"); });
+  window.addEventListener("pointerup", e => { if (inizioX === null) return; const sp = e.clientX - inizioX; if (Math.abs(sp) > 40) { haTrascinato = true; vaiA(attuale + (sp < 0 ? 1 : -1)); setTimeout(() => haTrascinato = false, 50); } inizioX = null; palco.classList.remove("trascino"); });
+  window.addEventListener("resize", disegnaCarosello);
+  disegnaCarosello();
+  if (autorizzato()) apriMenu(true);
+</script>
+<a id="tornaLibro" href="../../index.html#7">◀ Libro</a>
+<!--icona-corpo--><script>/* tasto «Salva l'app» */(()=>{
+const NOME="Economia Domestica",WEB=/^http/.test(location.protocol),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let invito=null,gia=false;
+const motore=()=>{if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('salva.js').catch(()=>{})};
+if(SOLA){motore();return}
+const S=document.createElement('style');S.textContent='#salvaApp{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid #1d4ed8;background:#fff;font:22px/1 "Segoe UI Emoji",sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0005}#salvaApp:focus-visible,#salvaBox button:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}#salvaBox{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:#fff;color:#1e293b;font:18px/1.45 "Segoe UI",Arial,sans-serif;text-align:center}#salvaBox::backdrop{background:#000a}#salvaBox img{width:96px;height:96px}#salvaBox h2{margin:6px 0;font:bold 22px/1.2 "Segoe UI",Arial,sans-serif;color:#1e3a8a;letter-spacing:0;text-transform:none}#salvaBox p{margin:8px 0;font-size:18px;color:#1e293b}#salvaBox ol{text-align:left;margin:8px 0;padding-left:26px}#salvaBox li{margin:6px 0;color:#1e293b}#salvaBox button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #1d4ed8;background:#fff;color:#1e3a8a;font:bold 18px "Segoe UI",Arial,sans-serif;cursor:pointer}#salvaBox button.si{background:#1d4ed8;color:#fff}@media print{#salvaApp{display:none}}';
+document.head.append(S);const b=document.createElement('button');b.id='salvaApp';b.type='button';b.textContent='📲';b.title="Salva l'app";b.setAttribute('aria-label',"Salva l'app con la sua icona");
+const D=document.createElement('dialog');D.id='salvaBox';D.setAttribute('aria-labelledby','salvaTit');document.body.append(b,D);
+['pointerdown','mousedown','touchstart','keydown','keyup'].forEach(e=>{D.addEventListener(e,x=>x.stopPropagation());b.addEventListener(e,x=>x.stopPropagation())});
+const posto=()=>{const f=document.getElementById('tornaLibro'),t=f||document.querySelector('a.back'),r=t&&t.getBoundingClientRect(),s=b.style;s.position=t&&!f&&getComputedStyle(t).position!=='fixed'?'absolute':'fixed';const giu=s.position==='absolute'?scrollY:0;s.left=s.right=s.top=s.bottom='auto';if(!r||!r.width){s.right='12px';s.bottom='12px';return}s.top=Math.round(r.top+giu+r.height/2-22)+'px';if(r.left<innerWidth/2)s.left=Math.round(r.right+8)+'px';else s.right=Math.round(innerWidth-r.left+8)+'px'};
+posto();addEventListener('resize',posto);addEventListener('load',posto);document.addEventListener('click',()=>setTimeout(posto,60));
+const p=(q,t)=>{const e=document.createElement(q);e.textContent=t;return e},lista=v=>{const o=document.createElement('ol');v.forEach(x=>o.append(p('li',x)));return o};
+function apri(){D.replaceChildren();const i=new Image();i.src='icona-192.png';i.alt='';const h=p('h2','Salva «'+NOME+'»');h.id='salvaTit';D.append(i,h);
+ if(!WEB)D.append(p('p',"Questa è l'icona dell'app. Per salvarla serve la versione online del libro."));
+ else if(gia)D.append(p('p',"Fatto! Cerca questa icona tra le tue app."));
+ else if(invito){D.append(p('p',"Avrai la sua icona, come una vera app. Si apre anche senza internet."));const s=p('button',"📲 Salva l'app");s.className='si';s.onclick=async()=>{const v=invito;invito=null;D.close();v.prompt();const r=await v.userChoice;if(r.outcome==='accepted'){gia=true;motore()}};D.append(s)}
+ else if(IOS)D.append(lista(["Tocca il tasto Condividi (il quadrato con la freccia in su).","Scegli «Aggiungi alla schermata Home».","Tocca «Aggiungi»."]));
+ else D.append(p('p',"Se l'hai già salvata, cerca questa icona tra le tue app. Se no:"),lista(["Apri il menu del browser (i tre puntini in alto).","Scegli «Installa app» oppure «Aggiungi a schermata Home».","Conferma."]));
+ const c=p('button','Chiudi');c.onclick=()=>D.close();D.append(c);D.showModal()}
+b.onclick=e=>{e.stopPropagation();apri()};addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{gia=true;motore();b.remove()});
+})()</script><!--/icona-corpo-->
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I miei progressi - Quiz Patente B</title>
+
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('misteri_aperta8')!=='1')location.replace('../../index.html#8')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚦</text></svg>">
+<style>#tornaLibro{position:fixed;right:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#16324f,#0e2444) fixed!important}@media(max-width:640px){.topbar{padding:14px}.topbar a{font-size:.95rem}.hero h1{font-size:1.45rem}}.topbar a{font-size:1rem}.contenitore{padding-bottom:90px}</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">Quiz <span>Patente B</span></div>
+  <a href="index.html">← Torna al menu</a>
+</div>
+
+<main class="contenitore progressi-pagina">
+  <div class="hero">
+    <h1>I miei progressi</h1>
+    <p>Risultati, argomenti da ripassare e prove a tempo.</p>
+  </div>
+
+  <section class="progressi-grid" aria-label="Riepilogo progressi">
+    <div class="stat-card"><strong id="tentativi">0</strong><span>quiz completati</span></div>
+    <div class="stat-card"><strong id="precisione">0%</strong><span>risposte corrette</span></div>
+    <div class="stat-card"><strong id="simulazioni">0</strong><span>prove a tempo</span></div>
+  </section>
+
+  <section class="card readiness-card">
+    <div>
+      <div class="categoria">COME STA ANDANDO</div>
+      <h2 id="stato">Da verificare</h2>
+      <p id="dettaglio"></p>
+    </div>
+    <a class="pulsante-link" href="simulazione.html">Fai una prova</a>
+  </section>
+
+  <section class="card">
+    <h2>Risultati per argomento</h2>
+    <div id="categorie" class="categorie-progressi"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ultimi tentativi</h2>
+    <div id="storico" class="storico-progressi"></div>
+    <div class="azioni azioni-progressi">
+      <a href="ripasso.html">Riprova le domande sbagliate</a>
+      <button id="cancella" class="pericolo" type="button">Cancella progressi</button>
+    </div>
+  </section>
+</main>
+
+<script src="progressi.js"></script>
+<script>
+  const riepilogo = QuizProgressi.riepilogo();
+  document.getElementById("tentativi").textContent = riepilogo.tentativi.length;
+  document.getElementById("precisione").textContent = riepilogo.percentuale + "%";
+  document.getElementById("simulazioni").textContent = riepilogo.esami.length;
+  document.getElementById("stato").textContent = riepilogo.stato;
+  document.getElementById("dettaglio").textContent = riepilogo.dettaglio;
+
+  const perCategoria = new Map();
+  riepilogo.risposte.forEach(r=>{
+    const nome = r.categoria || "Generale";
+    const dato = perCategoria.get(nome) || { corrette:0, totale:0 };
+    dato.totale++;
+    if(r.giusta) dato.corrette++;
+    perCategoria.set(nome, dato);
+  });
+  const categorie = document.getElementById("categorie");
+  const ordinate = [...perCategoria.entries()].sort((a,b)=>
+    (a[1].corrette/a[1].totale) - (b[1].corrette/b[1].totale)
+  );
+  if(!ordinate.length) categorie.innerHTML = "<p>Completa un quiz per vedere le statistiche.</p>";
+  ordinate.forEach(([nome,dato])=>{
+    const percentuale = Math.round(dato.corrette/dato.totale*100);
+    const riga = document.createElement("div");
+    riga.className = "categoria-riga";
+    riga.innerHTML = `
+      <div class="categoria-nome"><span></span><strong>${percentuale}%</strong></div>
+      <div class="barra-esterna"><div class="barra-interna" style="width:${percentuale}%"></div></div>`;
+    riga.querySelector("span").textContent = nome.replace(/^\d+\.\s*/, "");
+    categorie.appendChild(riga);
+  });
+
+  const storico = document.getElementById("storico");
+  const ultimi = riepilogo.tentativi.slice(-10).reverse();
+  if(!ultimi.length) storico.innerHTML = "<p>Nessun tentativo salvato.</p>";
+  ultimi.forEach(t=>{
+    const data = new Date(t.data).toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"});
+    const riga = document.createElement("div");
+    riga.className = "tentativo-riga";
+    riga.innerHTML = `<div><strong></strong><span>${data}</span></div><b>${t.corrette}/${t.totale}</b>`;
+    riga.querySelector("strong").textContent = t.titolo;
+    storico.appendChild(riga);
+  });
+
+  document.getElementById("cancella").addEventListener("click", ()=>{
+    if(confirm("Vuoi cancellare definitivamente tutti i progressi salvati su questo dispositivo?")){
+      QuizProgressi.cancella();
+      location.reload();
+    }
+  });
+</script>
+<a id="tornaLibro" href="../../index.html#8">◀ Libro</a>
+</body>
+</html>

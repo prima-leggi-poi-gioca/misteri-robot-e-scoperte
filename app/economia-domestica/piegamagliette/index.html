@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piegamagliette di cartone</title>
+<style>
+:root{
+  --bg:#ECEFF1; --surface:#F8FAFB; --ink:#1C232B; --muted:#56616D; --line:#CDD4DA;
+  --kraft:#C99D62; --kraft-2:#BB8D51; --kraft-edge:#8C6232; --kraft-ink:#3F2A12;
+  --accent:#1F55D8; --accent-ink:#FFFFFF; --accent-soft:#DCE5FB;
+  --tape:rgba(226,186,110,.62); --tape-edge:rgba(140,98,40,.55);
+  --shirt:#E0503F; --shirt-edge:#9E3024; --shirt-stitch:rgba(80,15,10,.45);
+  --table:#DDE3E7;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --marker:"Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;padding-inline:16px;padding-block:0 64px}
+:root{color-scheme:light}
+.bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.bg-veil{position:fixed;inset:0;z-index:-1;background:rgba(250,246,236,.45)}
+.wrap{position:relative;max-width:1040px;margin:24px auto 0;background:rgba(248,250,251,.93);border-radius:22px;padding:0 28px 28px;box-shadow:0 18px 50px rgba(90,60,10,.18)}
+@media (max-width:600px){.wrap{padding:0 14px 20px;margin-top:12px}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.08}
+p{margin:0}
+a{color:var(--accent)}
+
+/* hero */
+.hero{padding-block:48px 28px;display:grid;gap:18px}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800;letter-spacing:-.02em}
+h1 .kraft{color:var(--kraft-2)}
+.lead{font-size:20px;max-width:60ch;color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;color:var(--muted);font-size:15px}
+.facts b{color:var(--ink)}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.jump a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--surface);padding:8px 16px 8px 8px;border-radius:999px;font-weight:700}
+.jump a span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--kraft);color:var(--kraft-ink);font-family:var(--marker);font-size:19px}
+.jump a:hover{border-color:var(--kraft-2)}
+.jump a:focus-visible,button:focus-visible,label.seg:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+
+/* sections */
+section{padding-block:40px;border-top:1.5px dashed var(--line);display:grid;gap:22px}
+.sec-head{display:flex;align-items:baseline;gap:16px}
+.num{font-family:var(--marker);font-size:56px;line-height:.8;color:var(--kraft-2)}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+
+.materials{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 28px;padding:0;margin:0;list-style:none}
+.materials li{display:flex;gap:12px;align-items:flex-start;padding-block:8px;border-bottom:1px solid var(--line)}
+.materials li::before{content:"";flex:none;width:12px;height:12px;margin-top:7px;border:2px solid var(--kraft-2);border-radius:2px}
+
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto}
+.caption{font-size:14px;color:var(--muted);margin-top:8px}
+
+.segs{display:inline-flex;flex-wrap:wrap;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px}
+.seg{position:relative;cursor:pointer;border-radius:8px;padding:8px 14px;font-weight:700;font-size:15px;color:var(--muted)}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg:has(input:checked){background:var(--kraft);color:var(--kraft-ink)}
+.seg small{display:block;font-weight:400;font-size:12px}
+
+.big-dims{font-family:var(--display);font-size:clamp(26px,3.4vw,34px);font-weight:800;line-height:1.1}
+.big-dims em{font-style:normal;color:var(--kraft-2)}
+.notes{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.notes li{padding-left:18px;position:relative}
+.notes li::before{content:"";position:absolute;left:0;top:.65em;width:8px;height:2px;background:var(--kraft-2)}
+
+.steps{counter-reset:s;display:grid;gap:14px;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px}
+.steps li::before{content:counter(s);font-family:var(--marker);font-size:22px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--kraft-2);color:var(--ink)}
+.steps b{display:block}
+.warn{background:var(--accent-soft);border-radius:10px;padding:14px 16px;font-size:15px}
+
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.demo{grid-template-columns:1fr}}
+.stage-wrap{position:relative;width:100%;aspect-ratio:818/720;background:var(--table);border-radius:14px;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:818px;height:720px;transform-origin:0 0}
+.el{position:absolute;transform-origin:0 0;transition:transform var(--dur,950ms) cubic-bezier(.55,0,.3,1);backface-visibility:visible}
+.panel{background:
+   repeating-linear-gradient(90deg,rgba(60,35,10,.05) 0 2px,transparent 2px 9px),
+   linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.05)),var(--kraft);
+   border:1.5px solid var(--kraft-edge);border-radius:3px}
+.panel.up{box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.piece{overflow:hidden;pointer-events:none}
+.piece svg{position:absolute}
+.piece.folded{filter:drop-shadow(0 2px 2px rgba(0,0,0,.28)) brightness(.95)}
+.badge{position:absolute;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--marker);font-size:28px;background:var(--surface);color:var(--ink);border:2px solid var(--kraft-edge);transition:transform .3s,background .3s,color .3s;z-index:0}
+.badge.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transform:scale(1.18)}
+.collar{position:absolute;font-family:var(--marker);font-size:24px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+
+.panel-side{display:grid;gap:18px}
+.now{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:6px;min-height:150px}
+.now .count{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.now h3{font-size:26px;font-weight:800}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;font-size:16px;cursor:pointer;border-radius:10px;padding:11px 16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+button:hover:not(:disabled){border-color:var(--kraft-2)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);flex:1 1 170px}
+.steplist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steplist button{width:100%;text-align:left;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;border:none;background:transparent;padding:7px 8px;font-weight:400;font-size:15px;color:var(--muted)}
+.steplist button span{font-family:var(--marker);font-size:19px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--ink)}
+.steplist button.done span{background:var(--kraft);color:var(--kraft-ink)}
+.steplist button.active{background:var(--surface);color:var(--ink);font-weight:700;outline:1.5px solid var(--line)}
+.steplist button.active span{background:var(--accent);color:var(--accent-ink)}
+
+.chant{font-family:var(--marker);font-size:clamp(26px,3.6vw,36px);line-height:1.25;background:var(--kraft);color:var(--kraft-ink);border-radius:6px;padding:22px 24px;transform:rotate(-.6deg);background-image:repeating-linear-gradient(90deg,rgba(60,35,10,.05) 0 2px,transparent 2px 9px)}
+.chant small{display:block;font-family:var(--body);font-size:14px;margin-top:8px;opacity:.85}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;list-style:none;padding:0;margin:0}
+.tips li{border-top:2px solid var(--kraft-2);padding-top:10px}
+.tips b{display:block;margin-bottom:2px}
+
+@media (prefers-reduced-motion: reduce){ .el{transition:none} .badge{transition:none} }
+@media (max-width:900px){#to-menu{top:22px!important;bottom:auto!important;left:24px!important}.music{top:22px;bottom:auto;right:24px}}
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟫</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#d9c7f0,#b79adb) fixed!important}</style>
+</head>
+<body>
+
+
+<div class="bg-veil" aria-hidden="true"></div>
+<a id="to-menu" href="../index.html" style="position:fixed;left:16px;bottom:16px;z-index:20;background:#1B232C;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)">← Menu</a>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Lavoretto con uno scatolone</div>
+    <h1>Piegamagliette di <span class="kraft">cartone</span></h1>
+    <p class="lead">Sei rettangoli di cartone, un po' di scotch e la tavola è pronta. Poi bastano tre mosse per piegare ogni maglietta sempre uguale, come in negozio. Anche i bambini ci riescono da soli.</p>
+    <div class="facts">
+      <span><b>Tempo:</b> circa 20 minuti</span>
+      <span><b>Costo:</b> uno scatolone di recupero</span>
+      <span><b>Età:</b> dai 5 anni per piegare, il taglio lo fa un adulto</span>
+    </div>
+    <nav class="jump" aria-label="Le tre fasi">
+      <a href="#taglia"><span>1</span>Taglia</a>
+      <a href="#unisci"><span>2</span>Unisci con lo scotch</a>
+      <a href="#piega"><span>3</span>Piega la maglietta</a>
+    </nav>
+  </header>
+
+  <section aria-labelledby="h-mat">
+    <h2 id="h-mat">Cosa ti serve</h2>
+    <ul class="materials">
+      <li>Uno scatolone grande (o due medi) di cartone ondulato</li>
+      <li>Taglierino e un vecchio cartone sotto per non rovinare il tavolo</li>
+      <li>Metro o righello lungo, e una matita</li>
+      <li>Nastro adesivo da pacchi, quello largo 5 cm</li>
+      <li>Un pennarello per scrivere 1, 2, 3 sulla tavola</li>
+    </ul>
+  </section>
+
+  <section id="taglia" aria-labelledby="h-cut">
+    <div class="sec-head"><span class="num">1</span><h2 id="h-cut">Taglia 6 rettangoli uguali</h2></div>
+    <div class="segs" role="radiogroup" aria-label="Misura della tavola">
+      <label class="seg"><input type="radio" name="size" id="size-kid" value="kid">Bambino<small>taglie 4–10 anni</small></label>
+      <label class="seg"><input type="radio" name="size" id="size-adult" value="adult" checked>Adulto<small>taglie S–XL</small></label>
+      <label class="seg"><input type="radio" name="size" id="size-big" value="big">Grande<small>XXL e felpe</small></label>
+    </div>
+    <div class="two">
+      <div class="figure">
+        <svg id="cut-svg" role="img" aria-label="Schema di taglio: sei rettangoli uguali, A B C sopra e D E F sotto"></svg>
+        <p class="caption">Linee tratteggiate = dove tagliare. I pezzi possono venire anche da scatole diverse: conta solo che siano tutti della stessa misura.</p>
+      </div>
+      <div style="display:grid;gap:18px">
+        <p class="big-dims">Ogni pezzo: <em id="dim-piece">23 × 30 cm</em></p>
+        <p class="sub">Tavola finita circa <b id="dim-board">71 × 61 cm</b>. La maglietta piegata verrà larga come il pannello centrale.</p>
+        <ul class="notes">
+          <li>Taglia lontano dalle pieghe della scatola: ogni pezzo deve essere piatto e rigido.</li>
+          <li>Con il taglierino fai tre o quattro passate leggere lungo il righello, non una sola forte.</li>
+          <li>Scrivi a matita una lettera su ogni pezzo (A–F): ti servirà per metterli in ordine.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="unisci" aria-labelledby="h-join">
+    <div class="sec-head"><span class="num">2</span><h2 id="h-join">Unisci i pezzi e metti lo scotch</h2></div>
+    <div class="two">
+      <div style="display:grid;gap:14px">
+        <div class="figure">
+          <svg viewBox="0 0 600 540" role="img" aria-label="Montaggio: tre pezzi sopra e tre sotto, scotch su tutte le linee di unione">
+            <defs>
+              <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+              <pattern id="corr" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="var(--kraft)"/><rect width="2" height="9" fill="rgba(60,35,10,.06)"/></pattern>
+            </defs>
+            <g stroke="var(--kraft-edge)" stroke-width="2" fill="url(#corr)">
+              <rect x="40" y="40" width="150" height="195" rx="3"/>
+              <rect x="204" y="40" width="150" height="195" rx="3"/>
+              <rect x="368" y="40" width="150" height="195" rx="3"/>
+              <rect x="40" y="249" width="150" height="195" rx="3"/>
+              <rect x="204" y="249" width="150" height="195" rx="3"/>
+              <rect x="368" y="249" width="150" height="195" rx="3"/>
+            </g>
+            <g font-family="Patrick Hand, cursive" font-size="30" fill="var(--kraft-ink)" opacity=".55">
+              <text x="52" y="72">A</text><text x="216" y="72">B</text><text x="380" y="72">C</text>
+              <text x="52" y="281">D</text><text x="216" y="281">E</text><text x="380" y="281">F</text>
+            </g>
+            <g fill="var(--tape)" stroke="var(--tape-edge)" stroke-width="1">
+              <rect x="180" y="30" width="34" height="424"/>
+              <rect x="344" y="30" width="34" height="424"/>
+              <rect x="30" y="225" width="498" height="34"/>
+            </g>
+            <g font-family="Patrick Hand, cursive" fill="var(--kraft-ink)" text-anchor="middle">
+              <text x="105" y="160" font-size="64">1</text>
+              <text x="443" y="160" font-size="64">2</text>
+              <text x="279" y="380" font-size="64">3</text>
+            </g>
+            <g fill="none" stroke="var(--accent)" stroke-width="3.5" marker-end="url(#ah)">
+              <path d="M88 180 Q150 120 238 150"/>
+              <path d="M470 180 Q408 120 320 150"/>
+              <path d="M279 410 Q330 330 290 250"/>
+            </g>
+            <g font-family="Atkinson Hyperlegible, sans-serif" font-size="15" fill="var(--muted)">
+              <text x="197" y="490" text-anchor="middle">scotch</text>
+              <text x="361" y="490" text-anchor="middle">scotch</text>
+              <text x="540" y="247">scotch</text>
+              <path d="M197 474 V458 M361 474 V458" stroke="var(--muted)" stroke-width="1.5"/>
+            </g>
+            <text x="279" y="525" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="15" fill="var(--muted)">frecce blu = dove si ribalta ogni lato</text>
+          </svg>
+        </div>
+        <div class="figure">
+          <svg viewBox="0 0 340 120" role="img" aria-label="Cerniera vista di lato: due cartoni con 1 cm di spazio, scotch sopra e sotto">
+            <rect x="20" y="52" width="130" height="16" fill="var(--kraft)" stroke="var(--kraft-edge)" stroke-width="1.5"/>
+            <rect x="190" y="52" width="130" height="16" fill="var(--kraft)" stroke="var(--kraft-edge)" stroke-width="1.5"/>
+            <rect x="105" y="47" width="130" height="5" fill="var(--tape)" stroke="var(--tape-edge)"/>
+            <rect x="105" y="68" width="130" height="5" fill="var(--tape)" stroke="var(--tape-edge)"/>
+            <path d="M150 88 V100 M190 88 V100 M150 94 H190" stroke="var(--accent)" stroke-width="2" fill="none"/>
+            <g font-family="Atkinson Hyperlegible, sans-serif" font-size="14" fill="var(--muted)">
+              <text x="170" y="116" text-anchor="middle" fill="var(--accent)" font-weight="700">1 cm</text>
+              <text x="170" y="36" text-anchor="middle">scotch sopra</text>
+              <text x="20" y="96">scotch sotto</text>
+            </g>
+          </svg>
+          <p class="caption">La cerniera vista di lato. Lo spazio di 1 cm permette al cartone di ribaltarsi fino in fondo.</p>
+        </div>
+      </div>
+      <div style="display:grid;gap:18px">
+        <ol class="steps">
+          <li><div><b>Disponi i pezzi</b>A, B, C sopra e D, E, F sotto, come nel disegno.</div></li>
+          <li><div><b>Lascia 1 cm di spazio</b>Tra un pezzo e l'altro, più o meno la larghezza di un dito. Senza spazio la tavola non si chiude bene.</div></li>
+          <li><div><b>Scotch sulle 2 linee verticali</b>Una striscia lunga dall'alto fino in fondo su ogni linea. Premi bene con le dita.</div></li>
+          <li><div><b>Scotch sulla linea orizzontale</b>Una striscia per tutta la larghezza, da sinistra a destra.</div></li>
+          <li><div><b>Gira la tavola e ripeti</b>Stesse 3 strisce anche dall'altra parte. Così le cerniere reggono per mesi.</div></li>
+          <li><div><b>Scrivi 1, 2, 3 col pennarello</b>1 sul lato sinistro, 2 sul destro, 3 sulla parte bassa. Sono le mosse, in ordine.</div></li>
+        </ol>
+        <p class="warn"><b>Prova prima di usarla:</b> ribalta ogni lato sopra il centro. Deve arrivare piatto sopra il pannello centrale e tornare giù da solo senza strappare lo scotch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="piega" aria-labelledby="h-fold">
+    <div class="sec-head"><span class="num">3</span><h2 id="h-fold">Piega la maglietta</h2></div>
+    <p class="sub">Premi <b>Guarda tutto</b> per vedere la piegatura completa, oppure vai avanti un passo alla volta.</p>
+    <div class="demo">
+      <div class="stage-wrap" id="stage-wrap" aria-hidden="true">
+        <div class="stage" id="stage"></div>
+      </div>
+      <div class="panel-side">
+        <div class="now" aria-live="polite">
+          <div class="count" id="now-count">Passo 1 di 7</div>
+          <h3 id="now-title"></h3>
+          <p id="now-text"></p>
+        </div>
+        <div class="controls">
+          <button type="button" id="btn-prev">Indietro</button>
+          <button type="button" id="btn-next">Avanti</button>
+          <button type="button" class="primary" id="btn-play">Guarda tutto</button>
+        </div>
+        <ol class="steplist" id="steplist"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-teach">
+    <h2 id="h-teach">Per insegnarlo ai bambini</h2>
+    <div class="two">
+      <p class="chant">Uno: sinistra dentro.<br>Due: destra dentro.<br>Tre: sotto in su.<br>Riapri… e non c'è più!<small>Ripetetela a voce alta mentre piegate: dopo tre magliette la ricordano da soli.</small></p>
+      <ul class="tips">
+        <li><b>Colletto sempre in alto</b>Il bordo del colletto tocca il bordo alto del pannello centrale. Se parte storta, esce storta.</li>
+        <li><b>Maniche lunghe</b>Dopo la mossa 1 (e la 2), piega la manica lungo il bordo del pannello prima di riaprire.</li>
+        <li><b>Gara a tempo</b>Chi piega 5 magliette più in fretta, ma tutte uguali? Il mucchio ordinato vale doppio.</li>
+        <li><b>Rinforzala</b>Ricopri tutta la tavola di scotch trasparente: dura di più e si pulisce con un panno.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+
+(function(){
+  /* ---------- 1. Schema di taglio ---------- */
+  const SIZES = { kid:[18,22], adult:[23,30], big:[26,33] };
+  const GAP_CM = 1;
+  const cutSvg = document.getElementById('cut-svg');
+  function drawCut(w,h){
+    const s=10, g=2.5*s, m=3*s, off=7*s;
+    const pw=w*s, ph=h*s;
+    const sw=3*pw+2*g+2*m, sh=2*ph+g+2*m;
+    const vw=off+sw+s, vh=off+sh+s;
+    const fs=Math.min(pw,ph)*0.34, fsm=Math.max(pw*0.085,13), fsd=Math.max(pw*0.1,15);
+    let out=`<defs><pattern id="corr2" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="var(--kraft)"/><rect width="2" height="9" fill="rgba(60,35,10,.06)"/></pattern></defs>`;
+    out+=`<rect x="${off}" y="${off}" width="${sw}" height="${sh}" rx="4" fill="url(#corr2)" stroke="var(--kraft-edge)" stroke-width="2"/>`;
+    const L=['A','B','C','D','E','F'];
+    for(let j=0;j<2;j++)for(let i=0;i<3;i++){
+      const x=off+m+i*(pw+g), y=off+m+j*(ph+g);
+      out+=`<rect x="${x}" y="${y}" width="${pw}" height="${ph}" fill="rgba(255,255,255,.14)" stroke="var(--accent)" stroke-width="3" stroke-dasharray="10 7"/>`;
+      out+=`<text x="${x+pw/2}" y="${y+ph/2+fs*0.3}" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="${fs}" fill="var(--kraft-ink)">${L[j*3+i]}</text>`;
+      out+=`<text x="${x+pw/2}" y="${y+ph-fsm*0.9}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="${fsm}" fill="var(--kraft-ink)" opacity=".75">${w} × ${h}</text>`;
+    }
+    const ax=off+m, ay=off+m, dy=off-3*s, dx=off-3*s;
+    out+=`<g stroke="var(--ink)" stroke-width="2" fill="none"><path d="M${ax} ${dy} H${ax+pw} M${ax} ${dy-8} V${dy+8} M${ax+pw} ${dy-8} V${dy+8}"/><path d="M${dx} ${ay} V${ay+ph} M${dx-8} ${ay} H${dx+8} M${dx-8} ${ay+ph} H${dx+8}"/></g>`;
+    out+=`<text x="${ax+pw/2}" y="${dy-10}" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="${fsd}" fill="var(--ink)">${w} cm</text>`;
+    out+=`<text transform="translate(${dx-12} ${ay+ph/2}) rotate(-90)" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="${fsd}" fill="var(--ink)">${h} cm</text>`;
+    cutSvg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+    cutSvg.innerHTML=out;
+    document.getElementById('dim-piece').textContent=`${w} × ${h} cm`;
+    document.getElementById('dim-board').textContent=`${3*w+2*GAP_CM} × ${2*h+GAP_CM} cm`;
+  }
+  document.querySelectorAll('input[name="size"]').forEach(r=>r.addEventListener('change',()=>{ if(r.checked) drawCut(...SIZES[r.value]); }));
+  drawCut(...SIZES.adult);
+
+  /* ---------- 3. Animazione piegatura ---------- */
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ const bv=document.querySelector('.bg-video'); if(bv){ bv.removeAttribute('autoplay'); bv.pause(); } }
+  const DUR = reduce ? 1 : 950, PAUSE = 1100;
+  const M=56, W=230, H=300, G=8;
+  const BW=3*W+2*G, BH=2*H+G, SW=BW+2*M, SH=BH+2*M;
+  const xL=M+W+G/2, xR=M+2*W+1.5*G, yS=M+H+G/2;
+  const CX=SW/2, CY=SH/2, PERS=2400;
+  const c=[M, M+W+G, M+2*W+2*G], r=[M, M+H+G];
+  const stage=document.getElementById('stage'), wrapEl=document.getElementById('stage-wrap');
+  stage.style.setProperty('--dur', DUR+'ms');
+
+  const shirt=`<svg width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}"><g transform="translate(${M} ${M})">
+    <path d="M302 0 Q353 30 404 0 L522 18 L702 120 L652 210 L572 170 L577 590 Q353 602 129 590 L134 170 L54 210 L4 120 L184 18 Z" fill="var(--shirt)" stroke="var(--shirt-edge)" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke="var(--shirt-stitch)" stroke-width="2" stroke-dasharray="7 6">
+      <path d="M292 4 Q353 46 414 4"/><path d="M20 113 L68 200"/><path d="M686 113 L638 200"/><path d="M131 572 Q353 586 575 572"/>
+    </g>
+    <path d="M184 18 L134 170 M522 18 L572 170" stroke="var(--shirt-edge)" stroke-width="1.5" opacity=".35" fill="none"/>
+  </g></svg>`;
+
+  const defs=[
+    ['P_LT','panel',[c[0],r[0],W,H],'L'],['P_CT','panel',[c[1],r[0],W,H],null],['P_RT','panel',[c[2],r[0],W,H],'R'],
+    ['P_LB','panel',[c[0],r[1],W,H],'L'],['P_CB','panel',[c[1],r[1],W,H],null],['P_RB','panel',[c[2],r[1],W,H],'R'],
+    ['S_LT','piece',[0,0,xL,yS],'L'],['S_CT','piece',[xL,0,xR-xL,yS],null],['S_RT','piece',[xR,0,SW-xR,yS],'R'],
+    ['S_LB','piece',[0,yS,xL,SH-yS],'L'],['S_CB','piece',[xL,yS,xR-xL,SH-yS],null],['S_RB','piece',[xR,yS,SW-xR,SH-yS],'R']
+  ];
+  const E={};
+  defs.forEach(([k,cls,b,h])=>{
+    const el=document.createElement('div'); el.className='el '+cls;
+    Object.assign(el.style,{left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',height:b[3]+'px'});
+    if(cls==='piece'){ el.innerHTML=shirt; const s=el.firstChild; s.style.left=-b[0]+'px'; s.style.top=-b[1]+'px'; }
+    stage.appendChild(el); E[k]={el,box:b,hinge:h,cls};
+  });
+  const badges=[['1',M-50,r[1]+150],['2',SW-M+6,r[1]+150],['3',CX-22,SH-M+8]].map(([t,x,y])=>{
+    const b=document.createElement('div'); b.className='badge'; b.textContent=t; b.style.left=x+'px'; b.style.top=y+'px'; stage.appendChild(b); return b;
+  });
+  const col=document.createElement('div'); col.className='collar'; col.textContent='colletto qui ▾'; col.style.left=CX+'px'; col.style.top='14px'; stage.appendChild(col);
+
+  function tf(e,ax,ay){
+    const [bx,by]=e.box, hx=e.hinge==='R'?xR:xL;
+    return `translate(${CX-bx}px,${CY-by}px) perspective(${PERS}px) translate(${bx-CX}px,${by-CY}px) `+
+           `translate(0px,${yS-by}px) rotateX(${ax}deg) translate(0px,${by-yS}px) `+
+           `translate(${hx-bx}px,0px) rotateY(${ay}deg) translate(${bx-hx}px,0px)`;
+  }
+  function st(s){
+    const fL=s===1?180:0, fR=s===3?-180:0, sL=s>=1?180:0, sR=s>=3?-180:0, bP=s===5?180:0, bS=s>=5?180:0;
+    return {
+      P_LT:{ay:fL,ax:0,z:fL?10:2},  P_CT:{ay:0,ax:0,z:1},     P_RT:{ay:fR,ax:0,z:fR?11:2},
+      P_LB:{ay:fL,ax:bP,z:bP?60:(fL?10:2)}, P_CB:{ay:0,ax:bP,z:bP?60:1}, P_RB:{ay:fR,ax:bP,z:bP?60:(fR?11:2)},
+      S_LT:{ay:sL,ax:0,z:5},        S_CT:{ay:0,ax:0,z:3},     S_RT:{ay:sR,ax:0,z:6},
+      S_LB:{ay:sL,ax:bS,z:bS?54:5}, S_CB:{ay:0,ax:bS,z:bS?55:3}, S_RB:{ay:sR,ax:bS,z:bS?53:6}
+    };
+  }
+  const STEPS=[
+    ['Stendi la maglietta','Mettila a faccia in giù sulla tavola aperta. Il colletto tocca il bordo alto del pannello centrale, ben dritto.'],
+    ['Mossa 1: lato sinistro','Afferra il lato sinistro della tavola e ribaltalo sopra il centro. Si porta dietro la manica e il fianco.'],
+    ['Riapri il lato sinistro','Riporta giù il pannello. La manica resta piegata sopra la maglietta.'],
+    ['Mossa 2: lato destro','Ora il lato destro: ribaltalo sopra il centro, sopra la prima piega.'],
+    ['Riapri il lato destro','Riporta giù anche questo pannello. Adesso la maglietta è una striscia lunga.'],
+    ['Mossa 3: dal basso','Afferra il bordo in basso e ribalta tutta la parte bassa verso l\'alto.'],
+    ['Fatto!','Riapri la tavola e prendi la maglietta dai lati: è un rettangolo perfetto. Tutte le magliette verranno uguali.']
+  ];
+  const zTimers=[];
+  function apply(n,animate){
+    const s=st(n);
+    zTimers.forEach(clearTimeout); zTimers.length=0;
+    for(const k in s){ E[k].el.style.transform=tf(E[k],s[k].ax,s[k].ay); }
+    const setZ=()=>{ for(const k in s){ const e=E[k]; e.el.style.zIndex=s[k].z;
+      const moved=s[k].ax!==0||s[k].ay!==0;
+      e.el.classList.toggle(e.cls==='piece'?'folded':'up', moved); } };
+    if(animate) zTimers.push(setTimeout(setZ,DUR/2)); else setZ();
+    ui(n);
+  }
+  const listEl=document.getElementById('steplist');
+  const stepBtns=STEPS.map(([t],i)=>{ const li=document.createElement('li'); const b=document.createElement('button'); b.type='button';
+    b.innerHTML=`<span>${i+1}</span>${t}`; b.addEventListener('click',()=>{ stopPlay(); goTo(i); }); li.appendChild(b); listEl.appendChild(li); return b; });
+  const bPrev=document.getElementById('btn-prev'), bNext=document.getElementById('btn-next'), bPlay=document.getElementById('btn-play');
+  function ui(n){
+    document.getElementById('now-count').textContent=`Passo ${n+1} di ${STEPS.length}`;
+    document.getElementById('now-title').textContent=STEPS[n][0];
+    document.getElementById('now-text').textContent=STEPS[n][1];
+    stepBtns.forEach((b,i)=>{ b.classList.toggle('active',i===n); b.classList.toggle('done',i<n); });
+    badges.forEach((b,i)=>b.classList.toggle('on', (i===0&&(n===1||n===2))||(i===1&&(n===3||n===4))||(i===2&&(n===5||n===6)) ));
+    bPrev.disabled=n===0; bNext.disabled=n===STEPS.length-1;
+  }
+  let cur=0, target=0, busy=false, playing=false, playTimer=null;
+  function pump(){
+    if(cur===target){ busy=false; return; }
+    busy=true; cur+=Math.sign(target-cur); apply(cur,true);
+    setTimeout(pump, DUR+60);
+  }
+  function goTo(t){ target=Math.max(0,Math.min(STEPS.length-1,t)); if(!busy) pump(); }
+  function resetInstant(){
+    Object.values(E).forEach(e=>e.el.style.transition='none');
+    cur=target=0; apply(0,false); void stage.offsetWidth;
+    Object.values(E).forEach(e=>e.el.style.transition='');
+  }
+  function stopPlay(){ playing=false; clearTimeout(playTimer); bPlay.textContent='Guarda tutto'; }
+  function playNext(){
+    if(!playing) return;
+    if(target>=STEPS.length-1){ stopPlay(); bPlay.textContent='Guarda di nuovo'; return; }
+    goTo(target+1); playTimer=setTimeout(playNext, DUR+PAUSE);
+  }
+  bPlay.addEventListener('click',()=>{
+    if(playing){ stopPlay(); return; }
+    playing=true; bPlay.textContent='Pausa';
+    if(cur===STEPS.length-1 && !busy){ resetInstant(); playTimer=setTimeout(playNext,700); }
+    else playNext();
+  });
+  bPrev.addEventListener('click',()=>{ stopPlay(); goTo(target-1); });
+  bNext.addEventListener('click',()=>{ stopPlay(); goTo(target+1); });
+
+  function fit(){ const k=wrapEl.clientWidth/SW; stage.style.transform=`scale(${k})`; }
+  new ResizeObserver(fit).observe(wrapEl); fit();
+  apply(0,false);
+})();
+</script>
+</body>
+</html>

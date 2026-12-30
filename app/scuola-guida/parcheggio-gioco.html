@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Park Master - Parcheggio</title>
+<style>
+  html,body{margin:0;padding:0;background:linear-gradient(#1b1f2a,#0d0f16);font-family:'Segoe UI',Arial,sans-serif;color:#fff;overflow:hidden;height:100%;}
+  #ui{position:absolute;top:0;left:0;width:100%;padding:10px 20px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;z-index:5;pointer-events:none;}
+  #ui .box{background:rgba(20,20,30,0.75);border:2px solid #ffd23f;border-radius:12px;padding:8px 16px;font-weight:bold;font-size:18px;box-shadow:0 0 10px #000;}
+  #centerMsg{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:10;display:none;}
+  #centerMsg h1{font-size:48px;margin:0 0 10px;text-shadow:0 0 10px #000;}
+  #centerMsg p{font-size:20px;margin:6px 0;}
+  #centerMsg button{font-size:20px;padding:10px 24px;border-radius:10px;border:none;background:#ffd23f;color:#1b1f2a;font-weight:bold;cursor:pointer;margin-top:10px;}
+  #centerMsg button:hover{background:#ffe27a;}
+  #centerMsg #msgBackBtn{display:none;margin-left:8px;background:#e7eef5;color:#17212b;}
+  #startScreen{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(10,10,16,0.95);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+  #startScreen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;}
+  #startScreen .startOverlay{position:absolute;inset:0;background:rgba(10,10,20,.4);z-index:-1;}
+  #startScreen h1{font-size:42px;margin-bottom:20px;text-shadow:0 0 12px #ffd23f;}
+  .colorRow{display:flex;gap:10px;margin:14px 0;}
+  .colorSwatch{width:44px;height:44px;border-radius:50%;border:3px solid #444;cursor:pointer;}
+  .colorSwatch.selected{border-color:#fff;box-shadow:0 0 12px #fff;}
+  #nameInput{font-size:18px;padding:8px 12px;border-radius:8px;border:none;text-align:center;margin:10px 0;}
+  #playBtn{font-size:22px;padding:12px 30px;border-radius:12px;border:none;background:#4caf50;color:#fff;font-weight:bold;cursor:pointer;margin-top:14px;}
+  #playBtn:hover{background:#5fd463;}
+  #controlsInfo{position:absolute;bottom:8px;left:0;width:100%;text-align:center;font-size:14px;color:#ccc;z-index:5;}
+  canvas{display:block;background:#3a3f47;position:fixed;inset:0;width:100vw;height:100vh;z-index:0;}
+  #touchControls{display:none;justify-content:center;align-items:center;gap:14px;position:absolute;bottom:34px;left:72px;right:12px;z-index:6;user-select:none;-webkit-user-select:none;touch-action:none;}
+  #touchControls .tbtn{width:64px;height:64px;border-radius:16px;border:2px solid #ffd23f;background:rgba(20,20,30,0.85);color:#ffd23f;font-size:28px;font-weight:bold;display:flex;align-items:center;justify-content:center;}
+  #touchControls .tbtn:active{background:#ffd23f;color:#1b1f2a;}
+  #touchControls .tgroup{display:flex;gap:10px;}
+  @media (hover:none) and (pointer:coarse){ #touchControls{display:flex;} }
+  #levelMenuBtn{cursor:pointer;pointer-events:auto;position:relative;user-select:none;}
+  #levelMenu{display:none;position:absolute;top:44px;left:0;background:rgba(15,15,22,0.97);border:2px solid #ffd23f;border-radius:10px;padding:10px;grid-template-columns:repeat(5,1fr);gap:6px;z-index:15;pointer-events:auto;width:210px;}
+  #levelMenu.show{display:grid;}
+  #levelMenu button{width:36px;height:36px;border-radius:6px;border:none;background:#333a46;color:#fff;font-weight:bold;cursor:pointer;font-size:14px;}
+  #levelMenu button:hover{background:#ffe27a;color:#1b1f2a;}
+  #levelMenu button.current{background:#4caf50;}
+  @media (max-width:700px), (max-height:500px){
+    #ui{padding:5px 8px;gap:5px;}
+    #ui .box{padding:5px 8px;border-width:1px;border-radius:8px;font-size:12px;white-space:nowrap;}
+    #levelMenu{top:34px;width:190px;padding:6px;gap:3px;}
+    #levelMenu button{width:34px;height:30px;font-size:12px;}
+    #controlsInfo{display:none;}
+    #touchControls{bottom:18px;left:max(110px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:8px;}
+    #touchControls .tbtn{width:52px;height:52px;border-radius:12px;font-size:23px;}
+    #touchControls .tgroup{gap:6px;}
+    #centerMsg{top:45%;width:88%;}
+    #centerMsg h1{font-size:30px;}
+    #centerMsg p{font-size:16px;}
+  }
+</style>
+<style>
+  /* ===== scene di ingresso/uscita del parcheggio (prefisso pk-) ===== */
+  .pk-overlay{position:fixed;inset:0;z-index:80;background:rgba(90,96,108,.75);display:flex;align-items:center;justify-content:center;}
+  .pk-stage{position:relative;width:380px;height:560px;background:#8a8d92;border-radius:18px;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,.55);transition:background .8s ease;}
+  .pk-bgvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+  .pk-stage.pk-night{background:#22242b;}
+  .pk-caption{position:absolute;left:0;right:0;bottom:-42px;text-align:center;color:#fff;font-size:14px;}
+  .pk-skip{position:absolute;top:10px;right:10px;z-index:81;background:rgba(20,20,30,.75);color:#ffd23f;border:1px solid #ffd23f;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;}
+
+  .pk-road{position:absolute;left:145px;top:0;width:90px;height:560px;background:#4b4f57;z-index:1;transition:background .8s ease;}
+  #pkIntroStage .pk-road{background:rgba(75,79,87,.5);}
+  .pk-stage.pk-night .pk-road{background:#1a1b20;}
+  .pk-road::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:repeating-linear-gradient(to bottom,#f4f1e8 0 22px,transparent 22px 42px);opacity:.6;}
+
+  .pk-gatepost{position:absolute;left:150px;top:230px;width:12px;height:44px;background:#3a3d42;border-radius:3px;z-index:5;}
+  .pk-arm{position:absolute;left:156px;top:235px;width:84px;height:11px;border-radius:4px;background:repeating-linear-gradient(45deg,#e11d48 0 12px,#fff 12px 24px);transform-origin:4px 5px;transform:rotate(0deg);transition:transform .6s ease;box-shadow:0 2px 4px rgba(0,0,0,.3);z-index:5;}
+  .pk-stage.pk-open .pk-arm{transform:rotate(-78deg);}
+
+  .pk-machine{position:absolute;left:250px;top:206px;width:42px;height:74px;background:#2b2e33;border-radius:6px;z-index:3;}
+  .pk-machine .pk-screen{position:absolute;top:9px;left:6px;right:6px;height:18px;background:#7ee787;border-radius:3px;}
+  .pk-machine .pk-slot{position:absolute;top:36px;left:8px;right:8px;height:4px;background:#000;border-radius:2px;}
+  .pk-ticket{position:absolute;left:256px;top:210px;width:32px;height:44px;background:#fff;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.3);font-size:6px;line-height:1.3;padding:3px;text-align:center;color:#222;font-weight:700;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .4s;opacity:0;z-index:4;}
+  .pk-stage.pk-ticket-out .pk-ticket{transform:translateY(-64px) rotate(-4deg);opacity:1;}
+
+  .pk-crosswalk{position:absolute;left:145px;top:420px;width:90px;height:34px;background:repeating-linear-gradient(to right,#f4f1e8 0 9px,transparent 9px 18px);z-index:1;}
+  .pk-semaforo{position:absolute;left:250px;top:405px;width:20px;height:54px;background:#2b2e33;border-radius:5px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;z-index:4;}
+  .pk-semaforo .pk-luce{width:11px;height:11px;border-radius:50%;background:#4a4d52;}
+  .pk-semaforo .pk-rosso{background:#e11d48;box-shadow:0 0 8px #e11d48;}
+  .pk-stage.pk-go .pk-semaforo .pk-rosso{background:#4a4d52;box-shadow:none;}
+  .pk-stage.pk-go .pk-semaforo .pk-verde{background:#22c55e;box-shadow:0 0 8px #22c55e;}
+
+  .pk-lampione{position:absolute;width:4px;height:42px;background:#52555c;z-index:2;}
+  .pk-lampione .pk-bulb{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#6a6d74;transition:background .6s ease,box-shadow .6s ease;}
+  .pk-stage.pk-night .pk-lampione .pk-bulb{background:#ffd76b;box-shadow:0 0 14px 5px rgba(255,215,107,.8);}
+  .pk-lampione.pk-l1{left:15px;top:150px;}
+  .pk-lampione.pk-l2{left:345px;top:150px;}
+  .pk-lampione.pk-l3{left:15px;top:440px;}
+
+  .pk-car{position:absolute;left:158px;top:560px;width:64px;height:106px;border-radius:16px;background:#f4f1e8;box-shadow:0 3px 6px rgba(0,0,0,.35);z-index:3;}
+  .pk-car::before{content:'';position:absolute;left:7px;right:7px;top:16px;height:30px;background:#7fa8d9;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);}
+  .pk-car::after{content:'';position:absolute;left:7px;right:7px;bottom:16px;height:24px;background:#7fa8d9;border-radius:4px;opacity:.85;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);}
+  .pk-car .pk-wheel{position:absolute;width:9px;height:20px;background:#26282c;border-radius:3px;}
+  .pk-car .pk-wheel.pk-tl{left:-4px;top:22px;} .pk-car .pk-wheel.pk-tr{right:-4px;top:22px;}
+  .pk-car .pk-wheel.pk-bl{left:-4px;bottom:22px;} .pk-car .pk-wheel.pk-br{right:-4px;bottom:22px;}
+  .pk-car .pk-headlight{position:absolute;top:3px;width:9px;height:7px;border-radius:3px;background:#d8d2bf;opacity:0;transition:opacity .5s ease,background .5s ease,box-shadow .5s ease;}
+  .pk-car .pk-headlight.pk-l{left:9px;} .pk-car .pk-headlight.pk-r{right:9px;}
+  .pk-stage.pk-night .pk-car .pk-headlight{opacity:1;background:#fff6cf;box-shadow:0 8px 14px 3px rgba(255,246,207,.85);}
+
+  .pk-car.pk-outro-start{top:150px;}
+  .pk-stage.pk-drive-in .pk-car{top:-90px;transition:top 2.6s ease-in;}
+  .pk-stage.pk-drive-out .pk-car{top:405px;transition:top 2s ease-in-out;}
+  .pk-stage.pk-drive-cross .pk-car{top:650px;transition:top 1.8s ease-in;}
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta5')!=='1')location.replace('../../index.html#5')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🅿️</text></svg>">
+<style>#tornaLibro{position:fixed;left:8px;top:8px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}</style>
+</head>
+<body>
+
+<div id="pkIntro" class="pk-overlay">
+  <div class="pk-stage" id="pkIntroStage">
+    
+    <div class="pk-road"></div>
+    <div class="pk-crosswalk"></div>
+    <div class="pk-gatepost"></div>
+    <div class="pk-arm"></div>
+    <div class="pk-machine"><div class="pk-screen"></div><div class="pk-slot"></div></div>
+    <div class="pk-ticket" id="pkIntroTicket"></div>
+    <div class="pk-car" id="pkIntroCar">
+      <div class="pk-wheel pk-tl"></div><div class="pk-wheel pk-tr"></div>
+      <div class="pk-wheel pk-bl"></div><div class="pk-wheel pk-br"></div>
+      <div class="pk-headlight pk-l"></div><div class="pk-headlight pk-r"></div>
+    </div>
+    <div class="pk-caption" id="pkIntroCaption">Ti avvicini al parcheggio...</div>
+  </div>
+  <button class="pk-skip" id="pkSkipIntro">Salta ▶</button>
+</div>
+
+<div id="pkOutro" class="pk-overlay" style="display:none;">
+  <div class="pk-stage" id="pkOutroStage">
+    <div class="pk-road"></div>
+    <div class="pk-crosswalk"></div>
+    <div class="pk-gatepost"></div>
+    <div class="pk-arm"></div>
+    <div class="pk-machine"><div class="pk-screen"></div><div class="pk-slot"></div></div>
+    <div class="pk-ticket" id="pkOutroTicket"></div>
+    <div class="pk-semaforo">
+      <div class="pk-luce pk-rosso"></div><div class="pk-luce"></div><div class="pk-luce pk-verde"></div>
+    </div>
+    <div class="pk-lampione pk-l1"><div class="pk-bulb"></div></div>
+    <div class="pk-lampione pk-l2"><div class="pk-bulb"></div></div>
+    <div class="pk-lampione pk-l3"><div class="pk-bulb"></div></div>
+    <div class="pk-car pk-outro-start" id="pkOutroCar">
+      <div class="pk-wheel pk-tl"></div><div class="pk-wheel pk-tr"></div>
+      <div class="pk-wheel pk-bl"></div><div class="pk-wheel pk-br"></div>
+      <div class="pk-headlight pk-l"></div><div class="pk-headlight pk-r"></div>
+    </div>
+    <div class="pk-caption" id="pkOutroCaption">È sera: si torna a casa...</div>
+  </div>
+</div>
+
+<div id="startScreen">
+  
+  <div class="startOverlay"></div>
+  <h1>🚗 Park Master</h1>
+  <div>Scegli il colore della tua auto:</div>
+  <div class="colorRow" id="colorRow"></div>
+  <div>Nome del pilota:</div>
+  <input id="nameInput" type="text" placeholder="Il tuo nome" maxlength="14">
+  <button id="playBtn">GIOCA</button>
+</div>
+
+<div id="ui" style="display:none;">
+  <div class="box" id="levelMenuBtn">🏁 Livello: <span id="levelLabel">1</span>/20 ▾
+    <div id="levelMenu"></div>
+  </div>
+  <div class="box">🎯 Manovre: <span id="maneuversLabel">10</span></div>
+  <div class="box">🚘 <span id="driverName"></span></div>
+</div>
+
+<div id="centerMsg">
+  <h1 id="msgTitle"></h1>
+  <p id="msgSub"></p>
+  <button id="msgBtn">Continua</button>
+  <button id="msgBackBtn">INDIETRO</button>
+</div>
+
+<div id="controlsInfo">W = Avanti | Z = Indietro | A = Sinistra | D = Destra</div>
+<div id="touchControls">
+  <button class="tbtn" id="btnLeft" type="button">◀</button>
+  <div class="tgroup">
+    <button class="tbtn" id="btnBack" type="button">▼</button>
+    <button class="tbtn" id="btnFwd" type="button">▲</button>
+  </div>
+  <button class="tbtn" id="btnRight" type="button">▶</button>
+</div>
+
+<canvas id="game" width="1200" height="750"></canvas>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const colors = ["#e63946","#1d3557","#2a9d8f","#f4a261","#ffd23f","#6a4c93","#00b4d8","#212121"];
+let chosenColor = colors[0];
+let driverName = "Pilota";
+let level = 1;
+const MAX_LEVEL = 20;
+
+// ---- UI setup ----
+const colorRow = document.getElementById('colorRow');
+colors.forEach((c,i)=>{
+  const sw = document.createElement('div');
+  sw.className = 'colorSwatch' + (i===0?' selected':'');
+  sw.style.background = c;
+  sw.onclick = ()=>{
+    document.querySelectorAll('.colorSwatch').forEach(s=>s.classList.remove('selected'));
+    sw.classList.add('selected');
+    chosenColor = c;
+  };
+  colorRow.appendChild(sw);
+});
+
+// ---- Audio (Web Audio API, nessun file esterno) ----
+let actx = null;
+let engineOsc = null, engineGain = null;
+
+function initAudio(){
+  if(actx) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // motore: oscillatore continuo, volume/tono variano con la velocità
+  engineOsc = actx.createOscillator();
+  engineOsc.type = 'sawtooth';
+  engineOsc.frequency.value = 60;
+  engineGain = actx.createGain();
+  engineGain.gain.value = 0;
+  engineOsc.connect(engineGain);
+  engineGain.connect(actx.destination);
+  engineOsc.start();
+}
+
+function updateEngineSound(speed){
+  if(!engineGain) return;
+  const s = Math.abs(speed);
+  const targetGain = s > 0.02 ? 0.05 + Math.min(s/3.2, 1)*0.08 : 0;
+  engineGain.gain.setTargetAtTime(targetGain, actx.currentTime, 0.05);
+  engineOsc.frequency.setTargetAtTime(60 + Math.min(s/3.2,1)*90, actx.currentTime, 0.05);
+}
+
+function playTone(freq, start, dur, type='sine', vol=0.2){
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = vol;
+  o.connect(g); g.connect(actx.destination);
+  o.start(actx.currentTime + start);
+  g.gain.setValueAtTime(vol, actx.currentTime + start + dur*0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + dur);
+  o.stop(actx.currentTime + start + dur + 0.05);
+}
+
+function playWinSound(){
+  if(!actx) return;
+  [523,659,784,1047].forEach((f,i)=> playTone(f, i*0.13, 0.22, 'triangle', 0.25));
+}
+
+function playLoseSound(){
+  if(!actx) return;
+  // botto sordo + buzzer stonato
+  playTone(90, 0, 0.35, 'sawtooth', 0.35);
+  playTone(140, 0.02, 0.3, 'square', 0.2);
+  playTone(70, 0.15, 0.4, 'sawtooth', 0.3);
+}
+
+// ===== scena di ingresso (biglietto + sbarra) all'avvio del gioco =====
+(function playIntro(){
+  const stage = document.getElementById('pkIntroStage');
+  const ticket = document.getElementById('pkIntroTicket');
+  const overlay = document.getElementById('pkIntro');
+  const caption = document.getElementById('pkIntroCaption');
+  let done = false;
+
+  function finish(){
+    if(done) return;
+    done = true;
+    overlay.style.display = 'none';
+  }
+  document.getElementById('pkSkipIntro').onclick = finish;
+
+  setTimeout(()=>{
+    ticket.innerHTML = 'INGRESSO<br>PARK MASTER';
+    stage.classList.add('pk-ticket-out');
+    caption.textContent = 'Ritira il biglietto...';
+  }, 500);
+
+  setTimeout(()=>{
+    stage.classList.add('pk-open');
+    caption.textContent = 'La sbarra si apre...';
+  }, 1500);
+
+  setTimeout(()=>{
+    stage.classList.add('pk-drive-in');
+    caption.textContent = 'Si entra nel parcheggio!';
+  }, 2000);
+
+  setTimeout(finish, 4700);
+})();
+
+document.getElementById('playBtn').onclick = ()=>{
+  const nameVal = document.getElementById('nameInput').value.trim();
+  driverName = nameVal || "Pilota";
+  document.getElementById('nameInput').blur();
+  document.getElementById('playBtn').blur();
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('ui').style.display='flex';
+  document.getElementById('driverName').textContent = driverName;
+  canvas.setAttribute('tabindex','0');
+  canvas.focus();
+  gameStarted = true;
+  initAudio();
+  resetManeuvers();
+  startLevel(1);
+};
+
+// ---- Game state ----
+let car, obstacles, target, walls;
+let keys = {};
+let gameActive = false;
+
+// ---- manovre: ogni cambio di marcia (avanti<->indietro) ne consuma una.
+// non bloccano mai il gioco: sono solo il punteggio finale (quante ne restano).
+let maneuversLeft = 10;
+let prevSpeedSign = 0;
+function addManeuvers(n){
+  maneuversLeft += n;
+  const el = document.getElementById('maneuversLabel');
+  if(el) el.textContent = maneuversLeft;
+}
+function resetManeuvers(){
+  maneuversLeft = 10;
+  prevSpeedSign = 0;
+  const el = document.getElementById('maneuversLabel');
+  if(el) el.textContent = maneuversLeft;
+}
+
+let gameStarted = false;
+document.addEventListener('keydown', e=>{
+  if(!gameStarted) return; // non interferire con la digitazione del nome
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if(['w','a','s','d','z'].includes(k)) e.preventDefault();
+});
+document.addEventListener('keyup', e=>{
+  if(!gameStarted) return;
+  keys[e.key.toLowerCase()] = false;
+});
+
+// ---- Controlli touch per telefono/tablet ----
+function bindTouchButton(id, key){
+  const el = document.getElementById(id);
+  const setKey = (v)=>{ keys[key] = v; };
+  el.addEventListener('pointerdown', e=>{ e.preventDefault(); setKey(true); });
+  el.addEventListener('pointerup', e=>{ e.preventDefault(); setKey(false); });
+  el.addEventListener('pointerleave', ()=> setKey(false));
+  el.addEventListener('pointercancel', ()=> setKey(false));
+  el.addEventListener('contextmenu', e=> e.preventDefault());
+}
+bindTouchButton('btnFwd','w');
+bindTouchButton('btnBack','z');
+bindTouchButton('btnLeft','a');
+bindTouchButton('btnRight','d');
+
+function rectsOverlap(a,b){
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+
+function carCorners(c, inset = 0){
+  const rad = c.angle;
+  const cx = c.x, cy = c.y;
+  const hw = Math.max(1,c.w/2-inset), hh = Math.max(1,c.h/2-inset);
+  const pts = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
+  return pts.map(p=>{
+    const rx = p[0]*Math.cos(rad) - p[1]*Math.sin(rad);
+    const ry = p[0]*Math.sin(rad) + p[1]*Math.cos(rad);
+    return {x: cx+rx, y: cy+ry};
+  });
+}
+
+function polygonsOverlap(a,b){
+  for(const polygon of [a,b]){
+    for(let i=0;i<polygon.length;i++){
+      const p1=polygon[i], p2=polygon[(i+1)%polygon.length];
+      const axis={x:-(p2.y-p1.y),y:p2.x-p1.x};
+      const project=points=>points.map(p=>p.x*axis.x+p.y*axis.y);
+      const pa=project(a), pb=project(b);
+      if(Math.max(...pa)<=Math.min(...pb) || Math.max(...pb)<=Math.min(...pa)) return false;
+    }
+  }
+  return true;
+}
+
+function polyBBox(pts){
+  const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y);
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return {x, y, w: Math.max(...xs)-x, h: Math.max(...ys)-y};
+}
+
+function buildLevel(lv){
+  obstacles = [];
+  walls = [
+    {x:0,y:0,w:W,h:14},{x:0,y:H-14,w:W,h:14},
+    {x:0,y:0,w:14,h:H},{x:W-14,y:0,w:14,h:H}
+  ];
+
+  car = {x:100, y:H/2, w:94, h:50, angle:0, speed:0};
+
+  const rowTopY = 130;
+  const rowBottomY = H-180;
+  const bayH = 230; // profondità del posto auto (perpendicolare alla corsia)
+  const marginX = 240;
+  const numBays = 6;
+  const baySpacing = (W - marginX*2) / (numBays-1);
+  const bayXs = [];
+  for(let i=0;i<numBays;i++) bayXs.push(marginX + i*baySpacing);
+
+  // restringimento del posto in base al livello (più stretto = più difficile, ma sempre entrabile)
+  const slotWidth = Math.max(car.w*1.9 - lv*3.6, car.w*1.3);
+
+  function fillRow(y, skipIndex, clearAdjacent = false){
+    bayXs.forEach((bx,i)=>{
+      if(i===skipIndex || (clearAdjacent && Math.abs(i-skipIndex) <= 1)) return;
+      obstacles.push({x:bx, y:y, w:50, h:94, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    });
+  }
+
+  if(lv <= 8){
+    // parcheggi perpendicolari: file sopra e sotto la corsia centrale
+    const useTop = (lv % 2 === 1); // alterna: dispari = fila sopra (curva a destra), pari = fila sotto (curva a sinistra)
+    const rowY = useTop ? rowTopY : rowBottomY;
+    const targetIndex = 1 + (lv % (numBays-2)); // evita gli estremi
+    target = {x: bayXs[targetIndex], y: rowY, w: slotWidth, h: bayH-20, angle: 0};
+
+    fillRow(rowY, targetIndex);
+
+    // livelli 5-8: aggiungi ostacoli sfalsati nella corsia per forzare una manovra a "esse"
+    if(lv >= 5){
+      const weaveCount = lv >= 7 ? 3 : 2;
+      for(let i=0;i<weaveCount;i++){
+        const wx = 380 + i*260;
+        const wy = (i%2===0) ? H/2 - 55 : H/2 + 55;
+        const corridorLeft = target.x - target.w/2 - 70;
+        const corridorRight = target.x + target.w/2 + 70;
+        if(wx + 97/2 > corridorLeft && wx - 97/2 < corridorRight) continue;
+        obstacles.push({x:wx, y:wy, w:97, h:53, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+      }
+    }
+  } else if(lv <= 10){
+    // livelli 9-10: parcheggio parallelo (in retromarcia) lungo il lato della corsia
+    const side = (lv === 9) ? 'bottom' : 'top';
+    const laneY = side==='bottom' ? H-200 : 150;
+    const extraSlack = (lv === 9) ? 70 : 15; // margine in più cosi' si riesce sempre a entrare
+    const slotLen = Math.max(car.w*2.05 - (lv-9)*20, car.w*1.5) + extraSlack;
+    const gapCenterX = W*0.62;
+
+    target = {x: gapCenterX, y: laneY, w: slotLen, h: car.h+30, angle: 0};
+
+    const gapHalf = slotLen/2 + 70;
+    // due auto parcheggiate che delimitano lo spazio libero (davanti e dietro), ben distanziate
+    obstacles.push({x: gapCenterX - gapHalf, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX + gapHalf, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    // qualche auto in più lungo la fila, staccate a sufficienza per non sembrare attaccate
+    obstacles.push({x: gapCenterX - gapHalf - 160, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX + gapHalf + 160, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+  } else if(lv <= 15){
+    // livelli 11-15: perpendicolare molto stretto, con doppia esse di ostacoli nella corsia
+    const useTop = (lv % 2 === 1);
+    const rowY = useTop ? rowTopY : rowBottomY;
+    const targetIndex = 1 + (lv % (numBays-2));
+    const tightWidth = Math.max(car.w*1.9 - (lv-10)*2.5, car.w*1.5);
+    target = {x: bayXs[targetIndex], y: rowY, w: tightWidth, h: bayH-20, angle: 0};
+
+    fillRow(rowY, targetIndex, true);
+
+    const weaveCount = lv >= 13 ? 5 : 4;
+    for(let i=0;i<weaveCount;i++){
+      const wx = 300 + i*130;
+      const wy = (i%2===0) ? H/2 - 55 : H/2 + 55;
+      const corridorLeft = target.x - target.w/2 - 120;
+      const corridorRight = target.x + target.w/2 + 120;
+      if(wx + 97/2 > corridorLeft && wx - 97/2 < corridorRight) continue;
+      obstacles.push({x:wx, y:wy, w:97, h:53, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    }
+  } else {
+    // livelli 16-20: parcheggio parallelo estremo, spazio libero molto corto
+    const side = (lv % 2 === 0) ? 'bottom' : 'top';
+    const laneY = side==='bottom' ? H-200 : 150;
+    const slotLen = Math.max(car.w*1.9 - (lv-15)*5, car.w*1.45);
+    const gapCenterX = W*0.55;
+
+    target = {x: gapCenterX, y: laneY, w: slotLen, h: car.h+26, angle: 0};
+
+    const gapHalf = slotLen/2 + 125;
+    obstacles.push({x: gapCenterX - gapHalf, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX + gapHalf, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX - gapHalf - 220, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX + gapHalf + 220, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX - gapHalf - 340, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+    obstacles.push({x: gapCenterX + gapHalf + 340, y: laneY, w:103, h:52, angle:0, color: colors[Math.floor(Math.random()*colors.length)]});
+  }
+
+  gameActive = true;
+}
+
+function startLevel(lv){
+  level = lv;
+  document.getElementById('levelLabel').textContent = level;
+  document.getElementById('centerMsg').style.display='none';
+  document.querySelectorAll('#levelMenu button').forEach(b=>{
+    b.classList.toggle('current', Number(b.textContent) === lv);
+  });
+  buildLevel(lv);
+}
+
+// ---- tendina per saltare a un livello a scelta ----
+const levelMenu = document.getElementById('levelMenu');
+for(let i=1;i<=MAX_LEVEL;i++){
+  const b = document.createElement('button');
+  b.textContent = i;
+  b.onclick = (e)=>{
+    e.stopPropagation();
+    levelMenu.classList.remove('show');
+    startLevel(i);
+  };
+  levelMenu.appendChild(b);
+}
+document.getElementById('levelMenuBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  levelMenu.classList.toggle('show');
+});
+document.addEventListener('click', ()=> levelMenu.classList.remove('show'));
+
+function showMessage(title, sub, btnText, onClick){
+  document.getElementById('msgBackBtn').style.display='none';
+  document.getElementById('msgTitle').textContent = title;
+  document.getElementById('msgSub').textContent = sub;
+  document.getElementById('msgBtn').textContent = btnText;
+  document.getElementById('centerMsg').style.display='block';
+  document.getElementById('msgBtn').onclick = ()=>{
+    document.getElementById('centerMsg').style.display='none';
+    onClick();
+  };
+  gameActive = false;
+}
+
+function update(){
+  if(!gameActive || !car) return;
+  const accel = 0.18, maxSpeed = 3.2, friction = 0.06, turnSpeed = 0.055;
+
+  if(keys['w']) car.speed = Math.min(car.speed + accel, maxSpeed);
+  else if(keys['z']) car.speed = Math.max(car.speed - accel, -maxSpeed*0.7);
+  else {
+    if(car.speed>0) car.speed = Math.max(0, car.speed-friction);
+    else if(car.speed<0) car.speed = Math.min(0, car.speed+friction);
+  }
+
+  if(keys['a']) car.angle -= turnSpeed;
+  if(keys['d']) car.angle += turnSpeed;
+
+  const nx = car.x + Math.cos(car.angle) * car.speed;
+  const ny = car.y + Math.sin(car.angle) * car.speed;
+  const prevX = car.x, prevY = car.y;
+  car.x = nx; car.y = ny;
+
+  updateEngineSound(car.speed);
+
+  // conta una manovra ogni volta che si inverte il senso di marcia (avanti<->indietro)
+  const speedSign = car.speed > 0.08 ? 1 : (car.speed < -0.08 ? -1 : 0);
+  if(speedSign !== 0){
+    if(prevSpeedSign !== 0 && speedSign !== prevSpeedSign){
+      maneuversLeft--;
+      const el = document.getElementById('maneuversLabel');
+      if(el) el.textContent = maneuversLeft;
+    }
+    prevSpeedSign = speedSign;
+  }
+
+  const corners = carCorners(car);
+  const bbox = polyBBox(corners);
+  const collisionCorners = carCorners(car,7);
+  const collisionBox = polyBBox(collisionCorners);
+
+  let collided = false;
+  for(const w of walls){ if(rectsOverlap(collisionBox,w)){collided=true;break;} }
+  if(!collided){
+    for(const o of obstacles){
+      if(polygonsOverlap(collisionCorners,carCorners(o,5))){collided=true;break;}
+    }
+  }
+  if(collided){
+    car.x = prevX; car.y = prevY; car.speed = 0;
+    fail();
+    return;
+  }
+
+  // check win: car bbox mostly inside target slot
+  const trect = getTargetRect();
+  const inside = bbox.x >= trect.x-6 && bbox.y >= trect.y-6 &&
+                 bbox.x+bbox.w <= trect.x+trect.w+6 && bbox.y+bbox.h <= trect.y+trect.h+6;
+  if(inside && Math.abs(car.speed) < 0.05){
+    win();
+  }
+}
+
+function getTargetRect(){
+  return {x: target.x-target.w/2, y: target.y-target.h/2, w: target.w, h: target.h};
+}
+
+function fail(){
+  gameActive = false;
+  updateEngineSound(0);
+  playLoseSound();
+  showMessage("💥 Parcheggio fallito!", "Hai colpito un ostacolo. Riprova il livello "+level+".", "Riprova", ()=>{
+    buildLevel(level);
+  });
+}
+
+function win(){
+  gameActive = false;
+  updateEngineSound(0);
+  playWinSound();
+  if(level >= MAX_LEVEL){
+    playOutroThenVictory();
+  } else {
+    addManeuvers(5);
+    showMessage("✅ Parcheggiato!", "Livello "+level+" completato (+5 manovre). Manovre rimaste: "+maneuversLeft+". Pronto per il livello "+(level+1)+"?", "Livello successivo", ()=>{
+      startLevel(level+1);
+    });
+  }
+}
+
+// ===== scena finale: sera, lampioni, attraversamento, poi il messaggio di vittoria =====
+function playOutroThenVictory(){
+  const stage = document.getElementById('pkOutroStage');
+  const ticket = document.getElementById('pkOutroTicket');
+  const car = document.getElementById('pkOutroCar');
+  const caption = document.getElementById('pkOutroCaption');
+
+  car.style.background = chosenColor;
+  document.getElementById('pkOutro').style.display = 'flex';
+
+  stage.classList.add('pk-night');
+  caption.textContent = 'È sera, ' + driverName + ': si torna a casa...';
+
+  setTimeout(()=>{
+    ticket.innerHTML = 'USCITA<br>PAGATO';
+    stage.classList.add('pk-ticket-out');
+  }, 500);
+
+  setTimeout(()=>{
+    stage.classList.remove('pk-ticket-out');
+    caption.textContent = 'Inserisce il biglietto pagato nel parchimetro...';
+  }, 1500);
+
+  setTimeout(()=>{
+    stage.classList.add('pk-open');
+    stage.classList.add('pk-drive-out');
+    caption.textContent = 'La sbarra si apre, si parte verso casa...';
+  }, 2300);
+
+  setTimeout(()=>{
+    stage.classList.remove('pk-open');
+    caption.textContent = 'Semaforo rosso: si attende...';
+  }, 4500);
+
+  setTimeout(()=>{
+    stage.classList.add('pk-go');
+    caption.textContent = 'Semaforo verde: via libera!';
+  }, 5800);
+
+  setTimeout(()=>{
+    stage.classList.add('pk-drive-cross');
+  }, 6500);
+
+  setTimeout(()=>{
+    document.getElementById('pkOutro').style.display = 'none';
+    let best = Number(localStorage.getItem('parkMasterRecord') || 0);
+    const isRecord = maneuversLeft > best;
+    if(isRecord){ best = maneuversLeft; localStorage.setItem('parkMasterRecord', best); }
+    const sub = driverName + ", hai completato tutti i " + MAX_LEVEL + " livelli! " +
+      "Manovre rimaste: " + maneuversLeft + (isRecord ? " — nuovo record!" : " (record: " + best + ")");
+    showMessage("🏆 VITTORIA!", sub, "Rigioca da 1", ()=>{
+      stage.classList.remove('pk-night','pk-ticket-out','pk-open','pk-drive-out','pk-go','pk-drive-cross');
+      resetManeuvers();
+      startLevel(1);
+    });
+    const backBtn = document.getElementById('msgBackBtn');
+    backBtn.style.display = 'inline-block';
+    backBtn.onclick = ()=>{ window.location.href = 'index.html'; };
+  }, 8300);
+}
+
+function drawCar(c, color){
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.rotate(c.angle);
+
+  // le auto parcheggiate di traverso hanno w e h scambiati rispetto al senso di marcia:
+  // qui capiamo qual e' davvero la lunghezza (L) e la larghezza (Wd) e ruotiamo di conseguenza
+  const vertical = c.h > c.w;
+  if (vertical) ctx.rotate(Math.PI/2);
+  const L = vertical ? c.h : c.w;
+  const Wd = vertical ? c.w : c.h;
+
+  // ruote nere, ben arrotondate (sotto la carrozzeria, sporgono leggermente ai lati)
+  ctx.fillStyle = "#1a1a1a";
+  const wheelLen = Wd*0.34, wheelThick = 10;
+  const wheelX = L/2 - Wd*0.42;
+  [-1,1].forEach(sx=>{
+    [-1,1].forEach(sy=>{
+      roundRect(sx*wheelX - wheelThick/2, sy*(Wd/2) - wheelLen/2, wheelThick, wheelLen, wheelThick/2);
+      ctx.fill();
+    });
+  });
+
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 2;
+  roundRect(-L/2,-Wd/2,L,Wd,6);
+  ctx.fill(); ctx.stroke();
+  // parabrezza (davanti), ben arrotondato
+  ctx.fillStyle = "rgba(180,220,255,0.85)";
+  roundRect(L/2-16,-Wd/2+5,10,Wd-10,5);
+  ctx.fill();
+  // lunotto (dietro), ben arrotondato
+  ctx.fillStyle = "rgba(180,220,255,0.7)";
+  roundRect(-L/2+6,-Wd/2+5,8,Wd-10,4);
+  ctx.fill();
+  // stripe
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
+  ctx.fillRect(-L/2+4,-2,L-8,4);
+  ctx.restore();
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function draw(){
+  if(!car){
+    ctx.fillStyle = "#3a3f47";
+    ctx.fillRect(0,0,W,H);
+    return;
+  }
+  // road background
+  ctx.fillStyle = "#3a3f47";
+  ctx.fillRect(0,0,W,H);
+
+  // corsia centrale (asfalto più scuro) con riga tratteggiata bianca
+  const laneTop = H/2 - 70, laneBottom = H/2 + 70;
+  ctx.fillStyle = "#45494f";
+  ctx.fillRect(0, laneTop, W, laneBottom-laneTop);
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0,laneTop); ctx.lineTo(W,laneTop); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,laneBottom); ctx.lineTo(W,laneBottom); ctx.stroke();
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.setLineDash([26,20]);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0,H/2); ctx.lineTo(W,H/2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // walls
+  ctx.fillStyle = "#181b22";
+  walls.forEach(w=> ctx.fillRect(w.x,w.y,w.w,w.h));
+
+  // target slot
+  const trect = getTargetRect();
+  ctx.save();
+  ctx.strokeStyle = "#ffe45c";
+  ctx.lineWidth = 6;
+  ctx.setLineDash([8,6]);
+  ctx.strokeRect(trect.x,trect.y,trect.w,trect.h);
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(255,210,63,0.3)";
+  ctx.fillRect(trect.x,trect.y,trect.w,trect.h);
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "bold 22px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("P"+level, trect.x+trect.w/2, trect.y+trect.h/2+6);
+  ctx.restore();
+
+  // obstacles
+  obstacles.forEach(o=>{
+    drawCar({x:o.x,y:o.y,w:o.w,h:o.h,angle:o.angle}, o.color);
+  });
+
+  // player car
+  drawCar(car, chosenColor);
+}
+
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+<a id="tornaLibro" href="../../index.html#5">◀ Libro</a>
+</body>
+</html>

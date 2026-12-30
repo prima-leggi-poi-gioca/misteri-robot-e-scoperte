@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indice dei consigli</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; background: #102030; color: #f4f7fa; font-family: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif; font-size: 17px; padding: 18px 16px 60px; }
+  .sfondo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: brightness(.4); pointer-events: none; }
+  .velo { position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,20,35,.55), rgba(8,20,35,.85)); }
+  main { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; margin: 0; }
+  .alto { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .torna { color: #fff; text-decoration: none; font-weight: 700; border: 1.5px solid rgba(255,255,255,.4); border-radius: 999px; padding: 8px 14px; background: rgba(0,0,0,.3); }
+  h1 { font-size: 30px; }
+  .sotto { margin: 4px 0 0; opacity: .9; }
+  .cerca { position: sticky; top: 8px; z-index: 5; display: grid; gap: 10px; background: rgba(10,20,32,.85); backdrop-filter: blur(8px); border-radius: 16px; padding: 12px; border: 1.5px solid rgba(255,255,255,.15); }
+  .cerca input { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 2px solid #ffcf33; background: #fffbea; color: #1b232c; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { font: inherit; font-size: 15px; font-weight: 700; border-radius: 999px; padding: 7px 12px; cursor: pointer; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; }
+  .chips button[aria-pressed="true"] { background: #ffcf33; border-color: #ffcf33; color: #1b232c; }
+  .conta { font-size: 14px; opacity: .8; }
+  .gruppo { display: grid; gap: 10px; }
+  .gruppo > h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; padding: 6px 0; }
+  .gruppo > h2 .pallino { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; }
+  .gruppo > h2 a { margin-left: auto; font-family: "Atkinson Hyperlegible", sans-serif; font-size: 15px; color: #ffd966; }
+  .consiglio { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.12); border-left: 6px solid var(--c); border-radius: 14px; padding: 12px 14px; }
+  .consiglio .num { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; color: var(--c); font-size: 18px; min-width: 26px; }
+  .consiglio p { margin: 0; line-height: 1.45; }
+  .consiglio mark { background: #ffcf33; color: #1b232c; border-radius: 3px; padding: 0 2px; }
+  .voce { font: inherit; font-size: 20px; border: none; background: rgba(255,255,255,.12); color: #fff; border-radius: 10px; width: 44px; height: 44px; cursor: pointer; }
+  .voce.parla { background: #ffcf33; }
+  .vuoto { text-align: center; padding: 30px; opacity: .85; }
+  @media (max-width: 640px) { .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .chips button { flex: none; } .cerca input { font-size: 17px; padding: 10px 12px; } .gruppo > h2 { flex-wrap: wrap; } }
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#102030,#1f4a5e) fixed!important}.sfondo,.velo{display:none}main{padding-bottom:50px}</style>
+</head>
+<body>
+
+<div class="velo"></div>
+<main>
+  <div class="alto"><a class="torna" href="index.html">← Menu</a></div>
+  <div>
+    <h1>💡 Indice dei consigli</h1>
+    <p class="sotto">Tutti i consigli di Economia Domestica in un posto solo. Cerca una parola o scegli un argomento. Tocca 🔊 per sentirlo.</p>
+  </div>
+  <div class="cerca">
+    <input type="search" id="cerca" placeholder="Cerca… (per esempio: macchie, tende, lana)" aria-label="Cerca un consiglio">
+    <div class="chips" id="chips"></div>
+    <div class="conta" id="conta"></div>
+  </div>
+  <div id="lista"></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const ARGOMENTI = [
+    { id: "bucato", nome: "Bucato", ico: "🧺", c: "#2A8FB8", link: "lavatrice/index.html" },
+    { id: "macchie", nome: "Macchie", ico: "🩹", c: "#C4473A", link: "lavatrice/index.html" },
+    { id: "stiro", nome: "Stiro", ico: "👕", c: "#E07A3A", link: "stiro/index.html" },
+    { id: "pulizie", nome: "Pulizie di casa", ico: "🏠", c: "#43A05A", link: "pulizie/index.html" },
+    { id: "straord", nome: "Pulizie straordinarie", ico: "✨", c: "#E0663F", link: "pulizie/settimana.html#straordinarie" },
+    { id: "letto", nome: "Letto", ico: "🛏️", c: "#4F7FC0", link: "letto/index.html" },
+    { id: "piatti", nome: "Piatti", ico: "🍽️", c: "#2BA3A0", link: "piatti/index.html" },
+    { id: "scarpe", nome: "Scarpe", ico: "👟", c: "#E2A12B", link: "scarpe/index.html" },
+    { id: "cucito", nome: "Cucito", ico: "🧵", c: "#D2527A", link: "cucito/index.html" },
+    { id: "sicurezza", nome: "Sicurezza", ico: "⚠️", c: "#B03A2E", link: "pulizie/index.html" }
+  ];
+  const C = [
+    // bucato
+    ["bucato", "Prima leggi l'etichetta: il numero nella vaschetta è la temperatura massima (30, 40, 60, 95). La mano nella vaschetta vuol dire lavaggio a mano."],
+    ["bucato", "Dividi i panni per colore: bianchi, chiari, scuri e colorati. I capi delicati vanno nel sacchetto a rete."],
+    ["bucato", "Hai un dubbio se un capo stinge? Bagna un angolo nascosto e premilo su un panno bianco: se si colora, lavalo da solo."],
+    ["bucato", "I 95 gradi servono solo per lenzuola e asciugamani bianchi di cotone. Per quasi tutto il resto bastano 30 o 40 gradi."],
+    ["bucato", "Il triangolo sull'etichetta è la candeggina: se è barrato, niente candeggina."],
+    ["bucato", "Il quadrato con il cerchio vuol dire asciugatrice sì. Un puntino: calore basso. Due puntini: normale. Barrato: stendi all'aria."],
+    ["bucato", "Scuoti ogni capo prima di metterlo in asciugatrice: si stropiccia meno e asciuga prima."],
+    ["bucato", "Due palline da tennis pulite nell'asciugatrice rendono asciugamani e piumoni più morbidi e gonfi."],
+    ["bucato", "Piega i capi appena escono dall'asciugatrice, ancora caldi: molte pieghe spariscono da sole."],
+    ["bucato", "Pulisci i filtri dell'asciugatrice spesso: consuma meno e non si scalda troppo."],
+    ["bucato", "Le lenzuola si cambiano ogni settimana (al massimo ogni due) e si lavano a 60 gradi."],
+    // macchie
+    ["macchie", "Le macchie si tolgono prima del lavaggio: agisci subito, metti un panno pulito sotto e lavora dal bordo verso il centro."],
+    ["macchie", "Sangue, uovo, latte e sudore: subito acqua FREDDA. Quella calda li cuoce e li fissa nel tessuto."],
+    ["macchie", "Frutta, vino, tè, caffè ed erba: prima acqua fredda, poi lo smacchiatore adatto. Il sapone subito può fissarle."],
+    ["macchie", "Non mettere in lavatrice un capo appena smacchiato finché lo smacchiatore non si è asciugato."],
+    ["macchie", "Non stirare mai un capo con una macchia: il calore del ferro la fissa per sempre."],
+    // stiro
+    ["stiro", "I puntini nel ferro dell'etichetta: 1 puntino 110° (sintetici, seta), 2 puntini 150° (lana, misti), 3 puntini 200° (cotone e lino). Barrato: non si stira."],
+    ["stiro", "Comincia dai capi che vogliono il ferro più freddo, poi alza la temperatura."],
+    ["stiro", "Nel serbatoio metti acqua demineralizzata: niente calcare, il vapore esce pulito."],
+    ["stiro", "Camicie e lenzuola si stirano meglio ancora un po' umide."],
+    ["stiro", "Il ferro va avanti e indietro, in linea dritta, mai in cerchio."],
+    ["stiro", "Le stampe, le scritte e le paillettes si stirano al rovescio: il ferro non le deve toccare."],
+    ["stiro", "Il colletto della camicia: prima il rovescio, poi il dritto, dalle punte verso il centro."],
+    // pulizie
+    ["pulizie", "Tieni tutto in un unico cestino e portalo con te di stanza in stanza: niente avanti e indietro."],
+    ["pulizie", "Spruzza il prodotto e lascialo agire mentre fai altro: poi lo sporco viene via con una passata."],
+    ["pulizie", "Si pulisce dall'alto verso il basso: la polvere cade giù e la raccogli alla fine con il pavimento."],
+    ["pulizie", "Una cesta per le cose fuori posto: raccogli tutto e rimetti a posto alla fine, con un giro solo."],
+    ["pulizie", "I pavimenti si lavano dalla stanza più lontana verso la porta: così non cammini sul bagnato."],
+    ["pulizie", "Apri le finestre 10 minuti mentre pulisci: entra aria pulita ed esce l'umidità."],
+    ["pulizie", "Specchi e vetri con il panno in microfibra, e asciuga subito: così non restano aloni."],
+    ["pulizie", "Lo schermo della TV solo con un panno asciutto, mai con lo spray."],
+    ["pulizie", "Un compito diverso ogni giorno: poco alla volta, senza fare tutto insieme. Trovi il programma della settimana in “Programma Pulizie”."],
+    // straordinarie
+    ["straord", "Tende: ogni 6 mesi, in lavatrice con il programma delicati a 30°; riappendile ancora umide e si stirano da sole."],
+    ["straord", "Armadi: al cambio di stagione, un ripiano alla volta, panno umido con un po' di aceto e ante aperte ad asciugare."],
+    ["straord", "Lampadari: ogni 3 mesi, sempre a luce SPENTA e fredda. Il vetro si lava con acqua tiepida e detersivo per piatti."],
+    ["straord", "Vetri: meglio in una giornata nuvolosa, il sole li asciuga troppo in fretta e lascia aloni."],
+    ["straord", "Termosifoni: da spenti, con lo scovolino o il phon ad aria fredda, e un asciugamano vecchio sotto."],
+    ["straord", "Forno: pasta di bicarbonato e poca acqua sulle macchie, lasciala tutta la notte, poi acqua e aceto."],
+    ["straord", "Lavatrice: una volta al mese pulisci il filtro e il cassetto, poi un lavaggio a vuoto a 60° con un bicchiere di aceto."],
+    ["straord", "Materassi: ogni 3 mesi girali (testa-piedi e sopra-sotto) e aspirali."],
+    ["straord", "Fughe delle piastrelle: pasta di bicarbonato e acqua, uno spazzolino, 10 minuti di attesa e poi risciacquo."],
+    // letto
+    ["letto", "Prima di rifare il letto apri la finestra 10–15 minuti: il materasso prende aria."],
+    ["letto", "Il lenzuolo con gli angoli: prima i due angoli verso la testiera, poi quelli in basso, in diagonale."],
+    ["letto", "Il lenzuolo di sopra si stende con il disegno verso il materasso: con il risvolto il lato bello resta in vista."],
+    ["letto", "Agli angoli fai la piega “a busta”: triangolo in su, rimbocca sotto, abbassa il triangolo e rimbocca ancora."],
+    ["letto", "La coperta lascia libera una striscia di 20–30 cm vicino alla testiera, per il risvolto."],
+    // piatti
+    ["piatti", "Lava in quest'ordine: prima i bicchieri, poi posate e piatti, per ultime le pentole. L'acqua resta pulita più a lungo."],
+    ["piatti", "Lo sporco bruciato nelle pentole: 10 minuti di ammollo in acqua calda, poi la paglietta. Mai la paglietta sulle antiaderenti."],
+    ["piatti", "In lavastoviglie non serve sciacquare i piatti: basta togliere gli avanzi. Risparmi acqua."],
+    ["piatti", "Lavastoviglie: bicchieri e tazze in alto a testa in giù; piatti in basso in fila, rivolti verso il centro."],
+    ["piatti", "Le posate nel cestino: forchette e cucchiai col manico in giù, i coltelli con la punta in giù."],
+    ["piatti", "Quando la lavastoviglie finisce svuota prima il cestello di sotto: le gocce di sopra non bagnano i piatti."],
+    // scarpe
+    ["scarpe", "In lavatrice sì: tela, ginnastica, sintetiche. No: pelle, camoscio, scarpe con le luci o incollate male."],
+    ["scarpe", "Scarpe in lavatrice: a FREDDO (massimo 30°) e SENZA centrifuga, dentro una federa con 2–3 asciugamani vecchi."],
+    ["scarpe", "Niente candeggina né ammorbidente: rovinano la tela e la colla."],
+    ["scarpe", "Si asciugano all'aria, in giardino o sul balcone, all'ombra, con carta di giornale dentro. Mai sul termosifone o in asciugatrice."],
+    // cucito
+    ["cucito", "L'orlo: prova i pantaloni con le scarpe che userai e segna con uno spillo; davanti devono sfiorare la scarpa."],
+    ["cucito", "Si taglia 4 cm sotto la riga dell'orlo, poi un sopraggitto a zig-zag perché la stoffa non si sfilacci."],
+    ["cucito", "Stira la piega dell'orlo prima di cucire: resta ferma e cucire è molto più facile."],
+    ["cucito", "Punto orlo: prendi solo uno o due fili della stoffa, così fuori il punto non si vede."],
+    ["cucito", "Il bottone: metti uno stuzzicadenti sopra mentre cuci, poi toglilo e avvolgi il filo sotto (il gambo)."],
+    ["cucito", "Filo doppio lungo circa 50 cm, dello stesso colore del bottone, con un nodo in fondo."],
+    // sicurezza
+    ["sicurezza", "Mai mischiare prodotti diversi, soprattutto candeggina con ammoniaca o anticalcare: fanno vapori tossici."],
+    ["sicurezza", "Usa i guanti con i prodotti per le pulizie e apri la finestra."],
+    ["sicurezza", "Lampadari, termosifoni e forno si puliscono sempre spenti e freddi."],
+    ["sicurezza", "Le lame del coltello in lavastoviglie vanno con la punta in giù, così non ti tagli quando la svuoti."]
+  ].map(([arg, t], i) => ({ arg, t, i }));
+
+  let filtro = "tutti";
+  const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const senzaAccenti = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  $("chips").innerHTML = `<button type="button" data-a="tutti" aria-pressed="true">Tutti</button>` +
+    ARGOMENTI.map(a => `<button type="button" data-a="${a.id}" aria-pressed="false">${a.ico} ${a.nome}</button>`).join("");
+  $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.a; [...$("chips").children].forEach(x => x.setAttribute("aria-pressed", String(x === b))); disegna(); });
+  $("cerca").addEventListener("input", disegna);
+
+  function evidenzia(t, q) {
+    if (!q) return esc(t);
+    const base = senzaAccenti(t); let out = "", i = 0, k;
+    while ((k = base.indexOf(q, i)) >= 0) { out += esc(t.slice(i, k)) + "<mark>" + esc(t.slice(k, k + q.length)) + "</mark>"; i = k + q.length; }
+    return out + esc(t.slice(i));
+  }
+  function disegna() {
+    const q = senzaAccenti($("cerca").value.trim());
+    let tot = 0;
+    const html = ARGOMENTI.filter(a => filtro === "tutti" || a.id === filtro).map(a => {
+      const voci = C.filter(c => c.arg === a.id && (!q || senzaAccenti(c.t).includes(q) || senzaAccenti(a.nome).includes(q)));
+      if (!voci.length) return "";
+      tot += voci.length;
+      return `<section class="gruppo"><h2><span class="pallino" style="background:${a.c}">${a.ico}</span>${a.nome}<a href="${a.link}">Vai al reparto →</a></h2>` +
+        voci.map((c, n) => `<div class="consiglio" style="--c:${a.c}"><span class="num">${n + 1}</span><p>${evidenzia(c.t, q)}</p><button type="button" class="voce" data-i="${c.i}" aria-label="Leggimelo">🔊</button></div>`).join("") + `</section>`;
+    }).join("");
+    $("lista").innerHTML = html || `<p class="vuoto">Nessun consiglio con questa parola. Prova con un'altra, per esempio “macchie” o “lana”.</p>`;
+    $("conta").textContent = tot === 1 ? "1 consiglio" : tot + " consigli";
+  }
+  // voce italiana
+  let voceIt = null;
+  const scegli = () => { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); voceIt = vs.find(v => /^it/i.test(v.lang) && /female|donna|elsa|alice|google/i.test(v.name)) || vs.find(v => /^it/i.test(v.lang)) || null; };
+  if (window.speechSynthesis) { scegli(); speechSynthesis.onvoiceschanged = scegli; }
+  $("lista").addEventListener("click", e => {
+    const b = e.target.closest(".voce"); if (!b || !window.speechSynthesis) return;
+    speechSynthesis.cancel(); document.querySelectorAll(".voce.parla").forEach(x => x.classList.remove("parla"));
+    const u = new SpeechSynthesisUtterance(C[+b.dataset.i].t); u.lang = "it-IT"; if (voceIt) u.voice = voceIt;
+    u.onend = u.onerror = () => b.classList.remove("parla"); b.classList.add("parla"); speechSynthesis.speak(u);
+  });
+  disegna();
+})();
+</script>
+<a id="tornaLibro" href="../../index.html#7">◀ Libro</a>
+</body>
+</html>

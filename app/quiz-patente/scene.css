@@ -1,0 +1,201 @@
+.scena{width:150px;height:150px;position:relative;perspective:480px}
+.scena svg{width:100%;height:100%;display:block;overflow:hidden}
+.scena svg.vista-3d{transform:rotateX(20deg) scale(1.06);transform-origin:center bottom}
+.scena.scena-verticale{
+  width:210px;height:300px;border-radius:18px;overflow:hidden;
+  box-shadow:0 14px 30px rgba(14,36,68,.22);
+}
+
+/* --- strada che scorre in stile "vista dall'alto" --- */
+@keyframes scorri-riga{ to{ stroke-dashoffset:-56px; } }
+.riga-mossa{ stroke-dasharray:16 16; animation:scorri-riga .55s linear infinite; }
+
+@keyframes scendi-blob{ from{ transform:translateY(-70px); } to{ transform:translateY(230px); } }
+.blob-scorri{ animation:scendi-blob 2.6s linear infinite; }
+
+/* --- un'auto che percorre la strada dal basso verso l'alto, in loop --- */
+@keyframes guida-avanti{ from{ transform:translateY(0); } to{ transform:translateY(-190px); } }
+.auto-marcia{ animation:guida-avanti 2.2s linear infinite; }
+
+/* --- un'auto che arriva, si ferma un istante, poi riparte da capo (STOP / precedenza) --- */
+@keyframes guida-e-fermati{
+  0%{ transform:translateY(90px); }
+  50%{ transform:translateY(0px); }
+  78%{ transform:translateY(0px); }
+  100%{ transform:translateY(90px); }
+}
+.auto-stop{ animation:guida-e-fermati 2.6s ease-in-out infinite; }
+
+/* --- retromarcia: avanti e indietro --- */
+@keyframes avanti-indietro{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(46px); }
+}
+.auto-retro{ animation:avanti-indietro 1.8s ease-in-out infinite; }
+
+/* --- cambio corsia (sorpasso / freccia) --- */
+@keyframes cambia-corsia{
+  0%,15%{ transform:translate(0,60px); }
+  45%,55%{ transform:translate(-26px,-10px); }
+  85%,100%{ transform:translate(0,-70px); }
+}
+.auto-sorpasso{ animation:cambia-corsia 2.8s ease-in-out infinite; }
+
+/* --- onde radar (retromarcia / telefono) --- */
+@keyframes onde-radar{ 0%{ opacity:.9; transform:scale(.3);} 100%{ opacity:0; transform:scale(1.7);} }
+.onda{ animation:onde-radar 1.3s ease-out infinite; transform-origin:center; }
+
+/* --- rotatoria --- */
+@keyframes gira-anello{ to{ transform:rotate(360deg); } }
+.gira{ animation:gira-anello 2.6s linear infinite; transform-origin:75px 75px; }
+
+/* --- lampeggio semaforo / frecce / luci --- */
+@keyframes lampeggia{ 0%,100%{opacity:1} 50%{opacity:.12} }
+.lampeggia{ animation:lampeggia .9s infinite; }
+
+/* --- sequenza semaforo reale (rosso -> verde -> giallo -> rosso) --- */
+@keyframes fase-rosso{ 0%,30%{opacity:1} 33%,100%{opacity:.15} }
+@keyframes fase-verde{ 0%,33%{opacity:.15} 36%,63%{opacity:1} 66%,100%{opacity:.15} }
+@keyframes fase-giallo{ 0%,63%{opacity:.15} 66%,80%{opacity:1} 83%,100%{opacity:.15} }
+.fase-rosso{ animation:fase-rosso 4.2s infinite; }
+.fase-verde{ animation:fase-verde 4.2s infinite; }
+.fase-giallo{ animation:fase-giallo 4.2s infinite; }
+
+/* --- pulsazione (segnali, triangolo) --- */
+@keyframes pulsa{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+.pulsa{ animation:pulsa 1.1s infinite; transform-origin:center; }
+
+/* --- pulsa e lampeggia insieme (un'unica animazione: non si possono
+   semplicemente somm are due classi "animation", la seconda in ordine
+   nel foglio di stile sovrascriverebbe la prima) --- */
+@keyframes pulsa-lampeggia{ 0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(1.16); opacity:.3} }
+.pulsa-lampeggia{ animation:pulsa-lampeggia 1s infinite; transform-origin:center; }
+
+/* --- pedone che attraversa da un lato all'altro --- */
+@keyframes attraversa{
+  0%{ transform:translateX(-46px); }
+  100%{ transform:translateX(46px); }
+}
+.pedone-cammina{ animation:attraversa 2.4s ease-in-out infinite alternate; }
+@keyframes passo1{ 0%,100%{transform:rotate(28deg)} 50%{transform:rotate(-28deg)} }
+@keyframes passo2{ 0%,100%{transform:rotate(-28deg)} 50%{transform:rotate(28deg)} }
+.passo1{ animation:passo1 .35s infinite; transform-origin:-4px 32px; }
+.passo2{ animation:passo2 .35s infinite; transform-origin:4px 32px; }
+
+/* --- cintura che si allaccia e slaccia --- */
+@keyframes allaccia{
+  0%,15%{ transform:translate(0,-42px) rotate(-35deg); }
+  50%,65%{ transform:translate(0,0) rotate(0deg); }
+  100%{ transform:translate(0,-42px) rotate(-35deg); }
+}
+.cintura-mossa{ animation:allaccia 2.4s ease-in-out infinite; transform-origin:60px 96px; }
+
+/* --- casco che scende sulla testa e risale --- */
+@keyframes indossa-casco{
+  0%,20%{ transform:translateY(-38px); }
+  50%,70%{ transform:translateY(0); }
+  100%{ transform:translateY(-38px); }
+}
+.casco-mosso{ animation:indossa-casco 2.4s ease-in-out infinite; }
+
+/* --- lancetta tachimetro che oscilla --- */
+@keyframes oscilla-lancetta{
+  0%,100%{ transform:rotate(var(--min)); }
+  50%{ transform:rotate(var(--max)); }
+}
+.lancetta-mossa{ animation:oscilla-lancetta 1.8s ease-in-out infinite; transform-origin:75px 100px; }
+
+/* --- livello alcolemico che sale e scende --- */
+@keyframes respira-livello{
+  0%,100%{ transform:scaleY(1); }
+  50%{ transform:scaleY(1.18); }
+}
+.livello-mosso{ animation:respira-livello 1.6s ease-in-out infinite; transform-origin:75px 100px; }
+
+/* --- pagina del documento che si sfoglia --- */
+@keyframes sfoglia{
+  0%,100%{ transform:rotateY(0deg); }
+  50%{ transform:rotateY(-35deg); }
+}
+.pagina-mossa{ animation:sfoglia 2s ease-in-out infinite; transform-origin:75px 75px; }
+
+/* --- telefono che squilla --- */
+@keyframes squilla{
+  0%,100%{ transform:rotate(0deg); }
+  20%{ transform:rotate(-8deg); }
+  40%{ transform:rotate(8deg); }
+  60%{ transform:rotate(-8deg); }
+  80%{ transform:rotate(8deg); }
+}
+.telefono-mosso{ animation:squilla 1.1s ease-in-out infinite; transform-origin:75px 100px; }
+
+/* --- nebbia che scorre --- */
+@keyframes scorri-nebbia{
+  0%{ transform:translateX(-40px); }
+  100%{ transform:translateX(40px); }
+}
+.nebbia-mossa{ animation:scorri-nebbia 2.2s ease-in-out infinite alternate; }
+
+/* --- freccia del pannello a messaggio variabile che scorre --- */
+@keyframes scorri-freccia{
+  0%{ transform:translateX(-16px); opacity:.3; }
+  50%{ opacity:1; }
+  100%{ transform:translateX(16px); opacity:.3; }
+}
+.freccia-mossa{ animation:scorri-freccia 1s ease-in-out infinite; }
+
+/* --- distanza che si allarga e restringe --- */
+@keyframes respira-distanza{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-18px); }
+}
+.distanza-mossa{ animation:respira-distanza 1.8s ease-in-out infinite; }
+
+/* --- auto che tenta di sconfinare sulla linea e torna indietro --- */
+@keyframes tenta-e-torna{
+  0%,20%{ transform:translateX(0); }
+  50%{ transform:translateX(18px); }
+  80%,100%{ transform:translateX(0); }
+}
+.auto-linea{ animation:tenta-e-torna 2.2s ease-in-out infinite; }
+
+/* --- ruote che girano --- */
+@keyframes gira-ruota{ to{ transform:rotate(360deg); } }
+.ruota{ animation:gira-ruota .4s linear infinite; transform-origin:center; }
+
+@keyframes usa-emergenza{
+  0%{transform:translateY(0)}
+  70%,100%{transform:translateY(-330px)}
+}
+.corsia-emergenza{animation:usa-emergenza 3.2s linear infinite}
+
+@keyframes immetti-destra{
+  0%{transform:translate(0,0) rotate(-35deg)}
+  60%,100%{transform:translate(-80px,-90px) rotate(0deg)}
+}
+.auto-immissione{animation:immetti-destra 3s ease-in-out infinite}
+
+@keyframes arresto-linea{
+  0%,25%{transform:translateY(35px)}
+  55%,85%{transform:translateY(0)}
+  100%{transform:translateY(35px)}
+}
+.auto-bloccata{animation:arresto-linea 3s ease-in-out infinite}
+
+@keyframes chiudi-barriera{
+  0%,18%{transform:rotate(-70deg)}
+  48%,82%{transform:rotate(0)}
+  100%{transform:rotate(-70deg)}
+}
+.barriera-mobile{animation:chiudi-barriera 3.5s ease-in-out infinite}
+
+@keyframes attesa-bus{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.bus-fermo{animation:attesa-bus 1.4s ease-in-out infinite}
+
+@media(max-width:639px){
+  .scena.scena-verticale{width:170px;height:245px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .scena *{animation:none!important}
+}

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../comune/gira-schermo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulizie di Casa</title>
+<link rel="stylesheet" href="../comune/guida.css">
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#43A05A,#1C5A2C) fixed!important}body.festa{background:linear-gradient(135deg,#ffcf33,#f7a04b 45%,#d2527a) fixed!important}</style>
+</head>
+<body>
+<script src="../babylon.js"></script>
+<script src="../comune/guida.js"></script>
+<script>
+(function () {
+"use strict";
+const g = Guida;
+let P = null, PERS = [], seguire = false, polvPS;
+
+const PERSONE = g.PERSONE;
+const POS_SCELTA = [[-1.8, -6.6], [-.6, -6.6], [.6, -6.6], [1.8, -6.6]];
+const PARTENZA = [0, -6.3];
+
+const VISTE = {
+  scelta: [-Math.PI / 2, 1.38, 5.4, [0, 1.0, -6.6]],
+  corr: [-2.3, 1.0, 5.2, [0, .8, -3.3]],
+  cucina: [-Math.PI / 2 - .35, .92, 6.4, [-3.4, .9, 2.5]],
+  bagno: [-Math.PI / 2 - .55, .82, 6.6, [-3.5, .8, -2.3]],
+  camera: [-Math.PI / 2 + .45, .88, 6.6, [3.6, .8, -2.2]],
+  soggiorno: [-Math.PI / 2 + .3, .92, 6.6, [3.5, .8, 2.4]],
+  casa: [-Math.PI / 2, .72, 15.5, [0, 0, -.8]],
+  giardino: [-Math.PI / 2 + .45, 1.2, 7, [1.2, 1, -5.6]]
+};
+
+function costruisci(api) {
+  const { V3, C3, PI, mat, tex, ombra, box, cil, sfera, capsula, nodo, morbido, macchia } = api;
+  const sc = api.scene;
+
+  /* ================= MATERIALI ================= */
+  const erbaM = mat("erba", "#ffffff", .03);
+  erbaM.diffuseTexture = tex("erbaT", 512, 512, (c, w, h) => { c.fillStyle = "#5c9638"; c.fillRect(0, 0, w, h); for (let i = 0; i < 12000; i++) { c.fillStyle = `hsl(${88 + Math.random() * 28},${38 + Math.random() * 25}%,${24 + Math.random() * 24}%)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4 + Math.random() * 4); } });
+  erbaM.diffuseTexture.uScale = erbaM.diffuseTexture.vScale = 12;
+  const parquet = (n, base) => { const m = mat(n, "#ffffff", .25, 40); m.diffuseTexture = tex(n + "T", 512, 512, (c, w, h) => { const rows = 8, rh = h / rows; for (let r = 0; r < rows; r++) { let x = -(r % 3) * 60; while (x < w) { const L = 140 + Math.random() * 120; c.fillStyle = `hsl(${base[0] + Math.random() * 6},${base[1]}%,${base[2] + Math.random() * 8}%)`; c.fillRect(x, r * rh, L, rh); for (let k = 0; k < 6; k++) { c.strokeStyle = "rgba(60,30,10,.12)"; c.beginPath(); const yy = r * rh + Math.random() * rh; c.moveTo(x, yy); c.lineTo(x + L, yy + Math.random() * 4 - 2); c.stroke(); } c.strokeStyle = "rgba(40,20,5,.5)"; c.strokeRect(x, r * rh, L, rh); x += L; } } }); return m; };
+  const piastrelle = (n, col, fuga, px) => { const m = mat(n, "#ffffff", .5, 70); m.diffuseTexture = tex(n + "T", 512, 512, (c, w, h) => { c.fillStyle = fuga; c.fillRect(0, 0, w, h); const s = w / px; for (let i = 0; i < px; i++) for (let j = 0; j < px; j++) { c.fillStyle = col[(i + j) % col.length]; c.fillRect(i * s + 2, j * s + 2, s - 4, s - 4); } }); return m; };
+  const legnoPav = () => parquet("parquet", [28, 45, 48]);
+  const legnoCorr = () => parquet("parquetCorr", [24, 40, 40]);
+  const cottoM = () => piastrelle("cotto", ["#E9DCC6", "#E2D2B8"], "#b9ab95", 6);
+  const bagnoPav = () => piastrelle("bagnoPav", ["#DDE8EE", "#D2E0E8"], "#aab8c0", 10);
+  const muroM = mat("muro", "#F1EBE2", .04, 10);
+  const capM = mat("cimasa", "#FFFFFF", .2, 30);
+  const bianco = mat("bianco", "#F4F4F2", .45, 70);
+  const legnoC = mat("legnoC", "#C9A27A", .2, 30);
+  const legnoS = mat("legnoS", "#6E4B32", .25, 30);
+  const acciaio = mat("acciaio", "#C8CDD2", .9, 110);
+  const nero = mat("nero", "#1E1F22", .8, 120);
+  const vetroM = mat("vetro", "#BFDDEE", 1, 140); vetroM.alpha = .26; vetroM.emissiveColor = new BABYLON.Color3(.08, .1, .12);
+  const telaioM = mat("telaio", "#FBFBFA", .3, 40);
+  const piantaM = mat("foglie", "#3E7D3A", .1, 10);
+  const terraM = mat("terra", "#5a3d28", .02, 10);
+  const pietraM = mat("pietra", "#B5AFA6", .1, 20);
+
+  /* ================= TERRENO E GIARDINO ================= */
+  const prato = BABYLON.MeshBuilder.CreateGround("prato", { width: 44, height: 44 }, sc);
+  prato.position.y = -.02; prato.material = erbaM; prato.receiveShadows = true;
+  box("fondazione", 12.3, .2, 9.3, 0, -.1, 0, pietraM).receiveShadows = true;
+  for (let i = 0; i < 9; i++) { const s = box("pietra" + i, .7, .04, .42, (i % 2 ? .05 : -.05), 0, -4.95 - i * .55, pietraM); s.receiveShadows = true; }
+  const recinto = mat("recinto", "#EDE6D8", .1, 20);
+  const staccionata = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .5), a = Math.atan2(x1 - x0, z1 - z0);
+    for (let i = 0; i <= n; i++) box("paletto", .08, .9, .04, x0 + (x1 - x0) * i / n, .45, z0 + (z1 - z0) * i / n, recinto).rotation.y = a;
+    [.3, .7].forEach(y => { const b = box("traversa", .03, .06, L, (x0 + x1) / 2, y, (z0 + z1) / 2, recinto); b.rotation.y = a; }); };
+  staccionata(-11, -11, -1.2, -11); staccionata(1.2, -11, 11, -11); staccionata(-11, -11, -11, 9); staccionata(11, -11, 11, 9);
+  const albero = (x, z, s = 1) => { const t = cil("tronco", .28 * s, 1.8 * s, x, .9 * s, z, legnoS, null, 10, .2 * s); const ch = sfera("chioma", 2.2 * s, x, 2.3 * s, z, piantaM, null, 12); const ch2 = sfera("chioma2", 1.6 * s, x + .6 * s, 2.0 * s, z - .3 * s, piantaM, null, 12); ombra(t, ch, ch2); };
+  albero(-7, -8, 1.1); albero(7.5, -7.5, 1); albero(-8.5, 3, 1.2); albero(8.5, 5, 1.05); albero(-4, -9.5, .8);
+  const fioreC = ["#E84B6A", "#F2C94C", "#FFFFFF", "#9B59B6", "#FF7F3F"];
+  const aiuola = (x0, x1, z) => { box("aiuola", x1 - x0, .12, .6, (x0 + x1) / 2, .06, z, terraM).receiveShadows = true; for (let x = x0 + .15; x < x1; x += .22) { sfera("cespo", .22, x, .2, z + (Math.random() - .5) * .25, piantaM, null, 8); sfera("fiore", .07, x + .03, .32, z + (Math.random() - .5) * .25, mat("fiore", fioreC[Math.floor(Math.random() * 5)], .2), null, 8); } };
+  aiuola(-5.8, -.9, -4.95); aiuola(.9, 5.8, -4.95);
+  // panchina in giardino
+  const panchina = nodo("panchina", 2.7, 0, -6.4);
+  box("sedutaP", 1.5, .05, .42, 0, .45, 0, legnoC, panchina); box("schienaleP", 1.5, .42, .04, 0, .74, .2, legnoC, panchina);
+  [-.65, .65].forEach(x => { box("gambaP", .06, .45, .4, x, .225, 0, nero, panchina); });
+  panchina.getChildMeshes().forEach(m => ombra(m));
+
+  /* ================= PAVIMENTI ================= */
+  const STANZE = { cucina: [-5.94, -1.06, .06, 4.44], bagno: [-5.94, -1.06, -4.44, -.06], soggiorno: [1.06, 5.94, .06, 4.44], camera: [1.06, 5.94, -4.44, -.06], corridoio: [-1.06, 1.06, -4.44, 4.44] };
+  const pav = (n, r, m, rep) => { const [x0, x1, z0, z1] = r; const gr = BABYLON.MeshBuilder.CreateGround(n, { width: x1 - x0, height: z1 - z0 }, sc); gr.position.set((x0 + x1) / 2, .005, (z0 + z1) / 2); const mm = m(); mm.diffuseTexture.uScale = (x1 - x0) / rep; mm.diffuseTexture.vScale = (z1 - z0) / rep; gr.material = mm; gr.receiveShadows = true; return gr; };
+  pav("pavCucina", STANZE.cucina, cottoM, 2.4); pav("pavBagno", STANZE.bagno, bagnoPav, 2); pav("pavSogg", STANZE.soggiorno, legnoPav, 2.2); pav("pavCamera", STANZE.camera, legnoPav, 2.2); pav("pavCorr", STANZE.corridoio, legnoCorr, 2.2);
+  // pavimento bagnato (compare quando si passa il mocio)
+  const BAGNATO = {};
+  Object.keys(STANZE).forEach(k => { const [x0, x1, z0, z1] = STANZE[k]; const gr = BABYLON.MeshBuilder.CreateGround("bagnato" + k, { width: x1 - x0 - .05, height: z1 - z0 - .05 }, sc); gr.position.set((x0 + x1) / 2, .012, (z0 + z1) / 2); const m = mat("bagnatoM" + k, "#9CC8E8", 1, 200); m.alpha = 0; m.emissiveColor = new BABYLON.Color3(.05, .08, .12); gr.material = m; gr.metadata = { alpha: .32 }; gr.isVisible = false; BAGNATO[k] = gr; });
+
+  /* ================= MURI ================= */
+  function muro(dir, c, a0, a1, H, buchi = []) {
+    const T = .12;
+    const seg = (a, b, y0, y1) => {
+      if (b - a < .01 || y1 - y0 < .01) return;
+      const L = b - a, m = (a + b) / 2, hh = y1 - y0, yc = (y0 + y1) / 2;
+      const w = dir === "x" ? box("muro", L, hh, T, m, yc, c, muroM) : box("muro", T, hh, L, c, yc, m, muroM);
+      ombra(w);
+      if (H < 2 && Math.abs(y1 - H) < .001) dir === "x" ? box("cimasa", L + .02, .04, T + .05, m, H + .02, c, capM) : box("cimasa", T + .05, .04, L + .02, c, H + .02, m, capM);
+    };
+    let a = a0;
+    buchi.sort((p, q) => p.a - q.a).forEach(h => { seg(a, h.a, 0, H); seg(h.a, h.b, 0, h.y0); if (h.y1 < H) seg(h.a, h.b, h.y1, H); a = h.b; });
+    seg(a, a1, 0, H);
+  }
+  const PORTA = y0 => ({ y0: 0, y1: 9 });
+  muro("x", 4.5, -6.06, 6.06, 2.6, [{ a: -5.4, b: -4.4, y0: 1.0, y1: 2.1 }, { a: 4.4, b: 5.6, y0: .9, y1: 2.1 }]);
+  muro("z", -6, -4.44, 4.44, 2.6, [{ a: -2.9, b: -2.2, y0: 1.5, y1: 2.1 }]);
+  muro("z", 6, -4.44, 4.44, 2.6, []);
+  muro("x", -4.5, -6.06, 6.06, 1.1, [{ a: -.5, b: .5, ...PORTA() }]);
+  muro("x", 0, -5.94, -1.06, 1.1); muro("x", 0, 1.06, 5.94, 1.1);
+  muro("z", -1, -4.44, 4.44, 1.1, [{ a: -2.7, b: -1.8, ...PORTA() }, { a: 1.8, b: 2.7, ...PORTA() }]);
+  muro("z", 1, -4.44, 4.44, 1.1, [{ a: -2.7, b: -1.8, ...PORTA() }, { a: 1.8, b: 2.7, ...PORTA() }]);
+  // zerbino all'ingresso
+  box("zerbino", .9, .02, .5, 0, .01, -5.0, mat("zerbinoM", "#7A5A3A", .02, 5)).receiveShadows = true;
+
+  /* ---------- finestre che si aprono ---------- */
+  function finestra(dir, c, a, b, y0, y1, dentro) {
+    const w = (b - a) / 2, h = y1 - y0, ante = [];
+    const k = dir === "x" ? (dentro < 0 ? 1 : -1) : (dentro > 0 ? 1 : -1);
+    [[a, 1], [b, -1]].forEach(([hx, sgn]) => {
+      const cern = dir === "x" ? nodo("cerniera", hx, y0, c) : nodo("cerniera", c, y0, hx);
+      if (dir === "x") {
+        box("vetroF", w - .1, h - .1, .02, sgn * w / 2, h / 2, 0, vetroM, cern);
+        [[w, .05, sgn * w / 2, .025], [w, .05, sgn * w / 2, h - .025]].forEach(([ww, hh, x, y]) => box("telaioF", ww, hh, .05, x, y, 0, telaioM, cern));
+        [sgn * .025, sgn * (w - .025)].forEach(x => box("telaioF", .05, h, .05, x, h / 2, 0, telaioM, cern));
+        box("maniglia", .02, .12, .03, sgn * (w - .06), h / 2, dentro * .04, acciaio, cern);
+      } else {
+        box("vetroF", .02, h - .1, w - .1, 0, h / 2, sgn * w / 2, vetroM, cern);
+        [.025, h - .025].forEach(y => box("telaioF", .05, .05, w, 0, y, sgn * w / 2, telaioM, cern));
+        [sgn * .025, sgn * (w - .025)].forEach(z => box("telaioF", .05, h, .05, 0, h / 2, z, telaioM, cern));
+      }
+      ante.push({ cern, ang: sgn * 1.35 * k });
+    });
+    dir === "x" ? box("davanzale", b - a + .1, .04, .22, (a + b) / 2, y0 - .02, c + dentro * .06, capM) : box("davanzale", .22, .04, b - a + .1, c + dentro * .06, y0 - .02, (a + b) / 2, capM);
+    return { apri: (ms = 900) => api.insieme(...ante.map(an => api.tw(an.cern, "rotation.y", an.ang, ms))), chiudi: (ms = 900) => api.insieme(...ante.map(an => api.tw(an.cern, "rotation.y", 0, ms))) };
+  }
+  const finCucina = finestra("x", 4.5, -5.4, -4.4, 1.0, 2.1, -1);
+  const finSogg = finestra("x", 4.5, 4.4, 5.6, .9, 2.1, -1);
+  finestra("z", -6, -2.9, -2.2, 1.5, 2.1, 1);
+  // cornici delle porte interne
+  [[-1, 2.25], [-1, -2.25], [1, 2.25], [1, -2.25]].forEach(([x, z]) => { box("stipite", .17, 1.1, .06, x, .55, z - .48, legnoC); box("stipite", .17, 1.1, .06, x, .55, z + .48, legnoC); });
+
+  /* ================= CUCINA ================= */
+  box("baseCucina", 3.8, .86, .6, -4.0, .43, 4.14, bianco);
+  const piano = box("pianoLavoro", 3.84, .04, .64, -4.0, .88, 4.12, mat("granito", "#3B3A38", .6, 90));
+  ombra(piano);
+  [-5.6, -5.0, -3.2, -2.5].forEach(x => box("manigliaC", .14, .015, .02, x, .8, 3.83, acciaio));
+  box("zoccolo", 3.8, .08, .02, -4.0, .04, 3.85, mat("zoccoloM", "#8b8f93", .3));
+  // lavastoviglie (sportello che si apre in giù)
+  box("cestiLS", .56, .72, .01, -4.1, .44, 3.846, mat("cestiM", "#8E969C", .6, 60));
+  const sportello = nodo("sportelloLS", -4.1, .08, 3.825);
+  box("antaLS", .58, .76, .03, 0, .38, 0, mat("antaLSM", "#E3E5E7", .6, 80), sportello);
+  box("manigliaLS", .3, .02, .025, 0, .7, -.025, acciaio, sportello);
+  // lavello
+  box("vasca", .52, .02, .4, -5.0, .902, 4.12, mat("vascaM", "#9aa2a8", .9, 100));
+  cil("rubinetto", .035, .26, -5.0, 1.03, 4.37, acciaio); box("becco", .03, .03, .2, -5.0, 1.15, 4.28, acciaio);
+  // piano cottura
+  box("vetroceramica", .62, .012, .52, -3.1, .905, 4.1, nero);
+  const fornelli = [[-3.24, 3.99], [-2.96, 3.99], [-3.24, 4.22], [-2.96, 4.22]];
+  fornelli.forEach(([x, z], i) => { const t = BABYLON.MeshBuilder.CreateTorus("fuoco" + i, { diameter: i % 2 ? .15 : .19, thickness: .012, tessellation: 28 }, sc); t.position.set(x, .913, z); t.material = mat("fuocoM" + i, "#5b5f63", .4); });
+  box("cappa", .62, .32, .46, -3.1, 1.95, 4.22, acciaio);
+  box("pensile1", .52, .7, .35, -3.68, 1.9, 4.27, bianco); box("pensile2", .6, .7, .35, -2.42, 1.9, 4.27, bianco);
+  // frigorifero
+  const frigo = box("frigo", .64, 1.85, .64, -1.5, .925, 4.1, mat("frigoM", "#EEF0F1", .7, 90)); ombra(frigo);
+  box("lineaFrigo", .64, .01, .01, -1.5, 1.25, 3.775, mat("lineaM", "#aab0b5")); box("manFrigo", .025, .5, .03, -1.26, .9, 3.76, acciaio);
+  // tavolo e sedie
+  const tavolo = nodo("tavolo", -3.6, 0, 1.3);
+  ombra(box("tavoloPiano", 1.2, .04, .8, 0, .74, 0, legnoC, tavolo));
+  [[-.54, -.34], [.54, -.34], [-.54, .34], [.54, .34]].forEach(([x, z]) => ombra(box("gambaT", .05, .72, .05, x, .36, z, legnoC, tavolo)));
+  const sedia = (x, z, ry) => { const s = nodo("sedia", x, 0, z); s.rotation.y = ry; ombra(box("seduta", .42, .04, .42, 0, .45, 0, legnoS, s), box("schienale", .42, .45, .04, 0, .7, -.2, legnoS, s)); [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]].forEach(([a, b]) => box("gambaS", .035, .45, .035, a, .225, b, legnoS, s)); };
+  sedia(-3.95, .7, 0); sedia(-3.25, .7, 0); sedia(-3.95, 1.9, PI); sedia(-3.25, 1.9, PI);
+  // piatti sporchi sul piano di lavoro
+  const piatti = nodo("piatti", -2.45, .9, 4.08);
+  const piattoM = mat("piattoM", "#FDFDFB", .6, 80);
+  for (let i = 0; i < 3; i++) cil("piatto", .26, .016, 0, .01 + i * .018, 0, piattoM, piatti, 28, .22);
+  cil("tazza", .08, .09, .2, .045, -.08, mat("tazzaM", "#D9653B", .5), piatti); cil("bicchiere", .07, .11, .18, .055, .1, vetroM, piatti);
+  // sporco in cucina
+  const unto = [[-3.22, 4.0, .13], [-2.97, 4.2, .1], [-3.05, 4.1, .16]].map(([x, z, d], i) => macchia("unto" + i, d, x, .913, z, "#8a5a24", .85));
+  const briciole = []; for (let i = 0; i < 9; i++) briciole.push(macchia("briciola" + i, .025 + Math.random() * .03, -3.6 + (Math.random() - .5) * .9, .763, 1.3 + (Math.random() - .5) * .5, "#C8A06A", .95));
+  const polvCucina = [macchia("polvP1", .45, -3.68, 2.257, 4.27, "#8f8a82", .75), macchia("polvP2", .5, -2.42, 2.257, 4.27, "#8f8a82", .75), macchia("polvFrigo", .55, -1.5, 1.857, 4.1, "#8f8a82", .75)];
+  const pavCucina = [macchia("pavC1", .35, -2.4, .014, .9, "#7b6a55", .6), macchia("pavC2", .3, -4.7, .014, 2.7, "#7b6a55", .6), macchia("pavC3", .28, -2.0, .014, 3.2, "#7b6a55", .6)];
+
+  /* ================= BAGNO ================= */
+  const bianco2 = mat("ceramica", "#FAFBFB", .8, 120);
+  cil("colonna", .2, .78, -5.72, .39, -1.1, bianco2);
+  const lavabo = cil("lavabo", .56, .16, -5.68, .86, -1.1, bianco2, null, 32, .42); lavabo.scaling.z = .8; ombra(lavabo);
+  cil("rubinettoB", .03, .16, -5.88, 1.0, -1.1, acciaio); box("beccoB", .12, .025, .025, -5.82, 1.07, -1.1, acciaio);
+  box("cornice", .02, 1.0, .8, -5.935, 1.6, -1.1, legnoC);
+  const specchio = box("specchio", .02, .9, .7, -5.922, 1.6, -1.1, mat("specchioM", "#cfdbe3", 1, 200)); specchio.material.emissiveColor = new BABYLON.Color3(.3, .34, .38);
+  // water
+  const wc = nodo("wc", -5.5, 0, -3.2);
+  ombra(cil("baseWC", .3, .4, 0, .2, 0, bianco2, wc, 24, .36), box("cassetta", .18, .4, .42, -.32, .62, 0, bianco2, wc));
+  const tazzaWC = cil("tazzaWC", .42, .09, .02, .43, 0, bianco2, wc, 28); tazzaWC.scaling.x = 1.22;
+  const sedile = BABYLON.MeshBuilder.CreateTorus("sedile", { diameter: .34, thickness: .055, tessellation: 28 }, sc); sedile.parent = wc; sedile.position.set(.03, .485, 0); sedile.scaling.x = 1.2; sedile.material = bianco2;
+  cil("acquaWC", .22, .005, .04, .486, 0, mat("acquaWCM", "#bcdcec", .9, 100), wc).scaling.x = 1.2;
+  cil("portaScopino", .12, .3, -5.8, .15, -3.75, mat("grigioP", "#9aa0a6", .4));
+  const scopino = nodo("scopino", -5.8, .12, -3.75);
+  cil("manicoSc", .022, .4, 0, .2, 0, mat("manicoScM", "#dfe3e6", .3), scopino); sfera("setole", .09, 0, 0, 0, mat("setoleM", "#555c63", .1), scopino);
+  // doccia
+  box("piatto", .9, .08, .9, -1.55, .04, -3.95, bianco2);
+  const vetroDoccia = box("vetroDoccia", .9, 1.9, .012, -1.55, 1.03, -3.49, vetroM); box("vetroLato", .012, 1.9, .9, -2.0, 1.03, -3.95, vetroM);
+  cil("colonnaDoccia", .03, 2.0, -1.2, 1.05, -4.38, acciaio); cil("soffione", .22, .02, -1.2, 2.05, -4.25, acciaio);
+  // tappetino del bagno
+  const tappetino = morbido("tappetino", .45, .02, .65, -5.15, .012, -1.1, mat("tappetinoM", "#6FA8C9", .02, 5), null, .01); ombra(tappetino);
+  // sporco in bagno
+  const calcLav = [macchia("calcL1", .12, -5.6, .943, -1.05, "#b8a77a", .7), macchia("calcL2", .08, -5.72, .943, -1.2, "#b8a77a", .7)];
+  const aloni = [[1.75, -1.25, .15], [1.5, -.95, .12], [1.4, -1.2, .1], [1.85, -.9, .09]].map(([y, z, d], i) => { const m = macchia("alone" + i, d, -5.91, y, z, "#ffffff", .55); m.rotation.set(0, -PI / 2, 0); return m; });
+  const calcDoccia = [[-1.75, .9, .18], [-1.3, 1.2, .2], [-1.6, 1.5, .14], [-1.35, .7, .16], [-1.85, 1.35, .12]].map(([x, y, d], i) => { const m = macchia("calcD" + i, d, x, y, -3.502, "#e9e4d6", .65); m.rotation.set(0, 0, 0); return m; });
+  const sporcoWC = [macchia("wcS", .12, -5.45, .492, -3.2, "#8a7a4a", .5)];
+  const pavBagno = [macchia("pavB1", .3, -3.0, .014, -1.8, "#8c8577", .55), macchia("pavB2", .25, -4.2, .014, -3.0, "#8c8577", .55)];
+
+  /* ================= SOGGIORNO ================= */
+  const tappetoM = mat("tappetoM", "#ffffff", .02, 5);
+  tappetoM.diffuseTexture = tex("tappetoT", 512, 360, (c, w, h) => { c.fillStyle = "#A6453A"; c.fillRect(0, 0, w, h); c.strokeStyle = "#E7D3B0"; c.lineWidth = 14; c.strokeRect(20, 20, w - 40, h - 40); c.lineWidth = 5; c.strokeRect(48, 48, w - 96, h - 96); c.fillStyle = "#E7D3B0"; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(w / 2, h / 2, 30 + i * 22, 0, 7); c.stroke(); } });
+  box("tappeto", 2.4, .012, 1.7, 3.5, .008, 2.3, tappetoM).receiveShadows = true;
+  const divM = mat("divanoM", "#6C8A9A", .06, 10);
+  ombra(morbido("baseDiv", 2.1, .42, .85, 3.5, .23, .62, divM, null, .08), morbido("schienaleDiv", 2.1, .55, .22, 3.5, .66, .26, divM, null, .09), morbido("braccioDx", .2, .58, .85, 2.4, .36, .62, divM, null, .08), morbido("braccioSx", .2, .58, .85, 4.6, .36, .62, divM, null, .08), morbido("cuscDiv1", .98, .14, .7, 3.0, .5, .68, divM, null, .06), morbido("cuscDiv2", .98, .14, .7, 4.0, .5, .68, divM, null, .06));
+  const tavolino = nodo("tavolino", 3.5, 0, 2.3); ombra(box("pianoTav", 1.0, .04, .55, 0, .42, 0, legnoS, tavolino)); [[-.45, -.22], [.45, -.22], [-.45, .22], [.45, .22]].forEach(([x, z]) => box("gambaTav", .04, .4, .04, x, .2, z, legnoS, tavolino));
+  ombra(box("mobileTV", 1.8, .5, .42, 3.5, .25, 4.2, legnoC)); box("tv", 1.2, .7, .05, 3.5, .9, 4.3, nero); box("piedeTV", .3, .1, .2, 3.5, .52, 4.25, nero);
+  const libreria = nodo("libreria", 5.76, 0, 2.4);
+  ombra(box("fiancoLib", .35, 1.9, 1.1, 0, .95, 0, legnoC, libreria));
+  const libriC = ["#8C2F39", "#2F5D8A", "#D9A441", "#3E7D3A", "#6B4E9B", "#E0E0E0", "#1F2A44"];
+  [.3, .75, 1.2, 1.62].forEach(y => { let z = -.5; while (z < .45) { const t = .03 + Math.random() * .03, hh = .22 + Math.random() * .12; box("libro", .25, hh, t, -.06, y + hh / 2, z + t / 2, mat("libroM", libriC[Math.floor(Math.random() * libriC.length)], .1), libreria); z += t + .004; } });
+  const vaso = cil("vaso", .35, .4, 1.5, .2, 4.0, mat("cottoV", "#B5653A", .1), null, 20, .42); ombra(vaso, sfera("pianta1", .7, 1.5, .8, 4.0, piantaM, null, 12), sfera("pianta2", .5, 1.62, 1.15, 3.95, piantaM, null, 10));
+  const cesta = nodo("cesta", 1.65, 0, 3.3);
+  ombra(cil("cestaV", .5, .32, 0, .16, 0, mat("vimini", "#B98B4E", .1), cesta, 24, .58)); cil("cestaDentro", .52, .01, 0, .3, 0, mat("vimDentro", "#6b4a24", .05), cesta);
+  // disordine
+  const cuscM = mat("cuscM", "#E7B75A", .05);
+  const disordine = [
+    morbido("cuscino1", .42, .13, .42, 2.25, .065, 1.75, cuscM, null, .05),
+    morbido("cuscino2", .42, .13, .42, 4.85, .065, 1.55, mat("cusc2M", "#C95D7A", .05), null, .05),
+    box("libro1", .16, .03, .22, 3.25, .455, 2.2, mat("lib1M", "#2F5D8A", .1)),
+    box("libro2", .15, .035, .21, 3.72, .458, 2.4, mat("lib2M", "#8C2F39", .1)),
+    cil("tazzaS", .08, .09, 3.9, .485, 2.18, mat("tazzaSM", "#FFFFFF", .5)),
+    box("giocattolo", .18, .08, .1, 2.7, .04, 3.05, mat("giocM", "#E0332F", .6))
+  ];
+  disordine[0].rotation.y = .5; disordine[1].rotation.set(.2, -.4, .1); disordine[2].rotation.y = .3; disordine[3].rotation.y = -.6; disordine[5].rotation.y = .8;
+  disordine.forEach(m => ombra(m));
+  const polvSogg = [macchia("polvTV", .9, 3.5, .507, 4.2, "#8f8a82", .7), macchia("polvTV2", .5, 2.8, .507, 4.2, "#8f8a82", .7), macchia("polvLib", .6, 5.76, 1.907, 2.4, "#8f8a82", .75), macchia("polvLib2", .5, 5.76, 1.907, 2.8, "#8f8a82", .75)];
+  const briciTappeto = []; for (let i = 0; i < 14; i++) briciTappeto.push(macchia("bricT" + i, .03 + Math.random() * .03, 2.5 + Math.random() * 2.0, .017, 1.55 + (Math.random() < .5 ? Math.random() * .4 : 1.2 + Math.random() * .3), "#E6C58E", .95));
+
+  /* ================= CAMERA ================= */
+  const lettoN = nodo("letto", 4.9, 0, -2.25);
+  ombra(box("rete", 2.05, .3, 1.65, 0, .2, 0, legnoC, lettoN), box("testiera", .06, 1.0, 1.72, 1.0, .6, 0, legnoC, lettoN), morbido("materasso", 1.95, .22, 1.6, -.02, .46, 0, mat("materassoM", "#F6F2EA", .1), lettoN, .06));
+  const lenzuolo = box("lenzuoloL", 1.96, .01, 1.62, -.02, .575, 0, mat("lenzM", "#FFFFFF", .15), lettoN);
+  const coperta = morbido("coperta", 1.5, .05, 1.78, 4.4, .63, -2.05, mat("copertaM", "#C75B4A", .05), null, .02); coperta.rotation.set(.05, .38, .06); ombra(coperta);
+  const federaM = mat("federaM", "#FBFAF6", .1);
+  const guanc1 = morbido("guanciale1", .42, .13, .64, 3.55, .065, -3.5, federaM, null, .05), guanc2 = morbido("guanciale2", .42, .13, .64, 3.85, .065, -.8, federaM, null, .05);
+  guanc1.rotation.y = .7; guanc2.rotation.y = -.4; ombra(guanc1, guanc2);
+  const comodino = (z) => { const c = nodo("comodino", 5.7, 0, z); ombra(box("corpoCom", .45, .5, .4, 0, .25, 0, legnoC, c)); cil("baseLamp", .12, .04, 0, .52, .05, nero, c); cil("astaLamp", .02, .25, 0, .66, .05, acciaio, c); const pa = cil("paralume", .26, .2, 0, .82, .05, mat("paralumeM", "#F3E6C8", .1), c, 24, .16); pa.material.emissiveColor = new BABYLON.Color3(.25, .2, .1); return c; };
+  comodino(-.95); comodino(-3.55);
+  ombra(box("armadio", 1.4, 2.1, .58, 2.4, 1.05, -.37, legnoC)); box("fessura", .01, 2.0, .01, 2.4, 1.05, -.665, legnoS); [2.33, 2.47].forEach(x => box("pomolo", .03, .15, .03, x, 1.1, -.675, acciaio));
+  box("tappetoC", .8, .012, 1.6, 3.4, .008, -2.25, mat("tappCM", "#D8CFC0", .02)).receiveShadows = true;
+  const polvCamera = [macchia("polvArm", .9, 2.4, 2.107, -.37, "#8f8a82", .75), macchia("polvCom1", .35, 5.7, .507, -.95, "#8f8a82", .75), macchia("polvCom2", .35, 5.7, .507, -3.55, "#8f8a82", .75)];
+  const batuffoloM = mat("batuffoloM", "#9b968e", .02); batuffoloM.alpha = .9;
+  const batuffoli = [[4.6, -3.3], [3.95, -1.25], [2.2, -3.8], [4.2, -3.9]].map(([x, z], i) => { const b = sfera("batuffolo" + i, .09, x, .04, z, batuffoloM.clone("bM" + i), null, 8); b.scaling.y = .6; b.metadata = { alpha: .9 }; return b; });
+
+  /* ================= CORRIDOIO: ATTREZZI ================= */
+  const cesto = nodo("cestino", .62, 0, -3.4);
+  const blu = mat("bluCesto", "#3A7BD5", .4, 50);
+  ombra(box("fondoCesto", .38, .14, .24, 0, .07, 0, blu, cesto), box("manicoCesto", .38, .025, .03, 0, .27, 0, blu, cesto));
+  [-.18, .18].forEach(x => box("montante", .025, .14, .03, x, .2, 0, blu, cesto));
+  [["#F08A24", -.11], ["#4FA3E0", 0], ["#8FD14F", .11]].forEach(([col, x]) => { cil("flacone", .065, .17, x, .2, -.05, mat("flac" + col, col, .5), cesto); cil("tappo", .025, .05, x, .31, -.05, bianco, cesto); });
+  box("panniCesto", .12, .06, .1, .1, .17, .07, mat("panniM", "#3B82C4", .05), cesto);
+  // flacone spray (in mano)
+  const spray = nodo("spray", 0, -5, 0); const liquido = mat("liquidoSpray", "#F08A24", .5, 60); liquido.alpha = .88;
+  cil("corpoSpray", .075, .19, 0, .095, 0, liquido, spray); cil("colloSpray", .03, .04, 0, .21, 0, bianco, spray);
+  const testaSpray = box("testaSpray", .04, .05, .09, 0, .25, .02, bianco, spray); box("grilletto", .015, .05, .02, 0, .21, .05, bianco, spray);
+  spray.setEnabled(false);
+  const panno = box("panno", .17, .014, .17, 0, -5, 0, mat("pannoM", "#3B82C4", .05, 5)); panno.setEnabled(false);
+  const piumino = nodo("piumino", 0, -5, 0);
+  cil("astaPiumino", .025, .5, 0, -.22, 0, mat("astaPM", "#E0C27A", .3), piumino); const piume = sfera("piume", .18, 0, -.52, 0, mat("piumeM", "#F2A7C0", .02), piumino, 10); piume.scaling.set(1, 1.7, 1);
+  piumino.setEnabled(false);
+  // aspirapolvere (a scopa elettrica)
+  const aspira = nodo("aspirapolvere", -.72, 0, -3.7); aspira.rotation.y = PI / 2;
+  const rosso = mat("rossoAsp", "#C8262E", .6, 80);
+  box("spazzolaAsp", .3, .05, .1, 0, .025, 0, mat("grigioAsp", "#45494e", .4), aspira);
+  const astaA = cil("astaAsp", .035, 1.0, 0, .45, -.2, acciaio, aspira); astaA.rotation.x = -.45;
+  const motore = cil("motoreAsp", .11, .3, 0, .62, -.28, rosso, aspira); motore.rotation.x = -.45;
+  box("impugnatura", .04, .14, .04, 0, .95, -.42, nero, aspira);
+  aspira.getChildMeshes().forEach(m => ombra(m));
+  // mocio e secchio
+  const mocio = nodo("mocio", .72, 0, -2.75); mocio.rotation.y = -PI / 2;
+  box("testaMocio", .36, .04, .13, 0, .02, 0, mat("frangeM", "#D8D4CC", .02), mocio);
+  const astaM = cil("astaMocio", .03, 1.25, 0, .58, -.23, mat("astaMM", "#3A7BD5", .5), mocio); astaM.rotation.x = -.4;
+  mocio.getChildMeshes().forEach(m => ombra(m));
+  const secchio = nodo("secchio", .66, 0, -2.2);
+  ombra(cil("secchioV", .3, .3, 0, .15, 0, mat("secchioM", "#2E86C1", .5), secchio, 24, .33)); cil("acquaSecchio", .31, .01, 0, .26, 0, mat("acquaSM", "#9fd0e8", .9), secchio);
+
+  /* ================= PERSONE ================= */
+  PERS = PERSONE.map((d, i) => { const p = api.persona(d.id, d.o); p.dati = d; p.r.position.set(POS_SCELTA[i][0], 0, POS_SCELTA[i][1]); p.r.rotation.y = PI; return p; });
+
+  /* particelle di polvere (tappetino sbattuto) */
+  polvPS = new BABYLON.ParticleSystem("polvere", 400, sc);
+  polvPS.particleTexture = tex("polvT", 64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
+  polvPS.particleTexture.hasAlpha = true;
+  Object.assign(polvPS, { color1: new BABYLON.Color4(.62, .56, .48, .55), color2: new BABYLON.Color4(.75, .7, .62, .4), colorDead: new BABYLON.Color4(.8, .78, .75, 0), minSize: .08, maxSize: .25, minLifeTime: .8, maxLifeTime: 1.6, emitRate: 0, gravity: V3(0, -.15, 0), direction1: V3(-.4, .2, -.4), direction2: V3(.4, .6, .4), minEmitPower: .2, maxEmitPower: .6 });
+  polvPS.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD; polvPS.start();
+
+  /* la telecamera segue la persona nei passi lunghi */
+  sc.onBeforeRenderObservable.add(() => { if (!seguire || !P) return; const t = P.r.position, c = api.cam.target; c.x += (t.x - c.x) * .035; c.z += (t.z - c.z) * .035; c.y += (1 - c.y) * .035; });
+
+  /* ================= AZIONI ================= */
+  const pos = () => [P.r.position.x, P.r.position.z];
+  const stanzaDi = (x, z) => z < -4.5 ? "giardino" : (x > -1 && x < 1) ? "corridoio" : x <= -1 ? (z > 0 ? "cucina" : "bagno") : (z > 0 ? "soggiorno" : "camera");
+  const PORTE = { cucina: [-1, 2.25, -1.55], bagno: [-1, -2.25, -1.55], soggiorno: [1, 2.25, 1.55], camera: [1, -2.25, 1.55] };
+  function percorso(to) {
+    const [fx, fz] = pos(), a = stanzaDi(fx, fz), b = stanzaDi(to[0], to[1]), pts = [];
+    if (a === b) return [to];
+    if (PORTE[a]) { const d = PORTE[a]; pts.push([d[2], d[1]], [d[0], d[1]], [0, d[1]]); }
+    else if (a === "giardino") pts.push([0, -5.3], [0, -4.5], [0, -4.0]);
+    if (PORTE[b]) { const d = PORTE[b]; pts.push([0, d[1]], [d[0], d[1]], [d[2], d[1]]); }
+    else if (b === "giardino") pts.push([0, -4.0], [0, -4.5], [0, -5.3]);
+    pts.push(to); return pts;
+  }
+  const va = async (x, z, gx, gz, extra) => { await api.cammina(P, [...(extra || []), ...percorso([x, z])], P.dati.vel); if (gx !== undefined) await api.girati(P, gx, gz); };
+  const bD = (x, y, z, gm, ms) => api.braccio(P.bD, x, y, z, gm, ms);
+  const bS = (x, y, z, gm, ms) => api.braccio(P.bS, x, y, z, gm, ms);
+  const riposo = (ms = 400) => api.insieme(bD(0, 0, .06, -.12, ms), bS(0, 0, -.06, -.12, ms), piega(0, ms));
+  const piega = (v, ms = 400) => api.tw(P.vita, "rotation.x", v, ms);
+  const ATTREZZI_MANO = [spray, panno, piumino];
+  function tieni(t, p = [0, 0, 0], r = [0, 0, 0]) { ATTREZZI_MANO.forEach(a => { if (a !== t) a.setEnabled(false); }); if (t) api.prendi(P, "d", t, p, r); }
+  const tieniSpray = col => { liquido.diffuseColor = C3(col); tieni(spray, [0, -.02, 0], [PI / 2, 0, 0]); };
+  const tieniPanno = () => tieni(panno, [0, -.03, .02]);
+  const tieniPiumino = () => tieni(piumino, [0, 0, 0], [0, 0, 0]);
+  function absPos(m) { const ch = []; for (let n = m; n; n = n.parent) ch.unshift(n); ch.forEach(n => n.computeWorldMatrix(true)); return m.getAbsolutePosition().clone(); }
+  async function spruzzaSu(x, y, z, volte = 2) {
+    await api.insieme(bD(-1.25, 0, .08, -.2, 450), piega(.12));
+    for (let i = 0; i < volte; i++) {
+      const da = absPos(testaSpray); api.spruzza(da, V3(x, y, z).subtract(da).normalize().scale(1.2), 140);
+      await api.tw(P.bD.gomito, "rotation.x", -.32, 120); await api.tw(P.bD.gomito, "rotation.x", -.2, 160); await api.wait(250);
+    }
+  }
+  function vola(m, to, ms = 800, h = .5, rotFinale) {
+    const from = absPos(m); m.parent = null; m.rotationQuaternion = null; m.position.copyFrom(from);
+    const r0 = m.rotation.clone(), r1 = rotFinale || V3(0, m.rotation.y, 0);
+    return api.anim(ms, (e) => { m.position = BABYLON.Vector3.Lerp(from, to, e); m.position.y += Math.sin(e * PI) * h; m.rotation = BABYLON.Vector3.Lerp(r0, r1, e); });
+  }
+  const schiuma = list => api.insieme(...list.map(d => api.tw(d.material, "diffuseColor", C3("#F6F3EC"), 700)));
+  const brillaSu = list => { const c = list.reduce((s, d) => s.add(d.position), V3(0, 0, 0)).scale(1 / list.length); api.brilla(c, 50, .3); };
+  // cestino delle pulizie
+  async function prendiCesto() {
+    const c = absPos(cesto); if (cesto.parent) return;
+    const [px, pz] = pos(); let dx = px - c.x, dz = pz - c.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    await va(c.x + dx * .42, c.z + dz * .42, c.x, c.z);
+    await api.insieme(piega(.55), bS(-.55, 0, -.05, -.25));
+    api.prendi(P, "s", cesto, [0, -.3, 0], [0, 0, 0]);
+    await api.insieme(piega(0), bS(0, 0, -.1, -.12));
+  }
+  async function posaCesto(x, z) {
+    await prendiCesto();
+    const [px, pz] = pos(); const tgt = percorso([x, z]); await api.cammina(P, tgt.slice(0, -1), P.dati.vel);
+    let dx = x - P.r.position.x, dz = z - P.r.position.z; const L = Math.hypot(dx, dz) || 1;
+    await va(x - dx / L * .42, z - dz / L * .42, x, z);
+    await api.insieme(piega(.55), bS(-.55, 0, -.05, -.25));
+    api.posa(cesto, x, 0, z, 0, P.r.rotation.y, 0);
+    await api.insieme(piega(0), bS(0, 0, -.06, -.12));
+  }
+  // aspirapolvere e mocio si usano davanti alla persona
+  async function impugna(t, home) {
+    const c = absPos(t); await va(c.x + (home ? home[0] : .45), c.z + (home ? home[1] : 0), c.x, c.z);
+    await piega(.3); t.parent = P.r; t.position.set(.12, 0, .62); t.rotation.set(0, 0, 0);
+    P.mani = true; await api.insieme(piega(.12), bD(-.7, 0, .05, -.55), bS(-.6, .3, -.05, -.6));
+  }
+  async function riponi(t, x, z, ry) { const [px, pz] = pos(); await va(x + .5, z, x, z); api.posa(t, x, 0, z, 0, ry, 0); P.mani = false; await riposo(); }
+  // passa l'attrezzo (aspirapolvere/mocio) lungo dei punti, avanti e indietro
+  async function passa(t, punti, bagnaStanza) {
+    for (const [x, z] of punti) {
+      await api.girati(P, x, z, 250);
+      const from = P.r.position.clone(), dist = Math.hypot(x - from.x, z - from.z), f0 = P.fase;
+      if (!api.veloce) api.suono(98, dist / .9, "sawtooth", .012);
+      await api.anim(dist / .9 * 1000, (e, tt) => {
+        P.r.position.x = from.x + (x - from.x) * tt; P.r.position.z = from.z + (z - from.z) * tt;
+        P.fase = f0 + dist * 5.2 * tt; P.passo(P.fase); t.position.z = .62 + Math.sin(tt * dist * 9) * .14;
+        P.bD.spalla.rotation.x = -.7 - Math.sin(tt * dist * 9) * .15;
+        sporchi.forEach(d => { if (d.isVisible && Math.hypot(d.position.x - (P.r.position.x + Math.sin(P.r.rotation.y) * .62), d.position.z - (P.r.position.z + Math.cos(P.r.rotation.y) * .62)) < .45) d.isVisible = false; });
+      }, e => e);
+    }
+    t.position.z = .62;
+    if (api.veloce) sporchi.forEach(d => { const k = stanzaDi(d.position.x, d.position.z); if (punti.some(([x, z]) => stanzaDi(x, z) === k)) d.isVisible = false; });
+  }
+  const sporchi = [...pavCucina, ...pavBagno, ...briciTappeto, ...batuffoli];
+
+  /* ================= PASSI ================= */
+  const PASSI = [
+    { cap: "Si comincia", cam: VISTE.corr, t: "Prepara il cestino delle pulizie",
+      x: "Metti i guanti e prepara tutto in un unico cestino.",
+      lista: ["panni in microfibra (uno per la cucina, uno per il bagno)", "sgrassatore per la cucina", "anticalcare per il bagno", "piumino per la polvere", "aspirapolvere, secchio e mocio"],
+      trucco: "tieni tutto in un solo cestino e portalo con te di stanza in stanza: niente avanti e indietro a cercare le cose.",
+      fai: async () => { await va(.2, -3.05, .62, -3.4); await bD(-1.0, 0, .2, -1.3, 400); await api.wait(250); P.guanti(true); api.suono(660, .1); await bD(0, 0, .06, -.12, 300); await prendiCesto(); } },
+    { cap: "Si comincia", cam: VISTE.casa, segui: true, t: "Apri le finestre",
+      x: "Prima di tutto spalanca le finestre: mentre pulisci entra aria pulita e l'umidità se ne va. Bastano 10 minuti.",
+      fai: async () => { await va(-4.9, 3.35, -4.9, 4.5); await api.insieme(bD(-2.0, 0, .12, -.2), piega(.05)); await finCucina.apri(); await riposo(300);
+        await va(5.0, 3.6, 5.0, 4.5); await bD(-2.0, 0, .12, -.2); await finSogg.apri(); await riposo(300); } },
+    { cap: "Cucina", cam: VISTE.cucina, t: "Sgrassatore sul piano cottura, e lascialo agire",
+      x: "Spruzza lo sgrassatore sulle macchie di unto del piano cottura. Non strofinare subito: lascialo agire qualche minuto.",
+      trucco: "il prodotto lavora da solo mentre tu fai altro. Quando torni, lo sporco si toglie con una passata.",
+      fai: async () => { await posaCesto(-1.75, 3.3); tieniSpray("#F08A24"); await va(-3.1, 3.3, -3.1, 4.1); await spruzzaSu(-3.1, .92, 4.1, 3); await schiuma(unto); await riposo(); spray.setEnabled(false); } },
+    { cap: "Cucina", cam: VISTE.cucina, t: "Intanto metti in ordine: piatti in lavastoviglie",
+      x: "Mentre lo sgrassatore lavora, sparecchia: piatti, tazze e bicchieri vanno in lavastoviglie. Una cucina in ordine sembra già più pulita.",
+      fai: async () => { await va(-2.45, 3.35, -2.45, 4.1); await api.insieme(bD(-1.1, 0, .05, -.4), bS(-1.1, 0, -.05, -.4), piega(.1));
+        api.prendi(P, "d", piatti, [-.08, -.05, 0], [0, 0, 0]); piatti.rotation.set(PI / 2, 0, 0); P.mani = true;
+        await api.insieme(bD(-1.3, 0, .05, -.6), bS(-1.3, 0, -.05, -.6), piega(0));
+        await va(-4.1, 3.25, -4.1, 4.1); await api.tw(sportello, "rotation.x", -1.45, 700);
+        await piega(.45); await vola(piatti, V3(-4.1, .45, 4.0), 600, .15, V3(0, 0, 0)); piatti.setEnabled(false);
+        await piega(0); await api.tw(sportello, "rotation.x", 0, 600); api.suono(300, .08); P.mani = false; await riposo(); } },
+    { cap: "Cucina", cam: VISTE.cucina, t: "Spolvera dall'alto verso il basso",
+      x: "Con il piumino togli la polvere sopra i pensili e sopra il frigorifero. Comincia sempre dalle cose più alte.",
+      trucco: "si pulisce dall'alto verso il basso: la polvere cade giù e la raccogli alla fine con il pavimento.",
+      fai: async () => { await va(-3.1, 3.4, -3.1, 4.2); tieniPiumino(); await bD(-2.55, 0, .1, -.1);
+        await api.strofina(P.bD, 3, 1600, .5); await api.sparisci(polvCucina.slice(0, 2), 600); api.brilla(V3(-3.1, 2.3, 4.2), 40, .6);
+        await va(-1.5, 3.3, -1.5, 4.1); await bD(-2.35, 0, .05, -.1); await api.strofina(P.bD, 3, 1400, .4); await api.sparisci([polvCucina[2]], 500); api.brilla(V3(-1.5, 1.9, 4.1), 30, .3);
+        piumino.setEnabled(false); await riposo(); } },
+    { cap: "Cucina", cam: VISTE.cucina, t: "Una passata sul piano cottura e sul tavolo",
+      x: "Ora con il panno umido lo sporco del piano cottura viene via subito. Poi passa il tavolo e raccogli le briciole.",
+      fai: async () => { tieniPanno(); await va(-3.1, 3.35, -3.1, 4.1); await api.insieme(bD(-1.05, 0, .1, -.45), piega(.3));
+        await api.strofina(P.bD, 5, 2400, .4); await api.sparisci(unto, 700); brillaSu(unto);
+        await riposo(250); await va(-3.6, 2.25, -3.6, 1.3); await api.insieme(bD(-.95, 0, .1, -.45), piega(.4)); await api.strofina(P.bD, 4, 2000, .45); await api.sparisci(briciole, 600); brillaSu(briciole);
+        panno.setEnabled(false); await riposo(); } },
+    { cap: "Bagno", cam: VISTE.bagno, t: "Anticalcare su lavandino, doccia e water",
+      x: "Porta il cestino in bagno. Spruzza l'anticalcare sul lavandino, sul vetro della doccia e sul water, poi lascialo agire 5–10 minuti.",
+      trucco: "anche qui il prodotto lavora mentre tu fai altro. Mai mischiare candeggina e anticalcare: fanno vapori tossici.",
+      fai: async () => { await posaCesto(-1.75, -1.0); tieniSpray("#4FA3E0");
+        await va(-5.05, -1.1, -5.8, -1.1); await spruzzaSu(-5.65, .94, -1.1, 2); await schiuma(calcLav);
+        await va(-2.4, -3.0, -1.55, -3.5); await spruzzaSu(-1.55, 1.1, -3.5, 3); await schiuma(calcDoccia);
+        await va(-4.85, -3.2, -5.5, -3.2); await spruzzaSu(-5.45, .5, -3.2, 2); await schiuma(sporcoWC);
+        spray.setEnabled(false); await riposo(); } },
+    { cap: "Bagno", cam: VISTE.bagno, t: "Il water con lo scopino",
+      x: "Strofina bene dentro il water con lo scopino, poi tira lo sciacquone e rimetti lo scopino nel suo porta-scopino.",
+      fai: async () => { await va(-5.1, -3.55, -5.8, -3.75); await api.insieme(piega(.35), bD(-.4, 0, .05, -.3)); tieni(null); api.prendi(P, "d", scopino, [0, -.02, 0], [PI, 0, 0]);
+        await va(-4.9, -3.2, -5.5, -3.2); await api.insieme(piega(.5), bD(-.75, 0, .05, -.2)); await api.strofina(P.bD, 5, 2400, .35);
+        await api.sparisci(sporcoWC, 500); api.suono(160, .9, "triangle", .05); api.brilla(V3(-5.45, .5, -3.2), 40, .2);
+        await va(-5.1, -3.55, -5.8, -3.75); await piega(.35); api.posa(scopino, -5.8, .12, -3.75); await riposo(); } },
+    { cap: "Bagno", cam: VISTE.bagno, t: "Specchio, doccia e lavandino con la microfibra",
+      x: "Con il panno in microfibra togli l'anticalcare e gli schizzi sullo specchio. Poi asciuga subito: così non restano aloni.",
+      fai: async () => { tieniPanno(); await va(-5.05, -1.1, -5.9, -1.1); await bD(-1.75, 0, .1, -.2); await api.strofina(P.bD, 4, 2000, .45); await api.sparisci(aloni, 600); api.brilla(V3(-5.9, 1.6, -1.1), 40, .3);
+        await api.insieme(bD(-1.0, 0, .1, -.45), piega(.3)); await api.strofina(P.bD, 3, 1400, .35); await api.sparisci(calcLav, 500);
+        await riposo(250); await va(-2.4, -3.0, -1.55, -3.5); await bD(-1.5, 0, .1, -.2); await api.strofina(P.bD, 5, 2400, .5); await api.sparisci(calcDoccia, 600); api.brilla(V3(-1.55, 1.2, -3.5), 50, .35);
+        panno.setEnabled(false); await riposo(); } },
+    { cap: "Bagno", cam: VISTE.giardino, segui: true, t: "Sbatti il tappetino in giardino",
+      x: "Porta fuori il tappetino del bagno e sbattilo bene, lontano dalla porta. Poi lascialo all'aria sulla panchina.",
+      fai: async () => { await va(-4.7, -1.1, -5.15, -1.1); await api.insieme(piega(.55), bD(-.6, 0, .05, -.2));
+        api.prendi(P, "d", tappetino, [0, -.02, .05], [PI / 2, 0, 0]); await api.insieme(piega(0), bD(-1.2, 0, .05, -.3)); P.mani = true;
+        await va(2.0, -7.2, 2.0, -8.2); await api.insieme(bD(-1.6, 0, .05, -.2), bS(-1.6, 0, -.05, -.2));
+        if (!api.veloce) { polvPS.emitter = absPos(tappetino); polvPS.emitRate = 160; }
+        await api.anim(2400, (e, t) => { const w = Math.sin(t * 7 * 2 * PI); P.bD.spalla.rotation.x = -1.6 + w * .45; P.bS.spalla.rotation.x = -1.6 + w * .45; if (!api.veloce) polvPS.emitter = absPos(tappetino); }, e => e);
+        polvPS.emitRate = 0; await riposo(300);
+        await va(2.7, -5.95, 2.7, -6.3); await bD(-1.3, 0, .05, -.3);
+        api.posa(tappetino, 2.7, .9, -6.2, PI / 2, 0, 0); P.mani = false; await riposo(); } },
+    { cap: "Camera", cam: VISTE.camera, t: "Rifai il letto",
+      x: "Raccogli i cuscini da terra, stendi bene la coperta e sistema i cuscini contro la testiera. Un letto fatto mette in ordine tutta la stanza.",
+      trucco: "come si rifà il letto passo per passo lo vedi nel reparto “Rifare il letto”.",
+      fai: async () => { await va(3.45, -3.1, 3.55, -3.5); await api.insieme(piega(.6), bD(-.6, 0, .05, -.2)); await vola(guanc1, V3(5.55, .63, -2.68), 800, .7, V3(0, 0, 0));
+        await piega(0); await va(3.6, -1.1, 3.85, -.8); await api.insieme(piega(.6), bD(-.6, 0, .05, -.2)); await vola(guanc2, V3(5.55, .63, -1.82), 800, .7, V3(0, 0, 0));
+        await piega(0); await va(3.55, -2.25, 4.9, -2.25); await api.insieme(bD(-1.2, 0, .1, -.3), bS(-1.2, 0, -.1, -.3), piega(.25));
+        await api.insieme(api.tw(coperta, "position", V3(4.62, .625, -2.25), 1100), api.tw(coperta, "rotation", V3(0, 0, 0), 1100)); api.brilla(V3(4.9, .7, -2.25), 50, .8); await riposo(); } },
+    { cap: "Camera", cam: VISTE.camera, t: "Polvere su armadio e comodini",
+      x: "Porta il cestino in camera. Con il piumino togli la polvere sopra l'armadio e poi sui comodini: sempre dall'alto verso il basso.",
+      fai: async () => { await posaCesto(1.7, -1.3); tieniPiumino();
+        await va(2.4, -1.15, 2.4, -.37); await bD(-2.6, 0, .1, 0); await api.strofina(P.bD, 3, 1600, .5); await api.sparisci([polvCamera[0]], 500); api.brilla(V3(2.4, 2.15, -.37), 40, .5);
+        await va(5.1, -.5, 5.7, -.95, [[3.6, -.9]]); await api.insieme(bD(-1.2, 0, .1, -.3), piega(.35)); await api.strofina(P.bD, 3, 1400, .4); await api.sparisci([polvCamera[1]], 500); api.brilla(V3(5.7, .55, -.95), 30, .2);
+        await riposo(250); await api.cammina(P, [[3.55, -.8], [3.55, -3.8], [5.1, -4.0]], P.dati.vel); await api.girati(P, 5.7, -3.55);
+        await api.insieme(bD(-1.2, 0, .1, -.3), piega(.35)); await api.strofina(P.bD, 3, 1400, .4); await api.sparisci([polvCamera[2]], 500); api.brilla(V3(5.7, .55, -3.55), 30, .2);
+        piumino.setEnabled(false); await riposo(); } },
+    { cap: "Soggiorno", cam: VISTE.soggiorno, t: "Una cesta per le cose fuori posto",
+      x: "Cuscini, libri, la tazza, i giocattoli: metti tutto quello che è fuori posto in una cesta. Lo rimetti a posto alla fine, con un giro solo.",
+      trucco: "con la cesta non corri avanti e indietro per la casa per ogni singolo oggetto.",
+      fai: async () => { const dentro = (i) => V3(1.65 + (i % 3 - 1) * .1, .34 + Math.floor(i / 3) * .06, 3.3 + (i % 2 ? .08 : -.08));
+        await va(2.25, 2.25, 2.25, 1.75); await api.insieme(piega(.6), bD(-.6, 0, .05, -.2)); await vola(disordine[0], dentro(0), 800, .8); await piega(0);
+        await va(3.5, 1.62, 3.5, 2.3); await api.insieme(piega(.35), bD(-.9, 0, .05, -.3));
+        for (let i = 2; i <= 4; i++) await vola(disordine[i], dentro(i), 700, .8);
+        await piega(0); await va(4.45, 1.6, 4.85, 1.55); await api.insieme(piega(.6), bD(-.6, 0, .05, -.2)); await vola(disordine[1], dentro(1), 900, .9); await piega(0);
+        await va(2.95, 3.3, 2.7, 3.05); await api.insieme(piega(.6), bD(-.6, 0, .05, -.2)); await vola(disordine[5], dentro(5), 600, .6); await riposo(); } },
+    { cap: "Soggiorno", cam: VISTE.soggiorno, t: "Polvere su mobile, TV e libreria",
+      x: "Porta qui il cestino. Spolvera la libreria partendo dall'alto, poi il mobile e la TV. Lo schermo va solo con un panno asciutto, mai con lo spray.",
+      fai: async () => { await posaCesto(1.75, 1.3); tieniPiumino();
+        await va(5.05, 2.4, 5.76, 2.4); await bD(-2.6, 0, .1, 0); await api.strofina(P.bD, 3, 1600, .5); await api.sparisci(polvSogg.slice(2), 500); api.brilla(V3(5.76, 1.95, 2.6), 40, .4);
+        await bD(-1.5, 0, .1, -.1); await api.strofina(P.bD, 3, 1400, .5);
+        await va(3.3, 3.5, 3.3, 4.2); await api.insieme(bD(-1.3, 0, .1, -.2), piega(.2)); await api.strofina(P.bD, 4, 2000, .6); await api.sparisci(polvSogg.slice(0, 2), 500); api.brilla(V3(3.3, .6, 4.2), 40, .6);
+        piumino.setEnabled(false); await riposo(); } },
+    { cap: "Soggiorno", cam: VISTE.soggiorno, segui: true, t: "Aspirapolvere su tappeto e divano",
+      x: "Prendi l'aspirapolvere nel corridoio e passalo sul tappeto, avanti e indietro, con calma: così raccoglie anche le briciole nascoste.",
+      fai: async () => { await impugna(aspira, [.5, 0]); await va(2.2, 1.45, 3, 1.45); await passa(aspira, [[4.7, 1.45], [4.7, 3.1], [2.2, 3.1]]); } },
+    { cap: "Pavimenti", cam: VISTE.casa, segui: true, t: "Aspirapolvere in tutte le stanze",
+      x: "Ora passa l'aspirapolvere in tutta la casa: camera, cucina e bagno. Prima di lavare, il pavimento deve essere senza polvere.",
+      fai: async () => { if (aspira.parent !== P.r) await impugna(aspira, [.5, 0]);
+        await va(1.6, -2.25); await passa(aspira, [[3.3, -1.1], [3.3, -3.9], [4.9, -3.95], [2.0, -3.4]]);
+        await va(-1.6, 2.25); await passa(aspira, [[-2.4, .7], [-4.8, .5], [-4.8, 3.2], [-2.0, 3.25]]);
+        await va(-1.6, -2.25); await passa(aspira, [[-3.0, -1.6], [-4.3, -2.6], [-3.2, -3.4]]);
+        await riponi(aspira, -.72, -3.7, PI / 2); } },
+    { cap: "Pavimenti", cam: VISTE.casa, segui: true, t: "Lava i pavimenti: dal fondo verso la porta",
+      x: "Con il mocio lava i pavimenti partendo dalla stanza più lontana e andando verso l'uscita: soggiorno, camera, cucina, bagno e per ultimo il corridoio.",
+      trucco: "così non cammini mai sul bagnato e non lasci impronte.",
+      fai: async () => { await impugna(mocio, [.5, 0]);
+        const lava = async (k, pts) => { await passa(mocio, pts); await api.compari([BAGNATO[k]], 500); };
+        await va(5.2, 3.2); await lava("soggiorno", [[5.2, 1.4], [2.0, 1.4], [2.0, 3.4], [1.6, 2.25]]);
+        await va(1.6, -2.25); await lava("camera", [[3.3, -1.0], [3.3, -3.9], [1.6, -2.25]]);
+        await va(-1.6, 2.25); await lava("cucina", [[-2.4, .7], [-4.8, .6], [-4.8, 3.2], [-1.6, 2.25]]);
+        await va(-1.6, -2.25); await lava("bagno", [[-3.4, -1.5], [-4.3, -2.7], [-1.6, -2.25]]);
+        await va(0, 3.8); await lava("corridoio", [[0, -4.2]]);
+        api.posa(mocio, -.35, 0, -5.3, 0, 0, 0); P.mani = false; await riposo(); await api.cammina(P, [[0, -5.9]], P.dati.vel);
+        await api.sparisci(Object.values(BAGNATO), 2500); } },
+    { cap: "Fine", cam: VISTE.casa, t: "Fatto! La casa è pulita",
+      x: "Ottimo! Dopo 10 minuti chiudi le finestre, riporta dentro il tappetino quando è asciutto e rimetti a posto le cose della cesta.",
+      lista: ["1 · un cestino con tutto dentro", "2 · il prodotto lavora mentre fai altro", "3 · dall'alto verso il basso", "4 · una cesta per le cose fuori posto", "5 · pavimenti dal fondo verso la porta"],
+      v: "Fatto! La casa è pulita. Ricorda i 5 trucchi: un cestino con tutto dentro; il prodotto lavora mentre fai altro; si pulisce dall'alto verso il basso; una cesta per le cose fuori posto; e i pavimenti dal fondo verso la porta.",
+      fai: async () => { P.guanti(false); await va(0, -6.6, 0, -9); await api.girati(P, 0, -12);
+        ["cucina", "bagno", "soggiorno", "camera"].forEach(k => { const [x0, x1, z0, z1] = STANZE[k]; api.brilla(V3((x0 + x1) / 2, .5, (z0 + z1) / 2), 90, 1.6); });
+        await api.saluta(P, 4); } }
+  ];
+  api.unisci([...PERS.map(p => p.r), piatti, sportello, scopino, cesto, spray, panno, piumino, aspira, mocio, tappetino, coperta, guanc1, guanc2, ...disordine, panchina, ...Object.values(BAGNATO), ...batuffoli, lenzuolo, ...sc.transformNodes.filter(n => n.name === "cerniera")]);
+  PASSI.forEach(s => { const f = s.fai; s.fai = async () => { seguire = !!s.segui; if (f) await f(); }; });
+
+  /* ================= SCELTA DELLA PERSONA ================= */
+  document.querySelector(".view").insertAdjacentHTML("beforeend", `<div class="scelta" id="scelta" hidden><h2>Chi pulisce oggi?</h2><div class="pers" id="pers">${PERSONE.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="false">${d.nome}<small>${d.info}</small></button>`).join("")}</div><button type="button" class="ok" id="okScelta">Comincia a pulire →</button></div>`);
+  document.querySelector(".toggles").insertAdjacentHTML("beforeend", `<button type="button" id="btn-persona">👤 Cambia persona</button>`);
+  return PASSI;
+}
+
+/* ---------------- scelta ---------------- */
+let scelto = 0;
+try { const s = localStorage.getItem("ed-pulizie-persona"); const i = PERSONE.findIndex(d => d.id === s); if (i >= 0) scelto = i; } catch (e) {}
+function segna(i) {
+  scelto = i;
+  document.querySelectorAll("#pers button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
+  const [x, z] = POS_SCELTA[i];
+  g.inquadra([-Math.PI / 2, 1.4, 3.2, [x, 1.0, z]], 900);
+}
+function apriScelta(avvia) {
+  g.ferma(); seguire = false; g.ripristina(); g.fumetto("");
+  document.getElementById("scelta").hidden = false; document.getElementById("hint").hidden = true;
+  g.inquadra(VISTE.scelta, 900); segna(scelto);
+  const pers = document.getElementById("pers");
+  pers.onclick = e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i; segna(i); PERS[i].riposo(); g.saluta(PERS[i], 2).catch(() => {}); if (window.speechSynthesis) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance("Ciao, sono " + PERSONE[i].nome + "!"); u.lang = "it-IT"; speechSynthesis.speak(u); } catch (er) {} } };
+  document.getElementById("okScelta").onclick = () => {
+    P = PERS[scelto];
+    try { localStorage.setItem("ed-pulizie-persona", PERSONE[scelto].id); } catch (e) {}
+    document.getElementById("scelta").hidden = true; document.getElementById("hint").hidden = false;
+    avvia();
+  };
+}
+function azzera() {
+  seguire = false;
+  PERS.forEach(p => { p.riposo(); p.mani = false; p.guanti(false); p.r.setEnabled(p === P); });
+  if (P) { P.r.position.set(PARTENZA[0], 0, PARTENZA[1]); P.r.rotation.y = 0; }
+  if (polvPS) polvPS.emitRate = 0;
+}
+
+g.avvia({
+  titolo: "Pulizie di Casa", sopratitolo: "Casa al piano terra · 4 stanze e giardino",
+  camera: VISTE.scelta, zoomMin: 1.2, zoomMax: 26, cielo: "#bfe0f5",
+  scenaLabel: "Casa in 3D al piano terra con cucina, bagno, soggiorno, camera e giardino",
+  caricamento: "Preparo la casa…",
+  link: [["📅 Programma della settimana e pulizie straordinarie", "settimana.html"], ["Poi: Rifare il letto", "../letto/index.html"], ["Bucato Facile", "../lavatrice/index.html"]],
+  costruisci, azzera,
+  primaDiIniziare: avvia => { apriScelta(() => g.vai(0)); document.getElementById("btn-persona").onclick = () => apriScelta(() => g.vai(0)); }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>PuntoRealizzo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  :root{
+    --brand:#c0392b; --brand-dark:#922b21; --bg:#fdf6ee; --card:#ffffff; --ink:#2c2c2c;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);margin:0;color:var(--ink);position:relative;}
+  #bgVideo{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(0.55);}
+  #bgOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(253,246,238,.35);z-index:-1;}
+  header{background:rgba(192,57,43,.92);color:#fff;padding:24px 16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+  header h1{margin:0;font-size:28px;}
+  main{max-width:900px;margin:20px auto;padding:0 16px 60px;}
+  .card{background:rgba(255,255,255,.94);border-radius:10px;padding:18px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  h2{margin-top:0;color:var(--brand-dark);font-size:19px;}
+  textarea{width:100%;min-height:180px;font-family:inherit;font-size:15px;padding:10px;border:1px solid #ccc;border-radius:6px;resize:vertical;}
+  input[type=text]{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:15px;}
+  .btn{background:var(--brand);color:#fff;border:none;padding:9px 16px;border-radius:6px;cursor:pointer;font-size:14px;margin:4px 6px 4px 0;}
+  .btn:hover{background:var(--brand-dark);}
+  .btn.secondary{background:#7f8c8d;}
+  .btn.secondary:hover{background:#5f6a6a;}
+  .btn.danger{background:#7f0f0f;}
+  .btn.danger:hover{background:#5c0a0a;}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .step{border:1px solid #e5d9c8;border-radius:8px;padding:14px;margin-bottom:12px;background:#fffaf3;}
+  .step-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .step-header .num{background:var(--brand);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:8px;}
+  .step-title-row{display:flex;align-items:center;flex:1;}
+  .step textarea{min-height:60px;}
+  .media-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .media-item{position:relative;width:120px;}
+  .media-item img,.media-item video{width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid #ccc;}
+  .media-item .del{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:50%;width:20px;height:20px;border:none;cursor:pointer;font-size:12px;line-height:1;}
+  #modalOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:1000;}
+  #modalBox{background:#fff;padding:16px;border-radius:10px;text-align:center;max-width:95vw;}
+  #modalBox video, #modalBox canvas{max-width:80vw;max-height:60vh;border-radius:6px;}
+  .settings{font-size:13px;color:#555;}
+  footer{text-align:center;color:#888;font-size:12px;padding:20px;}
+  @media print{
+    header, .no-print, #modalOverlay{display:none !important;}
+    body{background:#fff;}
+    .card{box-shadow:none;border:1px solid #ddd;}
+  }
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+<style>#tornaLibro{position:fixed;right:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}#tornaLibro{color:#4c0519!important;border-color:#9f1239!important}body{background:linear-gradient(160deg,#fdf6ee,#f6d9c4) fixed!important}</style>
+</head>
+<body>
+
+
+<div id="bgOverlay"></div>
+
+<header>
+  <h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='38' fill='%23fff59d' opacity='0.6'/%3E%3Cpath d='M50 12a24 24 0 0 0-14 43c3 2 4 5 4 8h20c0-3 1-6 4-8a24 24 0 0 0-14-43z' fill='%2385d9e0' stroke='%23444' stroke-width='2'/%3E%3Crect x='38' y='63' width='24' height='6' rx='2' fill='%23999'/%3E%3Crect x='40' y='70' width='20' height='5' rx='2' fill='%23777'/%3E%3Crect x='42' y='76' width='16' height='5' rx='2' fill='%23555'/%3E%3Ccircle cx='42' cy='36' r='5' fill='%23fff'/%3E%3Ccircle cx='58' cy='36' r='5' fill='%23fff'/%3E%3Ccircle cx='42' cy='36' r='2.5' fill='%23333'/%3E%3Ccircle cx='58' cy='36' r='2.5' fill='%23333'/%3E%3Cpath d='M40 48q10 8 20 0' stroke='%23c0392b' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" style="height:38px;vertical-align:middle;margin-right:8px;">Benvenuti al PuntoRealizzo</h1>
+  <div style="font-size:14px;opacity:.9;">Le tue ricette, passo dopo passo</div>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>1. Testo della ricetta</h2>
+    <input type="text" id="recipeTitle" placeholder="Nome della ricetta" value="3 Pizze digeribili">
+    <br><br>
+    <textarea id="recipeText">3 PIZZE DIGERIBILI
+
+BIGA: 400g farina 0, 180g acqua, 3g lievito di birra.
+Riposo a temperatura ambiente 18/24 ore.
+
+IMPASTO: 200g farina, 4g malto, 1g lievito (un po' in più a seconda della farina), 200g acqua, 15g olio, 10g sale.
+Usare prima la foglia, poi il gancio. Acqua fredda. Non deve appiccicare.
+
+Bagnare il piano, poi pirlare.
+Riposo 20 minuti, coperto. Ripirlare.
+In frigo 8 ore.
+
+Spezzare palline da 280g, pirlare.
+1 ora a temperatura ambiente.
+Allargare e condire.
+
+Infornare a 220 gradi per 20 minuti.</textarea>
+    <div class="toolbar no-print">
+      <button class="btn" onclick="generaPassaggi()">➡ Genera passaggi</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Passaggi</h2>
+    <div id="stepsContainer"></div>
+    <button class="btn secondary no-print" onclick="aggiungiStep()">➕ Aggiungi passaggio</button>
+  </div>
+
+  <div class="card no-print">
+    <h2>3. Azioni ricetta</h2>
+    <div class="toolbar">
+      <button class="btn" onclick="salvaRicetta()">💾 Salva</button>
+      <button class="btn secondary" onclick="mostraRicette()">📂 Le mie ricette</button>
+      <button class="btn danger" onclick="eliminaRicetta()">🗑 Elimina</button>
+      <button class="btn secondary" onclick="window.print()">🖨 Stampa</button>
+      <button class="btn secondary" onclick="esportaRicette()">⬇️ Esporta ricette</button>
+      <button class="btn secondary" onclick="document.getElementById('fileImportaRicette').click()">⬆️ Importa ricette</button>
+      <input type="file" id="fileImportaRicette" accept=".json" style="display:none" onchange="importaRicette(this.files[0])">
+    </div>
+    <div id="listaRicette"></div>
+  </div>
+
+  </main>
+
+<footer>
+  PuntoRealizzo &copy; 2026 - le ricette restano solo su questo dispositivo</footer>
+
+<div id="modalOverlay">
+  <div id="modalBox"></div>
+</div>
+
+<script>
+let steps = [];
+let currentStepMedia = null;
+let mediaRecorder, recordedChunks = [], currentStream;
+
+function slug(){ return (document.getElementById('recipeTitle').value||'ricetta').replace(/\s+/g,'_'); }
+
+function generaPassaggi(){
+  const txt = document.getElementById('recipeText').value;
+  steps = splitTestoInPassaggi(txt);
+  renderSteps();
+}
+
+// Divide il testo in passaggi: prima per righe vuote, poi (se un blocco contiene
+// piu' righe numerate tipo "1. ..." "2. ...") lo spezza ulteriormente un passaggio per numero.
+function splitTestoInPassaggi(txt){
+  const blocks = txt.split(/\n\s*\n/).map(b=>b.trim()).filter(b=>b.length>0);
+  const result = [];
+  blocks.forEach(block=>{
+    const lines = block.split('\n');
+    const numberedIdx = [];
+    lines.forEach((line,idx)=>{ if(/^\s*\d+[.)]\s+/.test(line)) numberedIdx.push(idx); });
+    if(numberedIdx.length>=2){
+      const introLines = lines.slice(0, numberedIdx[0]).join('\n').trim();
+      if(introLines) result.push(introLines);
+      numberedIdx.forEach((startIdx,i)=>{
+        const endIdx = i+1<numberedIdx.length ? numberedIdx[i+1] : lines.length;
+        const stepText = lines.slice(startIdx,endIdx).join('\n').trim();
+        if(stepText) result.push(stepText);
+      });
+    } else {
+      result.push(block);
+    }
+  });
+  return result.map(t=>({text:t, images:[], videos:[]}));
+}
+
+function aggiungiStep(){
+  steps.push({text:'', images:[], videos:[]});
+  renderSteps();
+}
+
+function rimuoviStep(i){
+  steps.splice(i,1);
+  renderSteps();
+}
+
+function renderSteps(){
+  const c = document.getElementById('stepsContainer');
+  c.innerHTML = '';
+  steps.forEach((s,i)=>{
+    const div = document.createElement('div');
+    div.className = 'step';
+    div.innerHTML = `
+      <div class="step-header">
+        <div class="step-title-row"><span class="num">${i+1}</span><b>Passaggio ${i+1}</b></div>
+        <button class="btn danger no-print" onclick="rimuoviStep(${i})">🗑</button>
+      </div>
+      <textarea onchange="steps[${i}].text=this.value">${s.text}</textarea>
+      <div class="toolbar no-print">
+        <button class="btn" onclick="apriFotocamera(${i},'foto')">📷 Scatta foto</button>
+        <button class="btn" onclick="apriFotocamera(${i},'video')">🎥 Registra video</button>
+        <label class="btn secondary">🖼️ Aggiungi una foto<input type="file" accept="image/*" hidden onchange="aggiungiFoto(${i},this.files[0]);this.value=''"></label>
+      </div>
+      <div class="media-grid" id="media-${i}"></div>
+    `;
+    c.appendChild(div);
+    renderMedia(i);
+  });
+}
+
+function renderMedia(i){
+  const g = document.getElementById('media-'+i);
+  g.innerHTML = '';
+  steps[i].images.forEach((src,idx)=>{
+    const d = document.createElement('div'); d.className='media-item';
+    d.innerHTML = `<img src="${src}"><button class="del no-print" onclick="steps[${i}].images.splice(${idx},1);renderMedia(${i})">✕</button>`;
+    g.appendChild(d);
+  });
+  steps[i].videos.forEach((src,idx)=>{
+    const d = document.createElement('div'); d.className='media-item';
+    d.innerHTML = `<video src="${src}" controls></video><button class="del no-print" onclick="steps[${i}].videos.splice(${idx},1);renderMedia(${i})">✕</button>`;
+    g.appendChild(d);
+  });
+}
+
+// --- Fotocamera / Video ---
+function apriFotocamera(stepIndex, tipo){
+  currentStepMedia = {stepIndex, tipo};
+  const overlay = document.getElementById('modalOverlay');
+  const box = document.getElementById('modalBox');
+  overlay.style.display = 'flex';
+  if(tipo==='foto'){
+    box.innerHTML = `<video id="camPreview" autoplay playsinline></video><br>
+      <button class="btn" onclick="scattaFoto()">📸 Scatta</button>
+      <button class="btn secondary" onclick="chiudiModal()">Annulla</button>`;
+  } else {
+    box.innerHTML = `<video id="camPreview" autoplay playsinline muted></video><br>
+      <button class="btn" id="startRecBtn" onclick="avviaRegistrazione()">⏺ Avvia registrazione</button>
+      <button class="btn danger" id="stopRecBtn" style="display:none" onclick="fermaRegistrazione()">⏹ Ferma</button>
+      <button class="btn secondary" onclick="chiudiModal()">Annulla</button>`;
+  }
+  navigator.mediaDevices.getUserMedia({video:true, audio: tipo==='video'})
+    .then(stream=>{
+      currentStream = stream;
+      document.getElementById('camPreview').srcObject = stream;
+    })
+    .catch(err=>{ alert('Impossibile accedere alla fotocamera: '+err.message); chiudiModal(); });
+}
+
+function scattaFoto(){
+  const video = document.getElementById('camPreview');
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  steps[currentStepMedia.stepIndex].images.push(dataUrl);
+  renderMedia(currentStepMedia.stepIndex);
+  chiudiModal();
+}
+
+function avviaRegistrazione(){
+  recordedChunks = [];
+  mediaRecorder = new MediaRecorder(currentStream);
+  mediaRecorder.ondataavailable = e=>{ if(e.data.size>0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = ()=>{
+    const blob = new Blob(recordedChunks, {type:'video/webm'});
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      steps[currentStepMedia.stepIndex].videos.push(reader.result);
+      renderMedia(currentStepMedia.stepIndex);
+    };
+    reader.readAsDataURL(blob);
+  };
+  mediaRecorder.start();
+  document.getElementById('startRecBtn').style.display='none';
+  document.getElementById('stopRecBtn').style.display='inline-block';
+}
+
+function fermaRegistrazione(){
+  mediaRecorder.stop();
+  chiudiModal();
+}
+
+function chiudiModal(){
+  if(currentStream){ currentStream.getTracks().forEach(t=>t.stop()); currentStream=null; }
+  document.getElementById('modalOverlay').style.display='none';
+  document.getElementById('modalBox').innerHTML='';
+}
+
+function aggiungiFoto(i, file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    steps[i].images.push(c.toDataURL('image/jpeg', .82)); renderMedia(i);
+  }; im.onerror = () => alert('Non riesco ad aprire questa foto.'); im.src = r.result; };
+  r.readAsDataURL(file);
+}
+
+// --- Salvataggio / Caricamento / Eliminazione ricette ---
+function salvaRicetta(){
+  const nome = document.getElementById('recipeTitle').value || 'ricetta_senza_nome';
+  const ricetta = {
+    titolo: nome,
+    testo: document.getElementById('recipeText').value,
+    steps: steps
+  };
+  const all = JSON.parse(localStorage.getItem('pr_ricette')||'{}');
+  all[nome] = ricetta;
+  try { localStorage.setItem('pr_ricette', JSON.stringify(all)); } catch(e){ alert('Non c\'è più spazio per salvare: togli qualche video o foto dalla ricetta.'); return; }
+  alert('Ricetta "'+nome+'" salvata!');
+}
+
+function eliminaRicetta(){
+  const nome = document.getElementById('recipeTitle').value;
+  const all = JSON.parse(localStorage.getItem('pr_ricette')||'{}');
+  if(all[nome]){
+    delete all[nome];
+    localStorage.setItem('pr_ricette', JSON.stringify(all));
+    alert('Ricetta eliminata.');
+    mostraRicette();
+  } else {
+    alert('Nessuna ricetta salvata con questo nome.');
+  }
+}
+
+function mostraRicette(){
+  const all = JSON.parse(localStorage.getItem('pr_ricette')||'{}');
+  const div = document.getElementById('listaRicette');
+  const nomi = Object.keys(all);
+  if(nomi.length===0){ div.innerHTML = '<p>Nessuna ricetta salvata.</p>'; return; }
+  div.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;">' + nomi.map(n=>
+    `<button class="btn secondary" style="width:100%;margin:0;white-space:normal;text-align:center;" onclick="caricaRicetta('${n.replace(/'/g,"\\'")}')">${n}</button>`
+  ).join('') + '</div>';
+}
+
+function caricaRicetta(nome){
+  const all = JSON.parse(localStorage.getItem('pr_ricette')||'{}');
+  const r = all[nome];
+  if(!r) return;
+  document.getElementById('recipeTitle').value = r.titolo;
+  document.getElementById('recipeText').value = r.testo;
+  steps = r.steps || [];
+  renderSteps();
+}
+
+// --- Trasferimento ricette tra un computer/cartella e l'altro ---
+// Le ricette vivono solo nella memoria del browser (localStorage), non in
+// un file: per portarle altrove servono queste due funzioni.
+
+function esportaRicette(){
+  const all = localStorage.getItem('pr_ricette') || '{}';
+  const n = Object.keys(JSON.parse(all)).length;
+  if(n === 0){ alert('Non ci sono ricette salvate da esportare.'); return; }
+  const blob = new Blob([all], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ricette_backup.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  alert('Esportate ' + n + ' ricette nel file "ricette_backup.json" (di solito nella cartella Download).');
+}
+
+function importaRicette(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    let nuove;
+    try {
+      nuove = JSON.parse(e.target.result);
+    } catch(err){
+      alert('Il file scelto non è un backup di ricette valido.');
+      return;
+    }
+    const esistenti = JSON.parse(localStorage.getItem('pr_ricette')||'{}');
+    const nomiNuovi = Object.keys(nuove);
+    let sovrascritte = 0;
+    nomiNuovi.forEach(n => { if(esistenti[n]) sovrascritte++; });
+    const uniti = Object.assign({}, esistenti, nuove);   // le nuove sostituiscono quelle omonime
+    localStorage.setItem('pr_ricette', JSON.stringify(uniti));
+    mostraRicette();
+    let msg = 'Importate ' + nomiNuovi.length + ' ricette.';
+    if(sovrascritte > 0) msg += ' (' + sovrascritte + ' con lo stesso nome sono state aggiornate.)';
+    alert(msg);
+  };
+  reader.readAsText(file);
+}
+
+// Inizializza con i passaggi generati automaticamente al primo avvio
+generaPassaggi();
+</script>
+
+<a id="tornaLibro" href="../index.html">◀ Menu</a>
+</body>
+</html>

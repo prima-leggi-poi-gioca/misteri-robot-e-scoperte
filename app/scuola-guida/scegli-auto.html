@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scegli la tua auto - Scuola Guida 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #1c2a3d, #0b1018 70%);
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #e6ebf5;
+  }
+  h1 { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-size: 24px; z-index: 2; }
+  h1 small { display: block; font-size: 13px; font-weight: 400; color: #8f9ab5; margin-top: 2px; }
+
+  /* video di sfondo (tunnel al neon) con un velo scuro sopra, così l'auto si vede bene */
+  .video-sfondo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .velo { position: fixed; inset: 0; z-index: 0;
+          background: radial-gradient(circle at 50% 50%, rgba(8, 12, 22, .45), rgba(8, 12, 22, .78) 75%); }
+  /* zona riservata SOLO all'auto: non viene mai coperta dal pannello dei comandi */
+  #scena { position: fixed; top: 0; left: 0; right: 0; height: 46%; z-index: 1; }
+  #scena canvas { display: block; }
+
+  .pannello {
+    position: absolute; left: 0; right: 0; top: 46%; bottom: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 10px 16px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .gruppo {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+    background: rgba(10, 16, 26, .7); border: 1px solid rgba(255, 255, 255, .08);
+    padding: 12px 18px; border-radius: 16px; backdrop-filter: blur(6px);
+  }
+  .gruppo .titolo { font-size: 14px; letter-spacing: 2px; color: #8f9ab5; margin-right: 4px; }
+
+  .colore {
+    width: 110px; padding: 12px 0; border-radius: 12px; cursor: pointer;
+    border: 3px solid transparent; font-size: 17px; font-weight: 700;
+    transition: transform .15s, border-color .2s, box-shadow .2s;
+  }
+  .colore:hover { transform: translateY(-2px); }
+  .colore.scelto { border-color: #fff; box-shadow: 0 0 18px var(--c); }
+  .rosso  { --c: #e63030; background: #e63030; color: #fff; }
+  .blu    { --c: #2f5de8; background: #2f5de8; color: #fff; }
+  .giallo { --c: #f5c518; background: #f5c518; color: #2a2100; }
+
+  .modello {
+    width: 130px; padding: 12px 0; border-radius: 12px; cursor: pointer;
+    border: 2px solid #3a4a63; background: #16202f; color: #e6ebf5;
+    font-size: 17px; font-weight: 600; transition: background .2s, border-color .2s;
+  }
+  .modello:hover { border-color: #6f8bb3; }
+  .modello.scelto { background: #e6ebf5; color: #0b1018; border-color: #e6ebf5; }
+
+  .luci {
+    width: 190px; padding: 12px 0; border-radius: 12px; cursor: pointer;
+    border: 2px solid #3a4a63; background: #16202f; color: #e6ebf5;
+    font-size: 17px; font-weight: 600; transition: background .2s, box-shadow .2s, color .2s;
+  }
+  .luci.accese { background: #ffd84d; color: #2a2100; border-color: #ffd84d; box-shadow: 0 0 22px rgba(255, 216, 77, .6); }
+
+  .entra {
+    padding: 14px 60px; border-radius: 14px; border: none; cursor: pointer;
+    background: #72eeb0; color: #07261a; font-size: 20px; font-weight: 800; letter-spacing: 1px;
+    box-shadow: 0 0 24px rgba(114, 238, 176, .55); transition: transform .15s;
+  }
+  .entra:hover { transform: scale(1.05); }
+  .navigazione { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .indietro {
+    padding: 14px 40px; border-radius: 14px; cursor: pointer;
+    border: 2px solid #6f8bb3; background: #16202f; color: #e6ebf5; font-size: 20px; font-weight: 800;
+  }
+  .indietro:hover { background: #22324a; }
+
+  .avviso { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: #8f9ab5; }
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta5')!=='1')location.replace('../../index.html#5')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚘</text></svg>">
+<style>#tornaLibro{position:fixed;left:8px;top:8px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:radial-gradient(circle,#27406e,#0a1020)}</style>
+</head>
+<body>
+
+
+<div class="velo"></div>
+
+<h1>🚗 La tua auto<small>scegli il colore e il modello</small></h1>
+<div id="scena"></div>
+
+<div class="pannello">
+  <div class="gruppo">
+    <span class="titolo">COLORE</span>
+    <button class="colore rosso scelto" data-colore="#ef3340">Rosso</button>
+    <button class="colore blu"          data-colore="#2788e6">Blu</button>
+    <button class="colore giallo"       data-colore="#d8a51e">Giallo</button>
+  </div>
+  <div class="gruppo">
+    <span class="titolo">MODELLO</span>
+    <button class="modello scelto" data-modello="berlina">Berlina</button>
+    <button class="modello"        data-modello="suv">SUV</button>
+    <button class="modello"        data-modello="corsa">Da corsa</button>
+  </div>
+  <div class="gruppo">
+    <span class="titolo">LUCI</span>
+    <button class="luci" id="luci">💡 Accendi luci</button>
+  </div>
+  <div class="navigazione">
+    <button class="indietro" id="indietro">⬅ Indietro</button>
+    <button class="entra" id="entra">Avanti ➡</button>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="auto-realistica.js"></script>
+<script>
+  const contenitore = document.getElementById("scena");
+
+  if (typeof THREE === "undefined") {
+    const p = document.createElement("p");
+    p.className = "avviso";
+    p.textContent = "Per vedere l'auto in 3D serve la connessione a internet.";
+    document.body.appendChild(p);
+  } else {
+    try {
+      avvia();
+    } catch (e) {
+      // se qualcosa va storto sul telefono, mostriamo il motivo invece di uno schermo vuoto
+      console.error("Errore nella scena 3D:", e);
+      const p = document.createElement("p");
+      p.className = "avviso";
+      p.textContent = "Non riesco a mostrare l'auto in 3D su questo telefono (" + (e && e.message ? e.message : e) + ").";
+      document.body.appendChild(p);
+    }
+  }
+
+  function avvia() {
+    // ---------- SCENA, CAMERA, LUCI ----------
+    const scena = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 2.6, 13);
+    camera.lookAt(0, 0.1, 0);
+
+    // niente "antialias:true": su Android 14+ dentro WebView fa restare lo schermo nero
+    const renderer = new THREE.WebGLRenderer({ alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    contenitore.appendChild(renderer.domElement);
+
+    scena.add(new THREE.HemisphereLight(0xcfe2ff, 0x1a2230, 2.6));
+    const sole = new THREE.DirectionalLight(0xffffff, 2.4);
+    sole.position.set(5, 8, 6);
+    scena.add(sole);
+    const controluce = new THREE.DirectionalLight(0x88bbff, 1.0);
+    controluce.position.set(-6, 3, -5);
+    scena.add(controluce);
+
+    // piattaforma ROTONDA che ruota, con bordo luminoso e righe per vedere il giro
+    const piattaforma = new THREE.Group();
+    scena.add(piattaforma);
+    const disco = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.6, 3.6, 0.18, 72),
+      new THREE.MeshStandardMaterial({ color: 0x21384d, metalness: 0.3, roughness: 0.6 })
+    );
+    disco.position.y = -0.09;
+    piattaforma.add(disco);
+    const bordo = new THREE.Mesh(
+      new THREE.TorusGeometry(3.6, 0.05, 8, 90),
+      new THREE.MeshBasicMaterial({ color: 0x4fa3e0 })
+    );
+    bordo.rotation.x = Math.PI / 2;
+    piattaforma.add(bordo);
+    const riga = new THREE.MeshBasicMaterial({ color: 0x4fa3e0, transparent: true, opacity: 0.35 });
+    for (let i = 0; i < 12; i++) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.01, 0.06), riga);
+      const ang = i / 12 * Math.PI * 2;
+      r.position.set(Math.cos(ang) * 3.05, 0.005, Math.sin(ang) * 3.05);
+      r.rotation.y = -ang;
+      piattaforma.add(r);
+    }
+
+    // ---------- MATERIALI ----------
+    // vernice metallizzata lucida con strato trasparente (come le auto vere)
+    const vernice   = new THREE.MeshPhysicalMaterial({ color: 0xe63030, metalness: 0.6, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 });
+    // vetri trasparenti: si vede l'interno dell'auto
+    const vetro     = new THREE.MeshStandardMaterial({ color: 0xa8d8ff, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.2, depthWrite: false });
+    const sedile    = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.8 });
+    const cruscotto = new THREE.MeshStandardMaterial({ color: 0x202226, roughness: 0.7 });
+    const pelle     = new THREE.MeshStandardMaterial({ color: 0xf1c9a8, roughness: 0.7 });
+    const maglia    = new THREE.MeshStandardMaterial({ color: 0xff8a2a, roughness: 0.8 });
+    const capelli   = new THREE.MeshStandardMaterial({ color: 0x3a2a1d, roughness: 0.9 });
+    const gomma     = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+    const cerchione = new THREE.MeshStandardMaterial({ color: 0xc0c8d4, metalness: 0.9, roughness: 0.3 });
+    const nero      = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.6 });
+    // fari e fanali partono SPENTI (grigi); il pulsante LUCI li accende
+    const faro      = new THREE.MeshStandardMaterial({ color: 0x8a8a80, emissive: 0xfff2a0, emissiveIntensity: 0 });
+    const fanale    = new THREE.MeshStandardMaterial({ color: 0x6a2a2a, emissive: 0xff2020, emissiveIntensity: 0 });
+    // il fascio giallo che esce dai fari (invisibile finché le luci sono spente)
+    const fascio    = new THREE.MeshBasicMaterial({ color: 0xffe98a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+
+    preparaAmbienteAuto(THREE, renderer, scena, sole, disco);
+
+    let auto = new THREE.Group();
+    scena.add(auto);
+
+    function pezzo(gruppo, geo, mat, x, y, z) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      gruppo.add(m);
+      return m;
+    }
+    function box(g, lx, ly, lz, mat, x, y, z) { return pezzo(g, new THREE.BoxGeometry(lx, ly, lz), mat, x, y, z); }
+
+    function ruote(g, xAvanti, xDietro, zLato, raggio, larghezza) {
+      [[xAvanti, zLato], [xAvanti, -zLato], [xDietro, zLato], [xDietro, -zLato]].forEach(([x, z]) => {
+        const r = pezzo(g, new THREE.CylinderGeometry(raggio, raggio, larghezza, 28), gomma, x, raggio, z);
+        r.rotation.x = Math.PI / 2;
+        const c = pezzo(g, new THREE.CylinderGeometry(raggio * .55, raggio * .55, larghezza + .02, 20), cerchione, x, raggio, z);
+        c.rotation.x = Math.PI / 2;
+      });
+    }
+    function luci(g, xFronte, y, zLarghezza) {
+      box(g, .08, .18, .42, faro,   xFronte, y,  zLarghezza);
+      box(g, .08, .18, .42, faro,   xFronte, y, -zLarghezza);
+      box(g, .08, .14, .45, fanale, -xFronte, y,  zLarghezza);
+      box(g, .08, .14, .45, fanale, -xFronte, y, -zLarghezza);
+      // due coni di luce davanti: la punta sul faro, si allargano in avanti
+      [zLarghezza, -zLarghezza].forEach(z => {
+        const cono = pezzo(g, new THREE.ConeGeometry(.7, 2.6, 24, 1, true), fascio, xFronte + 1.3, y - .15, z);
+        cono.rotation.z = Math.PI / 2;
+      });
+    }
+
+    // ---------- L'INTERNO: sedili, cruscotto, volante e l'omino alla guida ----------
+    // xc = centro dell'abitacolo, yBase = pavimento, L/H/W = lunghezza, altezza, larghezza
+    function abitacolo(g, xc, yBase, L, H, W) {
+      box(g, L, H, W, vetro, xc, yBase + H / 2, 0);             // i vetri
+      const k = H / 0.75;                                       // tutto in proporzione all'altezza
+      const xFronte = xc + L / 2;
+      const xSedili = xFronte - 0.75 * k - 0.1;
+      const zGuida = W * 0.24;
+
+      // cruscotto
+      box(g, 0.18 * k, 0.14 * k, W * 0.94, cruscotto, xFronte - 0.12 * k, yBase + 0.2 * k, 0);
+
+      // sedili davanti (guida e passeggero)
+      [zGuida, -zGuida].forEach(z => {
+        box(g, 0.42 * k, 0.1 * k, 0.4 * k, sedile, xSedili, yBase + 0.05 * k, z);
+        box(g, 0.1 * k, 0.5 * k, 0.4 * k, sedile, xSedili - 0.22 * k, yBase + 0.3 * k, z);
+      });
+      // divanetto dietro, solo se c'è posto
+      const xDietro = xSedili - 0.75 * k;
+      if (xDietro - 0.3 * k > xc - L / 2) {
+        box(g, 0.42 * k, 0.1 * k, W * 0.8, sedile, xDietro, yBase + 0.05 * k, 0);
+        box(g, 0.1 * k, 0.5 * k, W * 0.8, sedile, xDietro - 0.22 * k, yBase + 0.3 * k, 0);
+      }
+
+      // volante
+      const volante = pezzo(g, new THREE.TorusGeometry(0.12 * k, 0.022 * k, 8, 24), cruscotto,
+                            xSedili + 0.36 * k, yBase + 0.36 * k, zGuida);
+      volante.rotation.y = Math.PI / 2;
+      volante.rotation.x = 0.35;
+
+      // l'omino seduto al posto di guida
+      box(g, 0.22 * k, 0.3 * k, 0.28 * k, maglia, xSedili - 0.05 * k, yBase + 0.26 * k, zGuida);   // busto
+      box(g, 0.3 * k, 0.1 * k, 0.26 * k, maglia, xSedili + 0.1 * k, yBase + 0.14 * k, zGuida);     // gambe
+      const testa = pezzo(g, new THREE.SphereGeometry(0.1 * k, 20, 16), pelle, xSedili - 0.03 * k, yBase + 0.52 * k, zGuida);
+      const chioma = pezzo(g, new THREE.SphereGeometry(0.105 * k, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2), capelli,
+                           xSedili - 0.05 * k, yBase + 0.54 * k, zGuida);
+      [0.1, -0.1].forEach(dz => {                                                                   // braccia verso il volante
+        const braccio = box(g, 0.34 * k, 0.06 * k, 0.06 * k, pelle, xSedili + 0.17 * k, yBase + 0.35 * k, zGuida + dz * k);
+        braccio.rotation.z = 0.12;
+      });
+    }
+
+    // ---------- I TRE MODELLI ----------
+    const MODELLI = {
+      berlina() {
+        const g = new THREE.Group();
+        box(g, 4.4, .62, 1.95, vernice, 0, .72, 0);          // carrozzeria
+        abitacolo(g, -.3, 1.03, 2.3, .6, 1.72);               // vetri + interno + omino
+        box(g, 2.0, .1, 1.74, vernice, -.35, 1.66, 0);        // tetto
+        box(g, 4.42, .08, 1.97, nero, 0, .44, 0);             // fascia sotto
+        luci(g, 2.21, .82, .62);
+        ruote(g, 1.4, -1.4, 1.0, .44, .34);
+        return g;
+      },
+      suv() {
+        const g = new THREE.Group();
+        box(g, 4.3, 1.0, 2.1, vernice, 0, 1.05, 0);           // carrozzeria alta
+        abitacolo(g, -.35, 1.55, 3.0, .75, 1.95);             // vetri grandi + interno + omino
+        box(g, 2.9, .1, 1.97, vernice, -.4, 2.34, 0);         // tetto
+        box(g, 2.3, .06, .08, nero, -.4, 2.45, .8);           // barre portapacchi
+        box(g, 2.3, .06, .08, nero, -.4, 2.45, -.8);
+        box(g, 4.35, .22, 2.15, nero, 0, .62, 0);             // paraurti scuri
+        box(g, .3, .5, 1.3, nero, -2.2, 1.2, 0);              // ruota di scorta dietro
+        luci(g, 2.16, 1.2, .7);
+        ruote(g, 1.35, -1.35, 1.08, .58, .42);
+        return g;
+      },
+      corsa() {
+        const g = new THREE.Group();
+        box(g, 4.7, .42, 2.05, vernice, 0, .52, 0);           // carrozzeria bassissima
+        abitacolo(g, -.2, .73, 1.6, .4, 1.35);                // abitacolo piccolo + omino
+        box(g, 1.2, .08, 1.36, vernice, -.3, 1.14, 0);
+        box(g, .9, .06, 1.6, vernice, 1.6, .76, 0);           // cofano con presa d'aria
+        box(g, .5, .08, .5, nero, 1.4, .81, 0);
+        box(g, .12, .45, .12, nero, -2.05, .95, .65);         // alettone: supporti...
+        box(g, .12, .45, .12, nero, -2.05, .95, -.65);
+        box(g, .6, .07, 2.1, vernice, -2.1, 1.2, 0);          // ...e ala
+        box(g, 4.72, .08, 2.08, nero, 0, .3, 0);              // minigonne
+        luci(g, 2.36, .56, .68);
+        ruote(g, 1.5, -1.45, 1.05, .4, .46);
+        return g;
+      },
+    };
+
+    let rotazione = 0;
+    let scala = 1;            // per l'effetto "pop" quando cambia modello
+    let saltello = 0;         // per il piccolo salto quando cambia colore
+    let coloreObiettivo = new THREE.Color(0xe63030);
+
+    function scegliModello(nome) {
+      scena.remove(auto);
+      auto = costruisciAutoRealistica(THREE, nome, { vernice, faro, fanale, fascio });
+      auto.rotation.y = rotazione;
+      scena.add(auto);
+      scala = 0.2;
+    }
+    // parte dalla scelta già fatta nella Scuola Guida (?colore=...&modello=...)
+    const parametri = new URLSearchParams(location.search);
+    let coloreScelto = parametri.get("colore") || "#ef3340";
+    let modelloScelto = { sedan: "berlina", suv: "suv", city: "corsa" }[parametri.get("modello")] || "berlina";
+    coloreObiettivo = new THREE.Color(coloreScelto);
+    vernice.color.copy(coloreObiettivo);
+    scegliModello(modelloScelto);
+    document.querySelectorAll(".colore").forEach(b => b.classList.toggle("scelto", b.dataset.colore === coloreScelto));
+    document.querySelectorAll(".modello").forEach(b => b.classList.toggle("scelto", b.dataset.modello === modelloScelto));
+    document.querySelectorAll(".colore").forEach(b => b.addEventListener("click", () => coloreScelto = b.dataset.colore));
+    document.querySelectorAll(".modello").forEach(b => b.addEventListener("click", () => modelloScelto = b.dataset.modello));
+
+    // INDIETRO: torna nella Scuola Guida senza cambiare niente
+    document.getElementById("indietro").addEventListener("click", () => { location.href = "index.html"; });
+
+    // AVANTI: torna nella Scuola Guida portandosi dietro colore e modello
+    // (il simulatore ha city car, berlina e SUV: l'auto "da corsa" diventa la city car)
+    document.getElementById("entra").addEventListener("click", () => {
+      const modelloApp = { berlina: "sedan", suv: "suv", corsa: "city" }[modelloScelto];
+      location.href = "index.html?colore=" + encodeURIComponent(coloreScelto) + "&modello=" + modelloApp;
+    });
+
+    // ---------- PULSANTI ----------
+    document.querySelectorAll(".colore").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".colore").forEach(x => x.classList.remove("scelto"));
+      b.classList.add("scelto");
+      coloreObiettivo = new THREE.Color(b.dataset.colore);
+      saltello = 1;
+    }));
+    document.querySelectorAll(".modello").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".modello").forEach(x => x.classList.remove("scelto"));
+      b.classList.add("scelto");
+      scegliModello(b.dataset.modello);
+    }));
+
+    let luciAccese = false;
+    const pulsanteLuci = document.getElementById("luci");
+    pulsanteLuci.addEventListener("click", () => {
+      luciAccese = !luciAccese;
+      pulsanteLuci.classList.toggle("accese", luciAccese);
+      pulsanteLuci.textContent = luciAccese ? "🌙 Spegni luci" : "💡 Accendi luci";
+    });
+
+    // ---------- DIMENSIONI E ANIMAZIONE ----------
+    function ridimensiona() {
+      const w = contenitore.clientWidth, h = contenitore.clientHeight;
+      renderer.setSize(w, h);
+      const aspect = w / h;
+      camera.aspect = aspect;
+      // calcola quanto allontanare la camera in base al rapporto larghezza/altezza reale,
+      // così l'auto (larga circa 5 unità) entra sempre tutta, anche sui telefoni stretti e alti
+      const semiLarghezzaAuto = 2.6;
+      const margine = 1.35;
+      const vFovRad = camera.fov * Math.PI / 180;
+      const distanzaMinima = (semiLarghezzaAuto * margine) / (Math.tan(vFovRad / 2) * Math.max(aspect, 0.01));
+      camera.position.z = Math.max(13, distanzaMinima);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", ridimensiona);
+    ridimensiona();
+
+    function anima() {
+      rotazione += 0.009;                       // l'auto e la piattaforma rotonda girano insieme
+      auto.rotation.y = rotazione;
+      piattaforma.rotation.y = rotazione;
+
+      vernice.color.lerp(coloreObiettivo, 0.08); // il colore sfuma piano piano
+
+      // luci che si accendono / spengono con una breve dissolvenza
+      const acceso = luciAccese ? 1 : 0;
+      faro.emissiveIntensity   += (acceso * 1.2 - faro.emissiveIntensity) * 0.15;
+      fanale.emissiveIntensity += (acceso * 1.0 - fanale.emissiveIntensity) * 0.15;
+      fascio.opacity           += (acceso * 0.28 - fascio.opacity) * 0.15;
+
+      scala += (1 - scala) * 0.12;               // "pop" del nuovo modello
+      auto.scale.setScalar(scala * 1.15);
+
+      if (saltello > 0) {                        // piccolo salto al cambio colore
+        saltello = Math.max(0, saltello - 0.04);
+        auto.position.y = Math.sin((1 - saltello) * Math.PI) * 0.3;
+      }
+
+      renderer.render(scena, camera);
+      requestAnimationFrame(anima);
+    }
+    anima();
+  }
+</script>
+<a id="tornaLibro" href="../../index.html#5">◀ Libro</a>
+</body>
+</html>

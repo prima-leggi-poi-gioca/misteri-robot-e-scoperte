@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../comune/gira-schermo.js"></script>
+<title>Bucato Facile</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#EDF1F4; --surface:#FAFBFC; --ink:#1B232C; --muted:#56616D; --line:#CBD3DA;
+  --accent:#1F55D8; --accent-ink:#FFFFFF; --accent-soft:#DCE5FB;
+  --wash:#2A8FB8; --dry:#D9822B;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --marker:"Patrick Hand","Segoe Print",cursive;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow:hidden}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;padding:14px 16px}
+@media (max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:minmax(300px,55%) minmax(0,1fr)}}
+.view{position:relative;border-radius:16px;overflow:hidden;background:#dfe5ea;min-height:0;box-shadow:0 12px 40px rgba(40,20,60,.25)}
+#c{width:100%;height:100%;display:block;touch-action:none;outline:none}
+.hint{position:absolute;left:12px;bottom:12px;background:rgba(15,20,25,.6);color:#EEF2F5;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#1B232C;font-size:18px;background:#e7ecf0;text-align:center;padding:20px}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;background:rgba(245,248,250,.94);border-radius:16px;padding:16px;backdrop-filter:blur(8px)}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.side h1{font-size:30px;font-weight:800}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e3e8ed;border-radius:12px;padding:5px}
+.tabs button{border:none;border-radius:9px;padding:10px 8px;font-weight:700;font-size:15px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button[aria-selected="true"].t-lav{box-shadow:inset 0 -3px 0 var(--wash)}
+.tabs button[aria-selected="true"].t-asc{box-shadow:inset 0 -3px 0 var(--dry)}
+.now{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;display:grid;gap:6px}
+.now .count{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.now h2{font-size:22px;font-weight:800}
+.now p{font-size:15.5px}
+.now ul{margin:4px 0 0;padding-left:18px;font-size:15px;display:grid;gap:3px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls button,.toggles button,.go-dry{font-weight:700;font-size:15px;border-radius:10px;padding:10px 14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.controls button:disabled{opacity:.4;cursor:default}
+.controls .primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:1 1 140px}
+.go-dry{background:var(--dry);border-color:var(--dry);color:#fff;width:100%}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.toggles button{font-size:14px;padding:7px 12px;border-radius:999px;display:inline-flex;gap:7px;align-items:center}
+.toggles button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.progs{display:grid;gap:8px}
+.progs h3{font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 11px;font-size:14px;font-weight:700;color:var(--ink)}
+.chips button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.prog-desc{font-size:14.5px;color:var(--ink);background:#eef2f6;border-radius:10px;padding:10px 12px;min-height:3em}
+.steplist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.steplist button{width:100%;text-align:left;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;border:none;background:transparent;padding:6px 8px;border-radius:8px;font-size:14.5px;color:var(--muted)}
+.steplist span{font-family:var(--marker);font-size:18px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e3e8ed;color:var(--ink)}
+.steplist button.done span{background:var(--line)}
+.steplist button.active{background:var(--surface);color:var(--ink);font-weight:700;outline:1.5px solid var(--line)}
+.steplist button.active span{background:var(--accent);color:var(--accent-ink)}
+.links{font-size:14px;color:var(--muted);display:grid;gap:4px}
+.links a{font-weight:700}
+.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.menu-btn{flex:none;background:#1B232C;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.menu-btn:hover{background:#2e3a47}
+.tip{position:absolute;top:14px;left:14px;z-index:3;max-width:min(380px,calc(100% - 28px));display:grid;justify-items:start;gap:4px;animation:tipin .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tipin{from{transform:scale(.6) translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+.cloud{position:relative;background:#fff;border-radius:30px;padding:14px 18px 12px;box-shadow:0 10px 28px rgba(20,30,60,.22);font-size:15.5px;color:#1B232C;display:grid;gap:6px;border:2px solid #FFE08A}
+.cloud::after{content:"";position:absolute;left:30px;bottom:-15px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #FFE08A}
+.cloud::before{content:"";position:absolute;left:16px;bottom:-29px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #FFE08A}
+.cloud b{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:16px;color:#A36A00}
+.cloud b svg{width:18px;height:18px}
+.tip-act{display:flex;gap:6px;flex-wrap:wrap}
+.tip-act button{border:1.5px solid #E7DDBF;background:#FFF8E2;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;color:#5b4300}
+.mascot{width:58px;height:58px;margin:22px 0 0 -6px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (max-width:900px){.tip{max-width:calc(100% - 28px)}.mascot{display:none}}
+@media (prefers-reduced-motion: reduce){.tip,.mascot{animation:none}}
+@media (orientation:landscape) and (max-height:560px){#app{grid-template-columns:minmax(0,1fr) minmax(290px,44%)!important;grid-template-rows:100%!important;height:100%;padding:8px 10px;gap:8px}#app .side{overflow-y:auto;max-height:100%}}
+</style>
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#2A8FB8,#15506B) fixed!important}body.festa{background:linear-gradient(135deg,#ffcf33,#f7a04b 45%,#d2527a) fixed!important}</style>
+</head>
+<body>
+
+
+<div id="app">
+  <div class="view">
+    <canvas id="c" aria-label="Scena 3D della lavanderia con lavatrice e asciugatrice"></canvas>
+    <div class="hint">Trascina per girare · rotellina o due dita per lo zoom</div>
+    <div class="loading" id="loading">Preparo la lavanderia…</div>
+    <div class="tip" id="tip" hidden>
+      <div class="cloud" role="note" aria-live="polite">
+        <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#FFD54A" stroke="#A36A00" stroke-width="1.5"/></svg>Consiglio</b>
+        <p id="tip-text"></p>
+        <div class="tip-act"><button type="button" id="tip-read">Leggimelo</button><button type="button" id="tip-more">Un altro consiglio</button><button type="button" id="tip-close" aria-label="Chiudi il consiglio">Chiudi</button></div>
+      </div>
+      <svg class="mascot" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="mb" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#CDEBFA"/><stop offset="1" stop-color="#7CC4EA"/></radialGradient></defs>
+        <circle cx="32" cy="32" r="28" fill="url(#mb)" stroke="#4BA3D3" stroke-width="2"/><ellipse cx="22" cy="18" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 22 18)"/>
+        <circle cx="24" cy="30" r="3.4" fill="#1B3A55"/><circle cx="40" cy="30" r="3.4" fill="#1B3A55"/><path d="M22 40c5 6 15 6 20 0" fill="none" stroke="#1B3A55" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="17" cy="38" r="3" fill="#F7A8B8" opacity=".7"/><circle cx="47" cy="38" r="3" fill="#F7A8B8" opacity=".7"/></svg>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">Dal mucchio al cassetto</div>
+        <h1>Bucato Facile</h1>
+      </div>
+      <a class="menu-btn" href="../index.html">← Menu</a>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Macchina">
+      <button type="button" role="tab" class="t-lav" id="tab-lav" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6h4" stroke="currentColor" stroke-width="2"/></svg>Lavatrice</button>
+      <button type="button" role="tab" class="t-asc" id="tab-asc" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 11c1 1 1 3 0 4M14 11c1 1 1 3 0 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Asciugatrice</button>
+    </div>
+    <div class="toggles">
+      <button type="button" id="btn-voice" aria-pressed="true">🔊 Voce</button>
+    </div>
+    <div class="now" aria-live="polite">
+      <div class="count" id="now-count"></div>
+      <h2 id="now-title"></h2>
+      <p id="now-text"></p>
+      <ul id="now-list" hidden></ul>
+    </div>
+    <div class="controls">
+      <button type="button" id="btn-prev">Indietro</button>
+      <button type="button" id="btn-next">Avanti</button>
+      <button type="button" class="primary" id="btn-play">Guarda tutto</button>
+    </div>
+    <button type="button" class="go-dry" id="btn-go-dry" hidden>Porta i panni all'asciugatrice →</button>
+    <section class="progs" id="progs" hidden>
+      <h3 id="progs-title">I programmi</h3>
+      <div class="chips" id="chips"></div>
+      <p class="prog-desc" id="prog-desc">Tocca un programma: la manopola gira e la voce te lo spiega.</p>
+    </section>
+    <ol class="steplist" id="steplist"></ol>
+    <div class="links">
+      <b style="color:var(--ink)">Continua con</b>
+      <a href="../stiro/index.html">Dopo il bucato: Stiro Facile</a>
+      <a href="../index.html">← Torna al menu</a>
+    </div>
+  </aside>
+</div>
+
+
+<script src="../babylon.js"></script>
+<script>
+(function(){
+"use strict";
+const PI=Math.PI,HALF=PI/2,V3=(x,y,z)=>new BABYLON.Vector3(x,y,z);
+const $=id=>document.getElementById(id);
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CANCEL={cancel:true};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= DATA ================= */
+const GROUPS=['bianchi','chiari','scuri','colorati'];
+const GROUP_LABEL={bianchi:'Bianchi',chiari:'Chiari',scuri:'Scuri',colorati:'Colorati',rete:'Delicati'};
+const ITEMS=[
+  ['Maglietta bianca','bianchi','cotone','#F4F5F2','tee'],['Asciugamano bianco','bianchi','cotone','#F7F7F4','towel'],
+  ['Camicia bianca','bianchi','cotone','#EEF1F4','shirt'],['Calzini bianchi','bianchi','cotone','#F2F2EE','socks'],
+  ['Federa bianca','bianchi','cotone','#F5F5F1','towel'],
+  ['Maglietta rosa','chiari','cotone','#F4B9C8','tee'],['Camicia celeste','chiari','cotone','#B9D6F2','shirt'],
+  ['Pantaloni beige','chiari','cotone','#E1CFAE','pants'],['Maglione di lana','chiari','lana','#EADFC9','sweater'],
+  ['Jeans blu notte','scuri','cotone','#1F2A44','pants'],['Felpa nera','scuri','cotone','#1C1D21','sweater'],
+  ['Maglietta grigio scuro','scuri','sintetico','#3A3F46','tee'],['Calzini neri','scuri','cotone','#18191C','socks'],
+  ['Maglietta rossa','colorati','cotone','#D63A2F','tee'],['Top arancione','colorati','sintetico','#EF7A1E','tee'],
+  ['Pantaloncini verdi','colorati','sintetico','#2F9E4F','pants'],['Foulard di seta','colorati','seta','#7A4FC4','scarf']
+].map(([name,group,fabric,color,type],i)=>({i,name,group,fabric,color,type}));
+const WASH_PROGRAMS=[
+  {n:'Cotone',s:'Cotone',t:'40–90 °C',d:'Per lenzuola, asciugamani e capi bianchi di cotone o lino. Regge le temperature alte e una centrifuga forte, fino a 1200–1400 giri.'},
+  {n:'Eco 40-60',s:'Eco',t:'40–60 °C',d:'Lava il cotone normalmente sporco consumando meno acqua ed energia. Dura di più, ma costa meno in bolletta.'},
+  {n:'Sintetici',s:'Sint.',t:'30–40 °C',d:'Per poliestere e nylon. Temperatura media e centrifuga più leggera, circa 800 giri: i capi si stropicciano meno.'},
+  {n:'Misti',s:'Misti',t:'30–40 °C',d:'Per un carico di cotone e sintetici insieme, dello stesso colore. Va bene per i capi scuri.'},
+  {n:'Delicati',s:'Delic.',t:'30 °C',d:'Per tende, pizzi e capi fragili. Il cesto gira piano e la centrifuga è bassa.'},
+  {n:'Lana e seta',s:'Lana',t:'freddo–30 °C',d:'Il cesto dondola piano, come un lavaggio a mano. Usa un detersivo per lana e metti i capi nel sacchetto a rete.'},
+  {n:'Rapido 30′',s:'Rapido',t:'30 °C · 30 min',d:'Per pochi capi poco sporchi. Carica al massimo metà cesto.'},
+  {n:'Risciacquo e centrifuga',s:'Risc.',t:'solo acqua',d:'Solo acqua pulita e poi i giri. Serve se un capo ha ancora detersivo o è troppo bagnato.'}
+];
+const DRY_PROGRAMS=[
+  {n:'Cotone asciutto armadio',s:'Armadio',d:'Asciuga del tutto asciugamani, lenzuola e cotone: pronti da riporre.'},
+  {n:'Pronto stiro',s:'Stiro',d:'Lascia i capi appena umidi: si stirano molto meglio e più in fretta.'},
+  {n:'Sintetici',s:'Sint.',d:'Temperatura più bassa per poliestere e capi misti.'},
+  {n:'Delicati',s:'Delic.',d:'Calore basso e rotazione lenta per i capi fragili.'},
+  {n:'Lana',s:'Lana',d:'Solo se l\'etichetta mostra il quadrato con il cerchio. Altrimenti la lana si infeltrisce e si restringe.'},
+  {n:'Aria fredda',s:'Fredda',d:'Senza calore: rinfresca i capi e toglie gli odori.'},
+  {n:'A tempo',s:'Tempo',d:'Scegli tu i minuti: utile per finire un carico ancora un po\' umido.'}
+];
+
+/* ================= 3D SETUP ================= */
+let engine,scene,cam,sg,probe,shared={},runId=0,camTok=0;
+const W_X=-.36,D_X=.36,FRONT=-.3,DOOR_Y=.4,HOLE_R=.185,DRUM_R=.22,PANEL_Y0=.74,PANEL_Y1=.85;
+const HEAP={x:-1.25,z:-.2};
+const BASK={bianchi:[-1.5,-1.05],chiari:[-1.1,-1.05],scuri:[-.7,-1.05],colorati:[-.3,-1.05],rete:[.12,-1.12]};
+const BASIN1=[.95,-.85],BASIN2=[1.38,-.55],DRYBASKET=[.62,-1.3],BUCKET=[1.0,-.12],BIN=[1.32,-.05];
+const floorLabels=[];let W,D,items=[],arrow,bottle,liquid,foam,waterPour,lintMesh;
+
+function mat(name,hex,spec=.1,power=32){const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(hex);m.specularColor=new BABYLON.Color3(spec,spec,spec);m.specularPower=power;return m;}
+function tex(name,w,h,draw){const t=new BABYLON.DynamicTexture(name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();return t;}
+function shadow(...ms){ms.forEach(m=>{sg.addShadowCaster(m);m.receiveShadows=true;});}
+
+function init(){
+  const canvas=$('c');
+  engine=new BABYLON.Engine(canvas,true,{stencil:true,antialias:true});
+  engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,2));
+  scene=new BABYLON.Scene(engine);
+  scene.clearColor=new BABYLON.Color4(.86,.9,.92,1);
+  scene.ambientColor=new BABYLON.Color3(.3,.3,.3);
+  cam=new BABYLON.ArcRotateCamera('cam',-HALF,1.1,3.3,V3(-.2,.45,-.5),scene);
+  cam.attachControl(canvas,true);cam.minZ=.02;cam.lowerRadiusLimit=.5;cam.upperRadiusLimit=5.5;
+  cam.lowerBetaLimit=.3;cam.upperBetaLimit=1.5;cam.wheelDeltaPercentage=.01;cam.pinchDeltaPercentage=.004;cam.panningSensibility=0;
+  const hemi=new BABYLON.HemisphericLight('h',V3(.1,1,-.3),scene);hemi.intensity=.62;hemi.groundColor=new BABYLON.Color3(.4,.38,.36);hemi.specular=new BABYLON.Color3(.1,.1,.1);
+  const sun=new BABYLON.DirectionalLight('sun',V3(.35,-1,.55),scene);sun.position=V3(-2.5,5,-3.5);sun.intensity=1.25;sun.diffuse=new BABYLON.Color3(1,.97,.93);
+  const fill=new BABYLON.PointLight('fill',V3(.2,1.8,-1.6),scene);fill.intensity=.28;
+  sg=new BABYLON.ShadowGenerator(2048,sun);
+  if(engine.webGLVersion>=2){sg.usePercentageCloserFiltering=true;sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_MEDIUM;}else sg.usePoissonSampling=true;
+  sg.bias=.0015;sg.normalBias=.02;sun.autoCalcShadowZBounds=true;
+
+  shared.white=mat('white','#F3F5F6',.75,90);shared.white.metadata='gloss';shared.white.backFaceCulling=false;
+  shared.chrome=mat('chrome','#C3CAD0',1,120);shared.chrome.metadata='gloss';
+  shared.rubber=mat('rubber','#5E656C',.15,20);
+  shared.dark=mat('darkplast','#2C3238',.4,50);
+  shared.glass=mat('glass','#A9C9DA',1,160);shared.glass.alpha=.24;
+  shared.drumM=mat('drum','#ffffff',.9,80);shared.drumM.metadata='gloss';shared.drumM.backFaceCulling=false;
+  shared.drumM.diffuseTexture=tex('perf',512,256,(c,w,h)=>{c.fillStyle='#B9C1C8';c.fillRect(0,0,w,h);c.fillStyle='#4a5259';for(let y=10;y<h;y+=20)for(let x=10+((y/20)%2)*10;x<w;x+=20){c.beginPath();c.arc(x,y,3.2,0,2*PI);c.fill();}});
+  shared.drumM.diffuseTexture.uScale=3;
+  shared.accent=mat('accentM','#1F55D8',.4,60);shared.accent.emissiveColor=new BABYLON.Color3(.12,.3,.8);
+
+  buildRoom();
+  W=buildMachine('lav',W_X);D=buildMachine('asc',D_X);
+  buildBaskets();buildItems();buildBottle();buildArrow();buildParticles();
+
+  probe=new BABYLON.ReflectionProbe('probe',256,scene);probe.position=V3(0,.8,-.9);
+  scene.meshes.forEach(m=>{if(m.metadata==='room')probe.renderList.push(m);});
+  probe.refreshRate=BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+  scene.materials.forEach(m=>{if(m.metadata==='gloss'){m.reflectionTexture=probe.cubeTexture;}});
+  probe.cubeTexture.level=.35;
+
+  try{const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,[cam]);p.samples=4;p.fxaaEnabled=true;p.imageProcessingEnabled=true;
+    p.imageProcessing.toneMappingEnabled=true;p.imageProcessing.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+    p.imageProcessing.exposure=1.3;p.imageProcessing.contrast=1.1;p.imageProcessing.vignetteEnabled=true;p.imageProcessing.vignetteWeight=1.1;}catch(e){}
+
+  scene.onBeforeRenderObservable.add(()=>{const t=performance.now()/1000;
+    if(arrow.isEnabled()){arrow.position.y=arrow.metadata.y+Math.sin(t*4)*.022;arrow.rotation.y=t*1.5;}
+    [W,D].forEach(M=>updateDrumItems(M,t));});
+  engine.runRenderLoop(()=>scene.render());
+  new ResizeObserver(()=>{engine.resize();try{cam.fovMode=engine.getAspectRatio(cam)<1?BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED:BABYLON.Camera.FOVMODE_VERTICAL_FIXED;}catch(e){}}).observe(canvas.parentElement);
+}
+
+/* ---------- room ---------- */
+function buildRoom(){
+  const floor=BABYLON.MeshBuilder.CreateGround('floor',{width:10,height:10},scene);
+  const fm=mat('floorM','#ffffff',.3,60);fm.diffuseTexture=tex('tiles',1024,1024,(c,w,h)=>{c.fillStyle='#9aa3a8';c.fillRect(0,0,w,h);
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=205+Math.random()*18|0;c.fillStyle=`rgb(${v},${v-4},${v-10})`;c.fillRect(x*128+3,y*128+3,122,122);
+      for(let k=0;k<60;k++){c.fillStyle=`rgba(120,110,100,${Math.random()*.08})`;c.fillRect(x*128+3+Math.random()*120,y*128+3+Math.random()*120,3,3);}}});
+  fm.diffuseTexture.uScale=fm.diffuseTexture.vScale=10;floor.material=fm;floor.receiveShadows=true;floor.metadata='room';
+  const wm=mat('wallM','#ffffff',.05);wm.diffuseTexture=tex('wallt',512,512,(c,w,h)=>{c.fillStyle='#DDE6E4';c.fillRect(0,0,w,h);
+    c.fillStyle='#EEF3F2';c.fillRect(0,h*.5,w,h*.5);c.strokeStyle='#c9d3d1';c.lineWidth=3;for(let y=h*.5;y<h;y+=64){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}for(let x=0;x<w;x+=64){c.beginPath();c.moveTo(x,h*.5);c.lineTo(x,h);c.stroke();}});
+  wm.diffuseTexture.uScale=5;
+  const wall=BABYLON.MeshBuilder.CreatePlane('wall',{width:10,height:2.6,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);wall.position.set(0,1.3,.34);wall.material=wm;wall.receiveShadows=true;wall.metadata='room';
+  [-2.4,2.4].forEach((x,i)=>{const s=BABYLON.MeshBuilder.CreatePlane('side'+i,{width:5,height:2.6,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);s.position.set(x,1.3,-2.1);s.rotation.y=HALF;s.material=wm;s.metadata='room';});
+  // window with video
+  const win=BABYLON.MeshBuilder.CreatePlane('win',{width:1.0,height:.8},scene);win.position.set(-1.25,1.6,.33);
+  const winM=mat('winM','#000000',0);winM.emissiveColor=new BABYLON.Color3(1,1,1);
+  winM.emissiveColor=new BABYLON.Color3(.93,.97,1);
+  win.material=winM;win.metadata='room';win.rotation.y=PI;
+  const frM=mat('frM','#FAFAF7',.3);
+  [[0,.42,1.08,.05],[0,-.42,1.08,.05],[-.52,0,.05,.88],[.52,0,.05,.88],[0,0,.03,.8]].forEach(([x,y,w,h],i)=>{const b=BABYLON.MeshBuilder.CreateBox('fr'+i,{width:w,height:h,depth:.04},scene);b.position.set(-1.25+x,1.6+y,.32);b.material=frM;b.metadata='room';});
+  // shelf with boxes
+  const sh=BABYLON.MeshBuilder.CreateBox('shelf',{width:1.4,height:.03,depth:.25},scene);sh.position.set(0,1.45,.2);sh.material=mat('shelfM','#C9A57B',.2);shadow(sh);sh.metadata='room';
+  ['#3D9BD6','#F1B63A','#E6E9EC','#6BC4A6'].forEach((c,i)=>{const b=BABYLON.MeshBuilder.CreateBox('sb'+i,{width:.16,height:.22+(i%2)*.05,depth:.12},scene);b.position.set(-.5+i*.3,1.58+(i%2)*.025,.2);b.material=mat('sbm'+i,c,.3);shadow(b);});
+  // bucket & bin
+  const bprof=[[.0,0],[.13,0],[.15,.26],[.16,.27],[.14,.27],[.125,.01],[0,.01]].map(([x,y])=>V3(x,y,0));
+  const bucket=BABYLON.MeshBuilder.CreateLathe('bucket',{shape:bprof,tessellation:36,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);bucket.position.set(BUCKET[0],0,BUCKET[1]);bucket.material=mat('bucketM','#3E8EDC',.4,40);shadow(bucket);
+  shared.bucketWater=BABYLON.MeshBuilder.CreateDisc('bw',{radius:.135,tessellation:32},scene);shared.bucketWater.rotation.x=HALF;shared.bucketWater.position.set(BUCKET[0],.03,BUCKET[1]);
+  const bwm=mat('bwm','#7FB9D6',.9,90);bwm.alpha=.7;shared.bucketWater.material=bwm;
+  const bin=BABYLON.MeshBuilder.CreateCylinder('bin',{height:.32,diameterTop:.24,diameterBottom:.2,tessellation:30},scene);bin.position.set(BIN[0],.16,BIN[1]);bin.material=mat('binM','#5B6770',.4);shadow(bin);
+  shared.binLabel=label('Rifiuti',BIN[0],.45,BIN[1],.22);
+  label('Secchio',BUCKET[0],.4,BUCKET[1],.22);
+}
+function label(text,x,y,z,w=.3,color='#1B232C'){
+  const p=BABYLON.MeshBuilder.CreatePlane('lab'+text,{width:w,height:w*.32},scene);p.position.set(x,y,z);p.billboardMode=BABYLON.Mesh.BILLBOARDMODE_ALL;
+  const t=new BABYLON.DynamicTexture('lt'+text,{width:512,height:164},scene,true);const c=t.getContext();
+  c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.roundRect?c.roundRect(4,4,504,156,40):c.rect(4,4,504,156);c.fill();
+  c.fillStyle=color;c.font='bold 78px "Atkinson Hyperlegible", "Segoe UI", sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,86);t.update();t.hasAlpha=true;
+  const m=new BABYLON.StandardMaterial('lm'+text,scene);m.diffuseTexture=t;m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.useAlphaFromDiffuseTexture=true;p.material=m;p.isPickable=false;if(y<.7)floorLabels.push(p);return p;
+}
+
+/* ---------- machines ---------- */
+function frontRing(name,w,y0,y1,cx,cy,R){
+  const x0=-w/2,x1=w/2;const angs=[];const N=96;for(let i=0;i<N;i++)angs.push(i/N*2*PI);
+  [[x1,y1],[x0,y1],[x0,y0],[x1,y0]].forEach(([x,y])=>angs.push((Math.atan2(y-cy,x-cx)+2*PI)%(2*PI)));angs.sort((a,b)=>a-b);
+  const pos=[],idx=[],uv=[];
+  angs.forEach(a=>{const c=Math.cos(a),s=Math.sin(a);let t=1e9;if(c>1e-6)t=Math.min(t,(x1-cx)/c);if(c<-1e-6)t=Math.min(t,(x0-cx)/c);if(s>1e-6)t=Math.min(t,(y1-cy)/s);if(s<-1e-6)t=Math.min(t,(y0-cy)/s);
+    pos.push(cx+R*c,cy+R*s,0,cx+t*c,cy+t*s,0);uv.push(0,0,0,0);});
+  const n=angs.length;for(let i=0;i<n;i++){const j=(i+1)%n,a=2*i,b=2*i+1,c2=2*j,d=2*j+1;idx.push(a,b,d,a,d,c2);}
+  const m=new BABYLON.Mesh(name,scene);const vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=idx;vd.uvs=uv;const nr=[];BABYLON.VertexData.ComputeNormals(pos,idx,nr);vd.normals=nr;vd.applyToMesh(m);return m;
+}
+function buildMachine(kind,X){
+  const M={kind,root:new BABYLON.TransformNode(kind,scene)};M.root.position.x=X;const r=M.root;
+  const box=(n,w,h,d,x,y,z,m)=>{const b=BABYLON.MeshBuilder.CreateBox(kind+n,{width:w,height:h,depth:d},scene);b.position.set(x,y,z);b.parent=r;b.material=m;shadow(b);return b;};
+  const plinthH=kind==='asc'?.1:.06;
+  box('top',.6,.02,.6,0,.84,0,shared.white);box('left',.02,.84,.6,-.29,.42,0,shared.white);box('right',.02,.84,.6,.29,.42,0,shared.white);
+  box('back',.6,.84,.02,0,.42,.29,shared.white);
+  const fr=frontRing(kind+'front',.6,plinthH,PANEL_Y0,0,DOOR_Y,HOLE_R);fr.parent=r;fr.position.z=FRONT;fr.material=shared.white;shadow(fr);
+  // plinth / flap
+  if(kind==='lav'){box('plinth',.58,plinthH,.02,0,plinthH/2,FRONT+.02,shared.white);}
+  else{M.flap=new BABYLON.TransformNode('flap',scene);M.flap.parent=r;M.flap.position.set(0,0,FRONT);
+    const f=BABYLON.MeshBuilder.CreateBox('flapP',{width:.58,height:plinthH,depth:.015},scene);f.position.set(0,plinthH/2,0);f.parent=M.flap;f.material=shared.white;shadow(f);
+    const g=BABYLON.MeshBuilder.CreateBox('flapG',{width:.2,height:.012,depth:.005},scene);g.position.set(0,plinthH*.75,-.009);g.parent=M.flap;g.material=shared.dark;
+    M.condFilter=BABYLON.MeshBuilder.CreateBox('cond',{width:.4,height:.07,depth:.22},scene);M.condFilter.parent=r;M.condFilter.position.set(0,.048,FRONT+.13);
+    const cm=mat('condM','#7D8A94',.4);cm.diffuseTexture=tex('condT',256,64,(c,w,h)=>{c.fillStyle='#8d99a2';c.fillRect(0,0,w,h);c.strokeStyle='#5d6870';for(let x=4;x<w;x+=8){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}});M.condFilter.material=cm;shadow(M.condFilter);
+    M.dust=BABYLON.MeshBuilder.CreateBox('dust',{width:.38,height:.005,depth:.2},scene);M.dust.parent=M.condFilter;M.dust.position.y=.036;M.dust.material=mat('dustM','#9C9A95',.02);}
+  // control panel
+  const pm=mat(kind+'panelM','#ffffff',.5,70);pm.metadata='gloss';M.panelTex=new BABYLON.DynamicTexture(kind+'pt',{width:1024,height:190},scene,true);pm.diffuseTexture=M.panelTex;
+  const pp=BABYLON.MeshBuilder.CreatePlane(kind+'panel',{width:.6,height:PANEL_Y1-PANEL_Y0},scene);pp.parent=r;pp.position.set(0,(PANEL_Y0+PANEL_Y1)/2,FRONT-.001);pp.material=pm;
+  const px=x=>(x+.3)/.6*1024, py=y=>(PANEL_Y1-y)/(PANEL_Y1-PANEL_Y0)*190;
+  M.progs=kind==='lav'?WASH_PROGRAMS:DRY_PROGRAMS;M.knobX=.03;M.knobY=.795;
+  M.angles=M.progs.map((_,i)=>(-135+i*270/(M.progs.length-1))*PI/180);
+  const drawPanel=()=>{const c=M.panelTex.getContext();c.fillStyle='#F4F6F7';c.fillRect(0,0,1024,190);
+    c.fillStyle=kind==='lav'?'#2A8FB8':'#D9822B';c.fillRect(0,182,1024,8);
+    c.fillStyle='#39434c';c.font='bold 26px "Atkinson Hyperlegible", sans-serif';c.textBaseline='middle';
+    c.font='bold 20px "Atkinson Hyperlegible", sans-serif';c.fillText(kind==='lav'?'AQUA 8 kg':'ARIA 8 kg',px(-.29),py(.838));c.font='bold 26px "Atkinson Hyperlegible", sans-serif';
+    c.font='bold 17px "Atkinson Hyperlegible", sans-serif';c.textAlign='center';
+    M.progs.forEach((p,i)=>{const a=M.angles[i],R=78;c.fillText(p.s,px(M.knobX)+Math.sin(a)*R*1.18,py(M.knobY)-Math.cos(a)*R*.95);
+      c.beginPath();c.arc(px(M.knobX)+Math.sin(a)*52,py(M.knobY)-Math.cos(a)*52,3,0,2*PI);c.fill();});
+    c.font='bold 16px "Atkinson Hyperlegible", sans-serif';
+    c.fillText(kind==='lav'?'°C':'Livello',px(.205)-2,py(.838));c.fillText(kind==='lav'?'Giri':'Tempo',px(.205)-2,py(.752));c.fillText('Avvio',px(.268),py(.752));
+    if(kind==='lav'){c.fillText('I   II   ✿',px(-.2),py(.751));}else{c.fillText('Acqua',px(-.2),py(.751));}
+    M.panelTex.update();};
+  drawPanel();M.redrawPanel=drawPanel;
+  // drawer (detergent / water tank)
+  M.drawer=BABYLON.MeshBuilder.CreateBox(kind+'drawer',{width:.17,height:.06,depth:.26},scene);M.drawer.parent=r;M.drawer.position.set(-.2,.79,FRONT+.13);
+  const dm=mat(kind+'drawerM','#ffffff',.5,70);dm.diffuseTexture=tex(kind+'dt',256,96,(c,w,h)=>{c.fillStyle='#EEF1F3';c.fillRect(0,0,w,h);c.fillStyle='#c4ccd2';c.fillRect(20,40,216,14);});M.drawer.material=dm;shadow(M.drawer);
+  M.drawerZ=FRONT+.13;
+  if(kind==='asc'){M.tankWater=BABYLON.MeshBuilder.CreateBox('tankW',{width:.15,height:.04,depth:.22},scene);M.tankWater.parent=M.drawer;M.tankWater.position.y=.003;const tw=mat('twM','#7FB9D6',.9,90);tw.alpha=.75;M.tankWater.material=tw;M.tankWater.isVisible=false;}
+  // knob
+  M.knob=new BABYLON.TransformNode(kind+'knobN',scene);M.knob.parent=r;M.knob.position.set(M.knobX,M.knobY,FRONT-.004);
+  const k=BABYLON.MeshBuilder.CreateCylinder(kind+'knob',{diameter:.056,height:.022,tessellation:40},scene);k.rotation.x=HALF;k.position.z=-.011;k.parent=M.knob;k.material=shared.chrome;shadow(k);
+  const ki=BABYLON.MeshBuilder.CreateBox(kind+'ki',{width:.006,height:.02,depth:.004},scene);ki.parent=M.knob;ki.position.set(0,.014,-.023);ki.material=shared.dark;
+  M.knobTarget=kind==='lav'?-1:-1;
+  // display
+  M.lcd=new BABYLON.DynamicTexture(kind+'lcd',{width:320,height:110},scene,true);
+  const lm=new BABYLON.StandardMaterial(kind+'lcdM',scene);lm.diffuseTexture=M.lcd;lm.emissiveColor=new BABYLON.Color3(.85,.85,.85);lm.specularColor=new BABYLON.Color3(.4,.4,.4);
+  const lp=BABYLON.MeshBuilder.CreatePlane(kind+'lcdP',{width:.1,height:.034},scene);lp.parent=r;lp.position.set(.13,.797,FRONT-.003);lp.material=lm;M.lcdMesh=lp;
+  setLCD(M,'','--:--');
+  // buttons
+  const btn=(n,x,y,d)=>{const b=BABYLON.MeshBuilder.CreateCylinder(kind+n,{diameter:d,height:.012,tessellation:28},scene);b.rotation.x=HALF;b.parent=r;b.position.set(x,y,FRONT-.006);b.material=shared.chrome;b.metadata={z:FRONT-.006};shadow(b);return b;};
+  M.btnA=btn('bA',.205,.82,.022);M.btnB=btn('bB',.205,.772,.022);M.btnStart=btn('bS',.268,.797,.03);
+  M.led=BABYLON.MeshBuilder.CreateTorus(kind+'led',{diameter:.036,thickness:.004,tessellation:32},scene);M.led.rotation.x=HALF;M.led.parent=r;M.led.position.set(.268,.797,FRONT-.004);
+  M.ledM=mat(kind+'ledM','#3ad16b',.2);M.ledM.emissiveColor=new BABYLON.Color3(0,0,0);M.led.material=M.ledM;
+  // drum
+  M.drum=new BABYLON.TransformNode(kind+'drumN',scene);M.drum.parent=r;M.drum.position.set(0,DOOR_Y,.0);
+  const cyl=BABYLON.MeshBuilder.CreateCylinder(kind+'drum',{height:.5,diameter:DRUM_R*2,tessellation:48,cap:BABYLON.Mesh.NO_CAP,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
+  cyl.rotation.x=HALF;cyl.parent=M.drum;cyl.material=kind==='lav'?shared.drumM:shared.drumM.clone('drumD');M.drumMat=cyl.material;
+  const back=BABYLON.MeshBuilder.CreateDisc(kind+'db',{radius:DRUM_R,tessellation:48,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);back.parent=M.drum;back.position.z=.24;back.material=cyl.material;
+  for(let i=0;i<3;i++){const pd=BABYLON.MeshBuilder.CreateBox(kind+'pad'+i,{width:.04,height:.035,depth:.44},scene);const a=i*2*PI/3;pd.parent=M.drum;pd.position.set(Math.cos(a)*(DRUM_R-.015),Math.sin(a)*(DRUM_R-.015),0);pd.rotation.z=a+HALF;pd.material=shared.chrome;}
+  M.content=new BABYLON.TransformNode(kind+'content',scene);M.content.parent=r;M.content.position.set(0,DOOR_Y,-.05);
+  const gasket=BABYLON.MeshBuilder.CreateTorus(kind+'gasket',{diameter:HOLE_R*2+.01,thickness:.05,tessellation:48},scene);gasket.rotation.x=HALF;gasket.parent=r;gasket.position.set(0,DOOR_Y,FRONT+.03);gasket.material=shared.rubber;
+  // water (washer)
+  if(kind==='lav'){M.water=BABYLON.MeshBuilder.CreateGround('water',{width:1,height:.46},scene);M.water.parent=M.drum.parent;M.water.position.set(0,DOOR_Y-DRUM_R,0);
+    const wmat=mat('waterM','#8EC5DD',.9,100);wmat.alpha=.62;wmat.diffuseTexture=tex('foamT',256,256,(c,w,h)=>{c.fillStyle='#9ccbe0';c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(255,255,255,${.3+Math.random()*.6})`;c.beginPath();c.arc(Math.random()*w,Math.random()*h,2+Math.random()*9,0,2*PI);c.fill();}});
+    M.water.material=wmat;M.water.isVisible=false;M.level=0;}
+  // lint filter (dryer)
+  if(kind==='asc'){M.lint=new BABYLON.TransformNode('lintN',scene);M.lint.parent=r;M.lint.position.set(0,DOOR_Y-HOLE_R-.075,FRONT+.03);
+    const lf=BABYLON.MeshBuilder.CreateBox('lintF',{width:.2,height:.13,depth:.018},scene);lf.parent=M.lint;
+    lf.material=mat('lintFM','#ffffff',.3);lf.material.diffuseTexture=tex('lintT',256,160,(c,w,h)=>{c.fillStyle='#e9edf0';c.fillRect(0,0,w,h);c.fillStyle='#b8c2ca';c.fillRect(14,20,w-28,h-34);c.strokeStyle='#8d99a2';for(let x=16;x<w-14;x+=6){c.beginPath();c.moveTo(x,20);c.lineTo(x,h-14);c.stroke();}c.fillStyle='#9aa4ab';c.fillRect(w/2-30,4,60,12);});
+    shadow(lf);M.lintFilter=lf;
+    lintMesh=BABYLON.MeshBuilder.CreateSphere('lint',{diameter:.13,segments:10},scene);lintMesh.scaling.set(1.2,.9,.25);lintMesh.parent=M.lint;lintMesh.position.set(0,.005,-.012);
+    const lm2=mat('lintM','#B9B4AE',.02);lm2.diffuseTexture=tex('fluff',128,128,(c,w,h)=>{c.fillStyle='#bdb8b2';c.fillRect(0,0,w,h);for(let i=0;i<500;i++){c.strokeStyle=`rgba(${120+Math.random()*120|0},${115+Math.random()*110|0},${110+Math.random()*100|0},.6)`;c.beginPath();const x=Math.random()*w,y=Math.random()*h;c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*20,y+(Math.random()-.5)*20);c.stroke();}});lintMesh.material=lm2;lintMesh.isVisible=false;}
+  // door
+  M.door=new BABYLON.TransformNode(kind+'door',scene);M.door.parent=r;M.door.position.set(-HOLE_R-.035,DOOR_Y,FRONT-.03);
+  const ring=BABYLON.MeshBuilder.CreateTorus(kind+'ring',{diameter:HOLE_R*2+.02,thickness:.045,tessellation:56},scene);ring.rotation.x=HALF;ring.parent=M.door;ring.position.x=HOLE_R+.035;ring.material=kind==='lav'?shared.chrome:mat('ringD','#3b4148',.6,70);shadow(ring);
+  const gl=BABYLON.MeshBuilder.CreateSphere(kind+'glass',{diameter:HOLE_R*2,segments:32},scene);gl.scaling.z=.35;gl.parent=M.door;gl.position.set(HOLE_R+.035,0,.01);gl.material=shared.glass;
+  const hd=BABYLON.MeshBuilder.CreateBox(kind+'handle',{width:.03,height:.08,depth:.03},scene);hd.parent=M.door;hd.position.set(2*HOLE_R+.06,0,-.01);hd.material=shared.dark;
+  M.doorAng=0;M.items=[];M.drumAng=0;M.tumble=0;M.spin=false;
+  M.labelMesh=label(kind==='lav'?'Lavatrice':'Asciugatrice',X,1.0,FRONT,.34,kind==='lav'?'#1d6f91':'#a85a14');
+  return M;
+}
+function setLCD(M,a,b,c){const ctx=M.lcd.getContext();ctx.fillStyle='#10302a';ctx.fillRect(0,0,320,110);ctx.fillStyle='#7dffb5';ctx.textBaseline='middle';
+  ctx.font='bold 30px "Atkinson Hyperlegible", monospace';ctx.textAlign='left';ctx.fillText(a||'',14,30);ctx.textAlign='right';ctx.fillText(c||'',306,30);
+  ctx.font='bold 46px monospace';ctx.textAlign='center';ctx.fillText(b||'',160,76);M.lcd.update();}
+
+/* ---------- baskets ---------- */
+function basketMesh(name,x,z,color,w=.36,d=.28,h=.22){
+  const r=new BABYLON.TransformNode(name,scene);r.position.set(x,0,z);const m=mat(name+'M',color,.25,30);
+  m.diffuseTexture=tex(name+'T',256,128,(c,W,H)=>{c.fillStyle=color;c.fillRect(0,0,W,H);c.fillStyle='rgba(0,0,0,.28)';for(let y=18;y<H-14;y+=22)for(let xx=12;xx<W-10;xx+=26){c.beginPath();c.roundRect?c.roundRect(xx,y,16,10,4):c.rect(xx,y,16,10);c.fill();}});
+  const bx=(n,W,H,D,px,py,pz)=>{const b=BABYLON.MeshBuilder.CreateBox(name+n,{width:W,height:H,depth:D},scene);b.parent=r;b.position.set(px,py,pz);b.material=m;shadow(b);};
+  bx('b',w,.015,d,0,.008,0);bx('f',w,h,.012,0,h/2,-d/2);bx('k',w,h,.012,0,h/2,d/2);bx('l',.012,h,d,-w/2,h/2,0);bx('r',.012,h,d,w/2,h/2,0);return r;
+}
+function buildBaskets(){
+  shared.slots={};
+  const col={bianchi:'#E9EDF0',chiari:'#F2C6D2',scuri:'#4A525B',colorati:'#F2A33A'};
+  GROUPS.forEach(g=>{const [x,z]=BASK[g];basketMesh('bk'+g,x,z,col[g]);label(GROUP_LABEL[g],x,.42,z,.3);});
+  // mesh bag for delicates
+  const bag=BABYLON.MeshBuilder.CreateSphere('bag',{diameter:.3,segments:16},scene);bag.scaling.set(1.1,.55,.8);bag.position.set(BASK.rete[0],.085,BASK.rete[1]);
+  const bm=mat('bagM','#ffffff',.1);bm.diffuseTexture=tex('net',256,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='rgba(250,250,250,.95)';c.lineWidth=3;for(let i=-w;i<w*2;i+=18){c.beginPath();c.moveTo(i,0);c.lineTo(i+h,h);c.stroke();c.beginPath();c.moveTo(i,h);c.lineTo(i+h,0);c.stroke();}});
+  bm.diffuseTexture.hasAlpha=true;bm.useAlphaFromDiffuseTexture=true;bm.backFaceCulling=false;bag.material=bm;shared.bag=bag;
+  label('Delicati (rete)',BASK.rete[0],.36,BASK.rete[1],.4);
+  // heap basket (round)
+  const prof=[[.26,0],[.27,.004],[.3,.02],[.33,.3],[.345,.315],[.345,.325],[.325,.325],[.31,.3],[.28,.03],[.001,.03]].map(([x,y])=>V3(x,y,0));
+  const heap=BABYLON.MeshBuilder.CreateLathe('heap',{shape:prof,tessellation:48,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);heap.position.set(HEAP.x,0,HEAP.z);
+  const hm=mat('heapM','#ffffff',.05);hm.diffuseTexture=tex('wick',512,256,(c,w,h)=>{c.fillStyle='#B98B4E';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=32){const o=(y/16)%2?16:0;c.fillStyle='rgba(255,230,180,.35)';c.beginPath();c.ellipse(x+o+8,y+8,13,6,0,0,2*PI);c.fill();c.strokeStyle='rgba(70,40,10,.45)';c.stroke();}});
+  hm.diffuseTexture.uScale=3;heap.material=hm;shadow(heap);label('Da lavare',HEAP.x,.55,HEAP.z,.32);
+  // basins
+  const bprof=[[0,0],[.2,0],[.27,.15],[.285,.16],[.27,.16],[.19,.012],[0,.012]].map(([x,y])=>V3(x,y,0));
+  [[BASIN1,'#5FB7C7','Bacinella'],[BASIN2,'#8FC96A','Bacinella 2']].forEach(([p,c,t],i)=>{const b=BABYLON.MeshBuilder.CreateLathe('basin'+i,{shape:bprof,tessellation:40,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);b.position.set(p[0],0,p[1]);b.scaling.z=.8;b.material=mat('basinM'+i,c,.5,50);shadow(b);label(t,p[0],.36,p[1],.32);});
+  basketMesh('dryB',DRYBASKET[0],DRYBASKET[1],'#E8E2F2',.42,.3,.2);label('Asciutti',DRYBASKET[0],.4,DRYBASKET[1],.3);
+}
+
+/* ---------- items (crumpled garments) ---------- */
+const SIZE={tee:[.24,.2],towel:[.28,.2],shirt:[.26,.21],socks:[.12,.08],pants:[.3,.2],sweater:[.28,.22],scarf:[.22,.14]};
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+function buildItems(){
+  items=ITEMS.map(it=>{
+    const R=rng(97+it.i*131);const [w,d]=SIZE[it.type];
+    const g=BABYLON.MeshBuilder.CreateGround('it'+it.i,{width:1,height:1,subdivisions:16,updatable:true},scene);
+    const p=g.getVerticesData(BABYLON.VertexBuffer.PositionKind);const ph=[R()*6,R()*6,R()*6,R()*6];
+    for(let k=0;k<p.length;k+=3){const x=p[k],z=p[k+2];const r=Math.hypot(x,z);
+      const n=Math.sin(x*9+ph[0])*Math.cos(z*8+ph[1])+.6*Math.sin((x+z)*14+ph[2])+.4*Math.cos(x*21-z*17+ph[3]);
+      const sq=.82-.16*Math.sin(Math.atan2(z,x)*3+ph[0]);
+      p[k]=x*w*sq*(1-.12*n*.5);p[k+2]=z*d*sq*(1-.12*n*.5);p[k+1]=(Math.max(0,.5-r)*.16+.018*n)*(it.type==='socks'?.6:1);}
+    g.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);const nr=[];BABYLON.VertexData.ComputeNormals(p,g.getIndices(),nr);g.updateVerticesData(BABYLON.VertexBuffer.NormalKind,nr);
+    const m=new BABYLON.StandardMaterial('im'+it.i,scene);m.backFaceCulling=false;m.specularColor=new BABYLON.Color3(.04,.04,.04);
+    m.diffuseTexture=tex('itx'+it.i,128,128,(c,W,H)=>{c.fillStyle=it.color;c.fillRect(0,0,W,H);
+      const dark=parseInt(it.color.slice(1,3),16)<90;c.strokeStyle=dark?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';c.lineWidth=1;
+      for(let x=0;x<W;x+=3){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+      if(it.type==='towel'){for(let i=0;i<900;i++){c.fillStyle=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.06)';c.fillRect(Math.random()*W,Math.random()*H,2,2);}c.fillStyle='rgba(120,150,190,.35)';c.fillRect(0,H*.7,W,10);}
+      if(it.type==='shirt'){c.strokeStyle='rgba(60,80,120,.25)';for(let x=0;x<W;x+=9){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}c.fillStyle='#fff';for(let y=20;y<H;y+=26){c.beginPath();c.arc(W/2,y,3,0,2*PI);c.fill();}}
+      if(it.type==='pants'&&it.group==='scuri'){c.strokeStyle='rgba(200,170,110,.6)';c.setLineDash([4,3]);c.beginPath();c.moveTo(10,0);c.lineTo(10,H);c.moveTo(W-10,0);c.lineTo(W-10,H);c.stroke();}
+      if(it.type==='scarf'){c.fillStyle='rgba(255,210,90,.6)';for(let i=0;i<20;i++){c.beginPath();c.arc(Math.random()*W,Math.random()*H,4+Math.random()*6,0,2*PI);c.fill();}}
+      if(it.type==='sweater'){c.strokeStyle='rgba(0,0,0,.12)';for(let y=0;y<H;y+=6){c.beginPath();for(let x=0;x<=W;x+=6)c.lineTo(x,y+(x/6%2?3:0));c.stroke();}}});
+    g.material=m;g.rotationQuaternion=BABYLON.Quaternion.Identity();shadow(g);
+    return Object.assign(it,{mesh:g,where:'heap',slot:0,drumA:0,drumR:.15,drumZ:0,phase:R()*6,spinQ:BABYLON.Quaternion.RotationYawPitchRoll(R()*6,(R()-.5)*.6,(R()-.5)*.6)});
+  });
+}
+function heapPos(it){const R=rng(3+it.i*17);const a=R()*2*PI,r=R()*.16;return{parent:null,pos:V3(HEAP.x+Math.cos(a)*r,.06+(it.i%6)*.035+R()*.02,HEAP.z+Math.sin(a)*r),q:BABYLON.Quaternion.RotationYawPitchRoll(R()*6,(R()-.5)*.5,(R()-.5)*.5)};}
+function stackPos(cx,cz,idx,spreadX=.09,spreadZ=.05,baseY=.03){const R=rng(11+idx*29);const col=idx%3,row=Math.floor(idx/3)%2,layer=Math.floor(idx/6);
+  return{parent:null,pos:V3(cx+(col-1)*spreadX+(R()-.5)*.02,baseY+layer*.05+row*.02+R()*.01,cz+(row-.5)*spreadZ*1.6),q:BABYLON.Quaternion.RotationYawPitchRoll(R()*6,(R()-.5)*.3,(R()-.5)*.3)};}
+function placeNow(it,t){const m=it.mesh;m.setParent(null);m.position.copyFrom(t.pos);m.rotationQuaternion=t.q.clone();if(t.parent)m.setParent(t.parent);}
+function resetItems(){items.forEach(it=>{it.where='heap';placeNow(it,heapPos(it));});[W,D].forEach(M=>M.items=[]);}
+
+/* drum items */
+function assignDrum(M,list){M.items=list;list.forEach((it,i)=>{const n=list.length;it.drumA=-HALF+(i-(n-1)/2)*(1.5/Math.max(1,n-1)+.05);it.drumR=.13+(i%2)*.03;it.drumZ=-.1+(i%3)*.08;it.where=M.kind;});}
+function drumLocal(it,M,t){let a;
+  if(M.spin)a=it.drumA+M.drumAng;else a=it.drumA+M.tumble*(.9*Math.sin(t*2.3+it.phase)+.5*Math.sin(M.drumAng*1.3+it.phase));
+  const lift=M.tumble*Math.max(0,Math.sin(t*2.3+it.phase))*.05;
+  return V3(Math.cos(a)*(it.drumR-lift),Math.sin(a)*(it.drumR-lift),it.drumZ);}
+function updateDrumItems(M,t){M.drum.rotation.z=M.drumAng;
+  M.items.forEach(it=>{if(it.flying)return;const m=it.mesh;if(m.parent!==M.content){m.setParent(M.content);}
+    m.position.copyFrom(drumLocal(it,M,t));const tq=BABYLON.Quaternion.RotationYawPitchRoll(it.phase+M.drumAng*(M.spin?1:.3)+M.tumble*Math.sin(t+it.phase),.4+M.tumble*Math.sin(t*1.7+it.phase)*.8,.2);m.rotationQuaternion=tq;});}
+
+/* ---------- bottle, arrow, particles ---------- */
+function buildBottle(){
+  const prof=[[0,0],[.055,0],[.06,.01],[.06,.17],[.045,.2],[.02,.215],[.02,.24],[0,.24]].map(([x,y])=>V3(x,y,0));
+  bottle=new BABYLON.TransformNode('bottleN',scene);bottle.position.set(W_X-.2,.85,.12);
+  const b=BABYLON.MeshBuilder.CreateLathe('bottle',{shape:prof,tessellation:32},scene);b.parent=bottle;b.scaling.z=.7;
+  const bm=mat('bottleM','#2E7FD9',.6,60);bm.diffuseTexture=tex('bottleT',256,256,(c,w,h)=>{c.fillStyle='#2E7FD9';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.fillRect(0,h*.35,w,h*.3);c.fillStyle='#2E7FD9';c.font='bold 34px sans-serif';c.textAlign='center';c.fillText('Detersivo',w/4,h*.52);c.fillText('Detersivo',w*.75,h*.52);});b.material=bm;shadow(b);
+  const cap=BABYLON.MeshBuilder.CreateCylinder('cap',{diameter:.05,height:.03,tessellation:24},scene);cap.parent=bottle;cap.position.y=.25;cap.material=mat('capM','#F2F4F6',.4);
+  shared.bottleHome=bottle.position.clone();
+}
+function buildArrow(){
+  arrow=new BABYLON.TransformNode('arrow',scene);
+  const shaft=BABYLON.MeshBuilder.CreateCylinder('ash',{diameter:.025,height:.09,tessellation:16},scene);shaft.parent=arrow;shaft.position.y=.075;shaft.material=shared.accent;
+  const head=BABYLON.MeshBuilder.CreateCylinder('ahd',{diameterTop:0,diameterBottom:.06,height:.06,tessellation:20},scene);head.parent=arrow;head.rotation.x=PI;head.position.y=.02;head.material=shared.accent;
+  arrow.metadata={y:0};arrow.setEnabled(false);
+}
+function pointAt(pos,scale=1){if(!pos){arrow.setEnabled(false);return;}arrow.position.set(pos.x,pos.y+.02,pos.z);arrow.metadata.y=pos.y+.02;arrow.scaling.setAll(scale);arrow.setEnabled(true);}
+function worldOf(node,off){node.computeWorldMatrix(true);const p=node.getAbsolutePosition().clone();return off?p.add(off):p;}
+function buildParticles(){
+  const t=tex('drop',64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,0,32,32,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});t.hasAlpha=true;
+  const mk=(name,cap,c1,c2,size)=>{const ps=new BABYLON.ParticleSystem(name,cap,scene);ps.particleTexture=t;ps.color1=c1;ps.color2=c2;ps.colorDead=new BABYLON.Color4(c2.r,c2.g,c2.b,0);
+    ps.minSize=size[0];ps.maxSize=size[1];ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_STANDARD;ps.emitRate=0;ps.start();return ps;};
+  liquid=mk('liquid',400,new BABYLON.Color4(.2,.5,.95,.95),new BABYLON.Color4(.35,.65,1,.8),[.008,.016]);
+  liquid.emitter=V3(0,0,0);liquid.minLifeTime=.25;liquid.maxLifeTime=.4;liquid.gravity=V3(0,-3,0);liquid.direction1=V3(-.05,-.2,-.05);liquid.direction2=V3(.05,-.1,.05);liquid.minEmitPower=.2;liquid.maxEmitPower=.4;
+  waterPour=mk('pour',800,new BABYLON.Color4(.55,.78,.95,.9),new BABYLON.Color4(.8,.92,1,.7),[.012,.028]);
+  waterPour.emitter=V3(0,0,0);waterPour.minLifeTime=.3;waterPour.maxLifeTime=.55;waterPour.gravity=V3(0,-4,0);waterPour.direction1=V3(-.1,-.3,-.1);waterPour.direction2=V3(.1,-.1,.1);waterPour.minEmitPower=.2;waterPour.maxEmitPower=.5;
+  foam=mk('foam',600,new BABYLON.Color4(1,1,1,.85),new BABYLON.Color4(.9,.96,1,.6),[.01,.03]);
+  foam.emitter=V3(W_X,DOOR_Y-.13,-.06);foam.createBoxEmitter(V3(-.2,.3,-.1),V3(.2,.6,.1),V3(-.13,0,-.1),V3(.13,.02,.1));foam.minLifeTime=.4;foam.maxLifeTime=.9;foam.gravity=V3(0,-.2,0);foam.minEmitPower=.05;foam.maxEmitPower=.15;
+}
+
+/* ================= ANIMATION HELPERS ================= */
+let FAST=false;
+function frames(fn,tok){if(FAST){fn(1e6,true);return Promise.resolve();}
+  return new Promise((res,rej)=>{let last=performance.now();const o=scene.onBeforeRenderObservable.add(()=>{if(tok!==runId){scene.onBeforeRenderObservable.remove(o);rej(CANCEL);return;}
+    const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(fn(dt,false)){scene.onBeforeRenderObservable.remove(o);res();}});});}
+function tween(ms,fn,tok){if(FAST||ms<=0){fn(1);return Promise.resolve();}let el=0;return frames(dt=>{el+=dt*1000;const t=Math.min(1,el/ms);fn(t);return t>=1;},tok);}
+const wait=(ms,tok)=>tween(ms,()=>{},tok);
+
+function flyTo(it,target,ms,tok,via){
+  const m=it.mesh;m.setParent(null);const s=m.position.clone(),q0=m.rotationQuaternion.clone();
+  let e=target.pos,q1=target.q;
+  if(target.drum){const M=target.drum;M.content.computeWorldMatrix(true);e=BABYLON.Vector3.TransformCoordinates(drumLocal(it,M,0),M.content.getWorldMatrix());q1=it.spinQ;}
+  const c=via?via:s.add(e).scale(.5).add(V3(0,.45+BABYLON.Vector3.Distance(s,e)*.2,0));
+  it.flying=true;
+  return tween(ms,t=>{const k=ease(t),u=1-k;m.position.set(u*u*s.x+2*u*k*c.x+k*k*e.x,u*u*s.y+2*u*k*c.y+k*k*e.y,u*u*s.z+2*u*k*c.z+k*k*e.z);
+    m.rotationQuaternion=BABYLON.Quaternion.Slerp(q0,q1,k).multiply(BABYLON.Quaternion.RotationYawPitchRoll(Math.sin(PI*t)*2,Math.sin(PI*t)*.8,0));
+    if(t>=1){it.flying=false;m.rotationQuaternion=q1.clone();if(target.parent)m.setParent(target.parent);}},tok);
+}
+async function flyMany(list,getTarget,tok,{gap=260,ms=950,via}={}){const ps=list.map((it,i)=>(async()=>{await wait(i*gap,tok);await flyTo(it,getTarget(it,i),ms,tok,via?via(it,i):null);})());await Promise.all(ps);}
+function door(M,open,tok,ms=900){const a0=M.doorAng,a1=open?1.95:0;return tween(ms,t=>{M.doorAng=lerp(a0,a1,ease(t));M.door.rotation.y=M.doorAng;},tok);}
+function drawer(M,open,tok,ms=700){const z0=M.drawer.position.z,z1=open?M.drawerZ-.2:M.drawerZ;return tween(ms,t=>{M.drawer.position.z=lerp(z0,z1,ease(t));},tok);}
+async function press(btn,tok){const z=btn.metadata.z;await tween(160,t=>{btn.position.z=z+.004*Math.sin(PI*t);},tok);btn.position.z=z;beep(880,.07);}
+function knobTo(M,i,tok){const a0=M.knob.rotation.z,a1=-M.angles[i];return tween(700,t=>{M.knob.rotation.z=lerp(a0,a1,ease(t));},tok);}
+const inFront=(M,dy=0)=>V3(M.root.position.x,DOOR_Y+dy,FRONT-.35);
+
+/* ---------- camera ---------- */
+const VIEWS={
+  wide:[V3(-.15,.45,-.55),-HALF,1.08,3.3], sort:[V3(-.9,.2,-.85),-HALF-.1,.92,2.0],
+  washer:[V3(W_X,.45,-.35),-HALF-.18,1.2,1.55], panel:[V3(W_X,.79,-.3),-HALF-.05,1.22,.75],
+  basin:[V3(.55,.35,-.6),-HALF+.2,1.02,2.1], dryer:[V3(D_X,.45,-.35),-HALF+.18,1.2,1.55],
+  dpanel:[V3(D_X,.79,-.3),-HALF+.05,1.22,.75], dlow:[V3(D_X,.14,-.35),-HALF+.2,1.3,1.1],
+  bucket:[V3(.75,.5,-.25),-HALF+.35,1.08,1.35], machines:[V3(0,.45,-.4),-HALF,1.15,2.2]
+};
+function camTo(name){if(FAST)return;const v=VIEWS[name];if(!v)return;const showL=['wide','sort','basin','bucket','machines'].includes(name);floorLabels.forEach(l=>l.setEnabled(showL));const my=++camTok;
+  const a0=cam.alpha,b0=cam.beta,r0=cam.radius,t0=cam.target.clone();const da=((v[1]-a0)%(2*PI)+3*PI)%(2*PI)-PI;const st=performance.now();
+  const c=$('c');const stop=()=>{camTok++;};c.addEventListener('pointerdown',stop,{once:true});c.addEventListener('wheel',stop,{once:true,passive:true});
+  const o=scene.onBeforeRenderObservable.add(()=>{if(my!==camTok){scene.onBeforeRenderObservable.remove(o);return;}
+    const t=Math.min(1,(performance.now()-st)/1400),e=ease(t);cam.target.copyFrom(BABYLON.Vector3.Lerp(t0,v[0],e));cam.alpha=a0+da*e;cam.beta=lerp(b0,v[2],e);cam.radius=lerp(r0,v[3],e);
+    if(t>=1)scene.onBeforeRenderObservable.remove(o);});}
+
+/* ---------- sound: beep, voice, music ---------- */
+let actx=null;
+function beep(f=880,d=.12){if(FAST)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.value=.06;o.connect(g).connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d+.02);}catch(e){}}
+let voiceOn=true,itVoice=null;const synth=window.speechSynthesis;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices();itVoice=vs.find(v=>/^it/i.test(v.lang)&&/female|donna|elsa|alice|google/i.test(v.name))||vs.find(v=>/^it/i.test(v.lang))||null;}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+const audio={volume:0};
+function utter(text){const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';if(itVoice)u.voice=itVoice;u.rate=1.0;u.pitch=1.05;u.onstart=()=>{audio.volume=.07;};u.onend=()=>{if(!synth.pending)audio.volume=.22;};return u;}
+function say(text,tip){if(!voiceOn||!synth||FAST)return;try{synth.cancel();synth.speak(utter(text));if(tip)synth.speak(utter('Consiglio. '+tip));}catch(e){}}
+$('btn-voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('btn-voice').setAttribute('aria-pressed',String(voiceOn));$('btn-voice').textContent=(voiceOn?'🔊':'🔇')+' Voce';if(!voiceOn&&synth)synth.cancel();});
+
+
+/* ================= CYCLES ================= */
+function fmt(min){min=Math.max(0,Math.ceil(min));return Math.floor(min/60)+':'+String(min%60).padStart(2,'0');}
+async function washCycle(M,tok,{temp,rpm,mins,T=14}){
+  M.ledM.emissiveColor=new BABYLON.Color3(.2,.9,.4);
+  if(FAST){M.level=0;M.water.isVisible=false;M.tumble=0;M.spin=false;M.drumAng=0;M.root.position.z=0;setLCD(M,'','Fine');M.ledM.emissiveColor=new BABYLON.Color3(0,0,0);return;}
+  let t=0;foam.emitter=V3(M.root.position.x,DOOR_Y-.14,-.05);
+  await frames(dt=>{t+=dt;const p=t/T;
+    let lv=0;if(p<.18)lv=p/.18;else if(p<.5)lv=1;else if(p<.56)lv=1-(p-.5)/.06;else if(p<.64)lv=(p-.56)/.08*.8;else if(p<.72)lv=.8;else if(p<.77)lv=.8-(p-.72)/.05*.8;
+    M.level=lv*.12;M.water.isVisible=M.level>.004;const h=M.level;M.water.position.y=DOOR_Y-DRUM_R+h;M.water.scaling.x=2*Math.sqrt(Math.max(0,DRUM_R*DRUM_R-(DRUM_R-h)*(DRUM_R-h)))+.001;M.water.rotation.z=Math.sin(t*3)*.03;
+    const spin=p>.78&&p<.97;M.spin=spin;
+    if(spin){const k=Math.min(1,(p-.78)/.05)*Math.min(1,(.97-p)/.03);M.drumAng+=dt*28*k;M.tumble=0;M.root.position.z=(Math.random()-.5)*.004*k;M.root.position.x=(M.kind==='lav'?W_X:D_X)+(Math.random()-.5)*.004*k;}
+    else{M.drumAng=1.6*Math.sin(t*1.7);M.tumble=p<.78?1:0;M.root.position.z=0;M.root.position.x=W_X;}
+    foam.emitRate=(p>.1&&p<.5)?120:0;
+    setLCD(M,temp+'°',fmt(mins*(1-p)),rpm);return t>=T;},tok);
+  M.spin=false;M.tumble=0;M.drumAng=0;M.water.isVisible=false;foam.emitRate=0;M.root.position.x=W_X;M.root.position.z=0;
+  setLCD(M,'','Fine');M.ledM.emissiveColor=new BABYLON.Color3(0,0,0);beep(988,.15);await wait(180,tok);beep(1318,.25);
+}
+async function dryCycle(M,tok,{label,mins,T=11}){
+  M.ledM.emissiveColor=new BABYLON.Color3(.95,.6,.2);
+  if(FAST){M.tumble=0;M.drumAng=0;M.drumMat.emissiveColor=new BABYLON.Color3(0,0,0);setLCD(M,'','Fine');M.ledM.emissiveColor=new BABYLON.Color3(0,0,0);if(M.tankWater)M.tankWater.isVisible=true;return;}
+  let t=0;await frames(dt=>{t+=dt;const p=t/T;const dir=Math.sin(t*.9)>0?1:-1;M.drumAng+=dt*2.8*dir;M.tumble=.8;
+    const g=Math.min(1,p*4)*Math.min(1,(1-p)*6);M.drumMat.emissiveColor=new BABYLON.Color3(.28*g,.13*g,.03*g);
+    setLCD(M,label,fmt(mins*(1-p)),'');return t>=T;},tok);
+  M.tumble=0;M.drumAng=0;M.drumMat.emissiveColor=new BABYLON.Color3(0,0,0);M.tankWater.isVisible=true;setLCD(M,'','Fine');M.ledM.emissiveColor=new BABYLON.Color3(0,0,0);beep(988,.15);await wait(180,tok);beep(1318,.25);
+}
+async function pourDetergent(tok){
+  const h=shared.bottleHome,dst=worldOf(W.drawer,V3(0,.16,-.06));
+  await tween(900,t=>{const e=ease(t);bottle.position.set(lerp(h.x,dst.x+.04,e),lerp(h.y,dst.y,e)+Math.sin(PI*t)*.12,lerp(h.z,dst.z,e));},tok);
+  await tween(500,t=>{bottle.rotation.z=ease(t)*1.9;},tok);
+  if(!FAST){liquid.emitter=V3(dst.x-.02,dst.y-.02,dst.z);liquid.emitRate=260;}
+  await wait(1500,tok);liquid.emitRate=0;
+  await tween(500,t=>{bottle.rotation.z=(1-ease(t))*1.9;},tok);
+  const p0=bottle.position.clone();await tween(800,t=>{const e=ease(t);bottle.position.set(lerp(p0.x,h.x,e),lerp(p0.y,h.y,e)+Math.sin(PI*t)*.1,lerp(p0.z,h.z,e));},tok);
+}
+
+/* ================= STEPS ================= */
+const byGroup=g=>items.filter(it=>it.group===g&&it.fabric!=='lana'&&it.fabric!=='seta');
+const delicates=()=>items.filter(it=>it.fabric==='lana'||it.fabric==='seta');
+const S=[];
+function step(mode,t,d,opts){S.push(Object.assign({mode,t,d},opts));}
+
+step('lav','Il mucchio del bucato','Prima di accendere la lavatrice si dividono i panni: per colore, per tessuto e per quanto sono sporchi. Guarda il cesto: qui c\'è tutto mescolato.',
+  {view:'wide',arrow:()=>V3(HEAP.x,.62,HEAP.z),run:async()=>{}});
+step('lav','Dividi per colore','Ogni capo va nel suo cesto.',{view:'sort',list:['Bianchi: solo capi tutti bianchi, così non ingrigiscono.','Chiari: rosa, celeste, beige, giallo chiaro.','Scuri: nero, grigio scuro, blu notte.','Colorati: rosso, arancione, verde vivo.'],
+  speak:'Dividi per colore. Nei bianchi vanno solo i capi tutti bianchi, così non ingrigiscono. Nei chiari rosa, celeste, beige e giallo chiaro. Negli scuri nero, grigio scuro e blu notte. Nei colorati rosso, arancione e verde vivo.',
+  run:async tok=>{const cnt={};await flyMany(items,it=>{const k=cnt[it.group]=(cnt[it.group]||0);cnt[it.group]++;it.where=it.group;const [x,z]=BASK[it.group];return stackPos(x,z,k);},tok,{gap:220,ms:900});}});
+step('lav','I capi nuovi','Un capo nuovo e colorato si lava da solo la prima volta: così vedi se perde colore senza macchiare gli altri.',{view:'sort',arrow:()=>V3(BASK.colorati[0],.5,BASK.colorati[1]),run:async()=>{}});
+step('lav','Dividi per tessuto','L\'etichetta dice di che tessuto è fatto il capo.',{view:'sort',list:['Cotone e lino: reggono 40–60 °C e una centrifuga forte.','Sintetici (poliestere, nylon): 30–40 °C e cicli più delicati.','Lana e seta: acqua fredda o 30 °C, programma lana, nel sacchetto a rete.'],
+  speak:'Ora dividi per tessuto. Cotone e lino reggono da quaranta a sessanta gradi e una centrifuga forte. I sintetici, come poliestere e nylon, vogliono trenta o quaranta gradi e cicli delicati. Lana e seta vanno nel sacchetto a rete, con il programma lana.',
+  arrow:()=>V3(BASK.rete[0],.42,BASK.rete[1]),run:async tok=>{await flyMany(delicates(),(it,i)=>{it.where='rete';return stackPos(BASK.rete[0],BASK.rete[1],i,.06,.03,.1);},tok,{gap:400});}});
+step('lav','Prepara i capi','Controlla le tasche: fazzoletti e monete rovinano il bucato e la lavatrice. Chiudi le cerniere, sbottona le camicie e metti al rovescio i capi scuri e stampati.',
+  {view:'sort',arrow:()=>V3(BASK.bianchi[0],.5,BASK.bianchi[1]),run:async tok=>{for(const it of byGroup('bianchi')){const p=it.mesh.position.clone();await tween(260,t=>{it.mesh.position.y=p.y+Math.sin(PI*t)*.08;},tok);}}});
+step('lav','Carica i bianchi','Apri l\'oblò e metti i capi bianchi nel cestello, uno alla volta. Riempi al massimo tre quarti: deve restare lo spazio di una mano sopra i panni.',
+  {view:'washer',arrow:()=>V3(W_X,DOOR_Y+HOLE_R+.08,FRONT-.05),run:async tok=>{await door(W,true,tok);const L=byGroup('bianchi');assignDrum(W,L);camTo('machines');
+    await flyMany(L,()=>({drum:W,parent:W.content}),tok,{gap:420,ms:1100,via:()=>inFront(W,.05)});}});
+step('lav','Chiudi l\'oblò','Chiudi bene lo sportello finché senti il clic. Se un capo resta nella guarnizione, l\'acqua esce.',{view:'washer',arrow:()=>V3(W_X+HOLE_R+.03,DOOR_Y+.1,FRONT-.1),run:async tok=>{await door(W,false,tok);beep(600,.06);}});
+step('lav','Il detersivo','Apri il cassetto. Ha tre vaschette:',{view:'panel',list:['I: prelavaggio, solo per capi molto sporchi.','II: il detersivo del lavaggio.','✿ (il fiore): l\'ammorbidente.'],
+  speak:'Apri il cassetto del detersivo. La vaschetta uno è per il prelavaggio, la due per il detersivo, quella con il fiore per l\'ammorbidente. Versa il detersivo nella due, con il misurino.',
+  arrow:()=>V3(W_X-.2,.86,FRONT-.05),run:async tok=>{await drawer(W,true,tok);await pourDetergent(tok);await drawer(W,false,tok);}});
+step('lav','Scegli il programma','Gira la manopola sul programma giusto. Per i bianchi di cotone: Cotone. Tocca i programmi qui sotto per sentire a cosa servono.',
+  {view:'panel',progs:'lav',arrow:()=>V3(W_X+W.knobX,.85,FRONT-.03),run:async tok=>{await knobTo(W,0,tok);beep(700,.05);setLCD(W,'60°','2:15','1200');showProg(0,true);}});
+step('lav','Temperatura e centrifuga','Per bianchi di cotone sporchi: 60 °C e 1200 giri. Per capi poco sporchi bastano 40 °C: consumi meno.',{view:'panel',arrow:()=>V3(W_X+.205,.86,FRONT-.03),
+  run:async tok=>{await press(W.btnA,tok);setLCD(W,'40°','2:05','1200');await wait(350,tok);await press(W.btnA,tok);setLCD(W,'60°','2:15','1200');await wait(300,tok);
+    pointAt(FAST?null:V3(W_X+.205,.8,FRONT-.03));await press(W.btnB,tok);setLCD(W,'60°','2:15','1200');}});
+step('lav','Avvia il lavaggio','Premi Avvio. La lavatrice carica l\'acqua, lava, risciacqua e alla fine centrifuga. Ci vogliono circa due ore: qui le vedi in pochi secondi.',
+  {view:'washer',arrow:()=>V3(W_X+.268,.86,FRONT-.03),run:async tok=>{await press(W.btnStart,tok);pointAt(null);await washCycle(W,tok,{temp:60,rpm:'1200',mins:135});}});
+step('lav','I bianchi nella bacinella','Finito! Apri l\'oblò e togli subito i panni: se restano bagnati dentro, prendono cattivo odore. Mettili nella bacinella.',
+  {view:'basin',arrow:()=>V3(BASIN1[0],.45,BASIN1[1]),run:async tok=>{await door(W,true,tok);const L=W.items.slice();W.items=[];
+    await flyMany(L,(it,i)=>{it.where='basin1';return stackPos(BASIN1[0],BASIN1[1],i,.08,.05,.04);},tok,{gap:380,ms:1100,via:()=>inFront(W,.12)});}});
+step('lav','Ora i capi scuri','Metti gli scuri nel cestello, al rovescio. Programma Misti, 30 °C e 800 giri: i colori scuri restano belli più a lungo.',
+  {view:'machines',arrow:()=>V3(W_X+W.knobX,.85,FRONT-.03),run:async tok=>{const L=byGroup('scuri');assignDrum(W,L);
+    await flyMany(L,()=>({drum:W,parent:W.content}),tok,{gap:420,ms:1100,via:()=>inFront(W,.05)});await door(W,false,tok);
+    await drawer(W,true,tok,400);await drawer(W,false,tok,400);await knobTo(W,3,tok);setLCD(W,'30°','1:20','800');await press(W.btnStart,tok);pointAt(null);camTo('washer');
+    await washCycle(W,tok,{temp:30,rpm:'800',mins:80,T:9});}});
+step('lav','Scuri fuori: pronti per asciugare','Apri l\'oblò e metti gli scuri nella seconda bacinella. Lascia lo sportello socchiuso: la guarnizione si asciuga e non fa muffa. Ora i panni vanno nell\'asciugatrice.',
+  {view:'basin',arrow:()=>V3(D_X,1.1,FRONT),goDry:true,run:async tok=>{await door(W,true,tok);const L=W.items.slice();W.items=[];
+    await flyMany(L,(it,i)=>{it.where='basin2';return stackPos(BASIN2[0],BASIN2[1],i,.08,.05,.04);},tok,{gap:380,ms:1100,via:()=>inFront(W,.12)});await door(W,false,tok,500);await tween(300,t=>{W.doorAng=.25*t;W.door.rotation.y=W.doorAng;},tok);}});
+
+step('asc','Leggi l\'etichetta','Il quadrato con il cerchio dentro vuol dire che il capo va in asciugatrice. Se è barrato, stendilo. Lana e seta non vanno mai in asciugatrice.',
+  {view:'basin',arrow:()=>V3(BASIN1[0],.45,BASIN1[1]),run:async()=>{}});
+step('asc','Carica senza esagerare','Metti i bianchi nell\'asciugatrice. Riempi solo metà o due terzi del cestello: i panni devono avere spazio per girare, altrimenti restano umidi e stropicciati. Gli scuri li asciughi nel secondo ciclo.',
+  {view:'dryer',arrow:()=>V3(D_X,DOOR_Y+HOLE_R+.08,FRONT-.05),run:async tok=>{await door(D,true,tok);const L=items.filter(it=>it.where==='basin1');assignDrum(D,L);camTo('machines');
+    await flyMany(L,()=>({drum:D,parent:D.content}),tok,{gap:420,ms:1100,via:()=>inFront(D,.05)});await door(D,false,tok);}});
+step('asc','Scegli il programma','Per asciugamani e cotone: Cotone asciutto armadio. Se poi vuoi stirare: Pronto stiro. Tocca i programmi qui sotto per sentirli.',
+  {view:'dpanel',progs:'asc',arrow:()=>V3(D_X+D.knobX,.85,FRONT-.03),run:async tok=>{await knobTo(D,0,tok);beep(700,.05);setLCD(D,'Armadio','1:50','');showProg(0,true);}});
+step('asc','Avvia l\'asciugatura','Premi Avvio. Il cestello gira nei due sensi con aria calda. L\'acqua tolta dai panni finisce nella tanica.',
+  {view:'dryer',arrow:()=>V3(D_X+.268,.86,FRONT-.03),run:async tok=>{await press(D.btnStart,tok);pointAt(null);await dryCycle(D,tok,{label:'Armadio',mins:110});}});
+step('asc','Togli subito i panni','Appena finisce, togli i panni ancora caldi e piegali: così si stropicciano meno.',
+  {view:'basin',arrow:()=>V3(DRYBASKET[0],.45,DRYBASKET[1]),run:async tok=>{await door(D,true,tok);const L=D.items.slice();D.items=[];
+    await flyMany(L,(it,i)=>{it.where='dry';return stackPos(DRYBASKET[0],DRYBASKET[1],i,.1,.06,.03);},tok,{gap:380,ms:1100,via:()=>inFront(D,.12)});}});
+step('asc','Secondo ciclo: gli scuri','Ora carica gli scuri e scegli Sintetici oppure Pronto stiro. Con più cicli piccoli asciughi meglio che con uno troppo pieno.',
+  {view:'machines',arrow:()=>V3(BASIN2[0],.45,BASIN2[1]),run:async tok=>{const L=items.filter(it=>it.where==='basin2');assignDrum(D,L);
+    await flyMany(L,()=>({drum:D,parent:D.content}),tok,{gap:420,ms:1100,via:()=>inFront(D,.05)});await door(D,false,tok);await knobTo(D,2,tok);await press(D.btnStart,tok);pointAt(null);camTo('dryer');
+    await dryCycle(D,tok,{label:'Sint.',mins:70,T:7});await door(D,true,tok);const L2=D.items.slice();D.items=[];
+    const off=items.filter(it=>it.where==='dry').length;await flyMany(L2,(it,i)=>{it.where='dry';return stackPos(DRYBASKET[0],DRYBASKET[1],off+i,.1,.06,.03);},tok,{gap:380,ms:1000,via:()=>inFront(D,.12)});}});
+step('asc','Svuota la tanica dell\'acqua','Tira fuori la tanica, portala al lavandino o al secchio e svuotala. Poi rimettila fino in fondo. Va svuotata dopo ogni ciclo.',
+  {view:'bucket',arrow:()=>V3(D_X-.2,.87,FRONT-.05),run:async tok=>{D.tankWater.isVisible=true;await drawer(D,true,tok);
+    const p0=D.drawer.position.clone();const home=worldOf(D.drawer);const dst=V3(BUCKET[0]-.05,.5,BUCKET[1]);D.drawer.setParent(null);const w0=D.drawer.position.clone();
+    await tween(1000,t=>{const e=ease(t);D.drawer.position.set(lerp(w0.x,dst.x,e),lerp(w0.y,dst.y,e)+Math.sin(PI*t)*.1,lerp(w0.z,dst.z,e));},tok);
+    await tween(500,t=>{D.drawer.rotation.z=-ease(t)*1.3;},tok);if(!FAST){waterPour.emitter=V3(dst.x+.08,dst.y-.02,dst.z);waterPour.emitRate=420;}
+    const wy=shared.bucketWater.position.y;await tween(1800,t=>{D.tankWater.scaling.y=1-t;shared.bucketWater.position.y=wy+t*.06;},tok);waterPour.emitRate=0;D.tankWater.isVisible=false;D.tankWater.scaling.y=1;
+    await tween(500,t=>{D.drawer.rotation.z=-(1-ease(t))*1.3;},tok);const w1=D.drawer.position.clone();
+    await tween(1000,t=>{const e=ease(t);D.drawer.position.set(lerp(w1.x,home.x,e),lerp(w1.y,home.y,e)+Math.sin(PI*t)*.1,lerp(w1.z,home.z,e));},tok);
+    D.drawer.setParent(D.root);D.drawer.position.copyFrom(p0);D.drawer.rotation.set(0,0,0);await drawer(D,false,tok);}});
+step('asc','Pulisci il filtro della lanugine','Apri l\'oblò e sfila il filtro dal bordo. Toglile i pelucchi con le dita e buttali nei rifiuti. Con il filtro sporco l\'asciugatrice consuma di più e asciuga peggio.',
+  {view:'dryer',arrow:()=>V3(D_X,DOOR_Y-HOLE_R+.05,FRONT-.06),run:async tok=>{await door(D,true,tok);lintMesh.isVisible=true;const y0=D.lint.position.y;
+    await tween(900,t=>{D.lint.position.y=y0+ease(t)*.17;D.lint.position.z=FRONT+.03-ease(t)*.1;},tok);await wait(300,tok);
+    lintMesh.setParent(null);const s=lintMesh.position.clone(),e=V3(BIN[0],.36,BIN[1]),c=s.add(e).scale(.5).add(V3(0,.3,0));
+    await tween(1100,t=>{const k=ease(t),u=1-k;lintMesh.position.set(u*u*s.x+2*u*k*c.x+k*k*e.x,u*u*s.y+2*u*k*c.y+k*k*e.y,u*u*s.z+2*u*k*c.z+k*k*e.z);lintMesh.scaling.setAll(1-.4*k);},tok);
+    lintMesh.isVisible=false;await tween(900,t=>{D.lint.position.y=y0+(1-ease(t))*.17;D.lint.position.z=FRONT+.03-(1-ease(t))*.1;},tok);await door(D,false,tok);}});
+step('asc','Pulisci il filtro in basso','Apri lo sportellino in basso e sfila il filtro del condensatore. Sciacqualo sotto l\'acqua, lascialo asciugare e rimettilo. Fallo ogni 4 o 5 cicli. Bucato finito: ora si stira!',
+  {view:'dlow',arrow:()=>V3(D_X,.2,FRONT-.08),run:async tok=>{await tween(700,t=>{D.flap.rotation.x=-ease(t)*1.35;},tok);const z0=D.condFilter.position.z;
+    await tween(900,t=>{D.condFilter.position.z=z0-ease(t)*.3;},tok);if(!FAST){waterPour.emitter=worldOf(D.condFilter,V3(0,.3,0));waterPour.emitRate=380;}
+    await tween(1600,t=>{D.dust.scaling.x=1-t;D.dust.isVisible=t<.98;},tok);waterPour.emitRate=0;
+    await tween(900,t=>{D.condFilter.position.z=z0-(1-ease(t))*.3;},tok);await tween(700,t=>{D.flap.rotation.x=-(1-ease(t))*1.35;},tok);beep(988,.12);}});
+
+
+/* ================= TIPS (nuvolette) ================= */
+const STEP_TIPS=[
+ 'Prima leggi l\'etichetta: il numero nella vaschetta è la temperatura massima (30, 40, 60, 95). La mano nella vaschetta vuol dire lavaggio a mano.',
+ 'Hai un dubbio se un capo stinge? Bagna un angolo nascosto con acqua e sapone e premilo su un panno bianco: se si colora, lavalo da solo.',
+ 'Il triangolo sull\'etichetta è la candeggina. Se è barrato, niente candeggina: rovina fibre e colori.',
+ 'Tre modi di dire lana: Pura Lana Vergine è lana nuova, Misto Lana Vergine ne ha almeno il 60%, Pura Lana è lana rigenerata.',
+ 'Le macchie si tolgono prima del lavaggio: agisci subito, metti un panno pulito sotto e lavora dal bordo verso il centro, così non resta l\'alone.',
+ 'Le scarpe da ginnastica si lavano in lavatrice: dentro una federa, a freddo e senza centrifuga. Togli prima lacci e solette.',
+ 'Non mettere in lavatrice un capo appena smacchiato finché lo smacchiatore non si è asciugato: l\'acqua gli toglie efficacia.',
+ 'Mai mischiare prodotti diversi, per esempio candeggina e ammoniaca: fanno vapori tossici. Usa i guanti e apri la finestra.',
+ 'Per le scarpe scegli un programma a freddo e togli la centrifuga. Mettile con un paio di asciugamani vecchi che attutiscono i colpi.',
+ 'I 95 gradi servono solo per lenzuola e asciugamani bianchi di cotone. Per quasi tutto il resto bastano 30 o 40 gradi.',
+ 'Frutta, vino, tè, caffè ed erba: non insaponarle subito, il sapone può fissarle. Prima acqua fredda, poi lo smacchiatore adatto.',
+ 'Non stirare mai un capo con una macchia rimasta: il calore del ferro la fissa per sempre.',
+ 'Sangue, uovo, latte e sudore vanno sciacquati subito con acqua fredda: quella calda li cuoce e li fissa nel tessuto.',
+ 'Le scarpe lavate non vanno in asciugatrice: falle asciugare all\'aria, in giardino o sul balcone, con carta di giornale dentro.',
+ 'Il quadrato con il cerchio vuol dire asciugatrice sì. Un puntino dentro: calore basso. Due puntini: calore normale. Barrato: stendi all\'aria.',
+ 'Scuoti ogni capo prima di metterlo dentro: si stropiccia meno e asciuga più in fretta.',
+ 'Con Pronto stiro i capi escono appena umidi: il ferro scorre meglio e fai prima.',
+ 'Due palline da tennis pulite nel cestello rendono gli asciugamani più morbidi e gonfi.',
+ 'Piega i capi appena escono, ancora caldi: molte pieghe spariscono da sole.',
+ 'Scarpe, capi con paillettes, lana e seta non vanno in asciugatrice: stendili all\'aria, lontano dal sole forte.',
+ 'Se la tanica è piena la macchina si ferma. Svuotala dopo ogni ciclo, così non te ne dimentichi.',
+ 'Un filtro pulito fa risparmiare energia ed evita che l\'asciugatrice si scaldi troppo.',
+ 'Se l\'asciugatrice ci mette più del solito, controlla per prima cosa i due filtri.'
+];
+const MORE_TIPS=[
+ 'Macchie unte, come olio, burro e cera: non si sciolgono in acqua. Prima un po\' di detersivo per i piatti o uno sgrassatore, poi il lavaggio.',
+ 'Macchie molto grasse, come catrame e nafta: prima si ammorbidiscono con un altro grasso, per esempio olio o burro, e poi si sgrassano.',
+ 'Birra, caffè, frutta, vino, tè ed erba contengono tannino: se le insaponi subito rischi di fissarle.',
+ 'Colla, inchiostro, profumo e tinta per capelli vogliono prodotti specifici. Provali sempre su un angolo nascosto.',
+ 'Ruggine: si toglie con un prodotto antiruggine oppure con sale fine e succo di limone, poi si risciacqua bene.',
+ 'Lucido da scarpe, rossetto, fondotinta e smalto hanno grasso e colore insieme: si toglie prima il grasso e poi il colore, in due tempi.',
+ 'Una macchia vecchia? Quelle unte sono più scure al centro, quelle d\'acqua induriscono la stoffa, quelle zuccherine diventano biancastre e rigide.',
+ 'Per smacchiare usa stracci bianchi e puliti: quelli colorati possono stingere a contatto con i prodotti.',
+ 'Tieni gli smacchiatori tutti nello stesso posto, lontano dai bambini, con guanti, spazzole e ciotole di vetro, non di metallo.',
+ 'Una goccia caduta? Se è solida raschiala via, se è liquida tamponala con un tovagliolo, senza strofinare.',
+ 'Il ferro barrato sull\'etichetta vuol dire: non stirare, il tessuto non sopporta il calore.',
+ 'Il cerchio con la lettera P o F riguarda la tintoria: il capo si lava a secco con prodotti speciali.',
+ 'Scarpe in lavatrice: dentro una federa legata, programma a freddo, niente centrifuga. Poi all\'aria, in giardino o sul balcone.'
+];
+S.forEach((s,i)=>{s.tip=STEP_TIPS[i];});
+let moreIdx=0,tipClosed=false;
+function showTip(text){if(tipClosed)return;$('tip-text').textContent=text;const t=$('tip');t.hidden=true;void t.offsetWidth;t.hidden=false;}
+$('tip-close').addEventListener('click',()=>{$('tip').hidden=true;tipClosed=true;});
+$('tip-more').addEventListener('click',()=>{tipClosed=false;const t=MORE_TIPS[moreIdx++%MORE_TIPS.length];showTip(t);say(t);});
+$('tip-read').addEventListener('click',()=>say($('tip-text').textContent));
+
+/* ================= STATE / UI ================= */
+let cur=0,doneUpTo=-1,playing=false;
+function resetWorld(){
+  runId++;FAST=false;[W,D].forEach(M=>{M.items=[];M.doorAng=0;M.door.rotation.y=0;M.drumAng=0;M.tumble=0;M.spin=false;M.knob.rotation.z=0;M.drawer.setParent(M.root);M.drawer.position.set(-.2,.79,M.drawerZ);M.drawer.rotation.set(0,0,0);setLCD(M,'','--:--');M.ledM.emissiveColor=new BABYLON.Color3(0,0,0);});
+  W.water.isVisible=false;D.tankWater.isVisible=false;D.tankWater.scaling.y=1;D.flap.rotation.x=0;D.dust.isVisible=true;D.dust.scaling.x=1;
+  D.lint.position.set(0,DOOR_Y-HOLE_R-.075,FRONT+.03);lintMesh.setParent(D.lint);lintMesh.position.set(0,.005,-.012);lintMesh.scaling.set(1.2,.9,.25);lintMesh.isVisible=false;
+  shared.bucketWater.position.y=.03;bottle.position.copyFrom(shared.bottleHome);bottle.rotation.set(0,0,0);liquid.emitRate=0;waterPour.emitRate=0;foam.emitRate=0;
+  resetItems();pointAt(null);doneUpTo=-1;
+}
+async function goStep(n){
+  n=clamp(n,0,S.length-1);const tok=++runId;cur=n;ui();pointAt(null);if(synth)synth.cancel();
+  try{
+    if(n!==doneUpTo+1){resetWorld();runId=tok;FAST=true;for(let i=0;i<n;i++)await S[i].run(tok);FAST=false;doneUpTo=n-1;}
+    const st=S[n];camTo(st.view);if(st.arrow)pointAt(st.arrow());
+    tipClosed=false;say(st.speak||(st.t+'. '+st.d),st.tip);if(st.tip)showTip(st.tip);
+    setBg(n);await st.run(tok);doneUpTo=n;
+    if(playing){if(n<S.length-1&&S[n+1].mode===S[n].mode){await wait(1400,tok);goStep(n+1);}else{playing=false;ui();}}
+  }catch(e){FAST=false;if(e!==CANCEL)console.error(e);}
+}
+function setBg(n){document.body.classList.toggle('festa',n===S.length-1||n===13);}
+
+let stepBtns=[];
+function buildList(){const mode=S[cur].mode;const ol=$('steplist');ol.innerHTML='';stepBtns=[];
+  S.forEach((s,i)=>{if(s.mode!==mode)return;const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.i=i;
+    b.innerHTML=`<span>${S.filter((x,j)=>x.mode===mode&&j<=i).length}</span>${s.t}`;b.addEventListener('click',()=>{playing=false;goStep(i);});li.appendChild(b);ol.appendChild(li);stepBtns.push(b);});
+  ol.dataset.mode=mode;}
+function ui(){
+  const s=S[cur];if($('steplist').dataset.mode!==s.mode)buildList();
+  const inMode=S.filter(x=>x.mode===s.mode),idx=inMode.indexOf(s);
+  $('now-count').textContent=(s.mode==='lav'?'Lavatrice':'Asciugatrice')+` · passo ${idx+1} di ${inMode.length}`;
+  $('now-title').textContent=s.t;$('now-text').textContent=s.d;
+  const ul=$('now-list');ul.hidden=!s.list;ul.innerHTML=s.list?s.list.map(x=>`<li>${x}</li>`).join(''):'';
+  stepBtns.forEach(b=>{const i=+b.dataset.i;b.classList.toggle('active',i===cur);b.classList.toggle('done',i<cur);});
+  $('btn-prev').disabled=cur===0;$('btn-next').disabled=cur===S.length-1;
+  $('btn-play').textContent=playing?'Pausa':'Guarda tutto';
+  $('tab-lav').setAttribute('aria-selected',String(s.mode==='lav'));$('tab-asc').setAttribute('aria-selected',String(s.mode==='asc'));
+  $('btn-go-dry').hidden=!s.goDry;
+  const pm=s.progs||null;$('progs').hidden=!pm;if(pm)buildChips(pm);
+}
+let chipMode=null;
+function buildChips(mode){if(chipMode===mode)return;chipMode=mode;const list=mode==='lav'?WASH_PROGRAMS:DRY_PROGRAMS;
+  $('progs-title').textContent=mode==='lav'?'I programmi della lavatrice':'I programmi dell\'asciugatrice';
+  $('chips').innerHTML='';list.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.n;b.addEventListener('click',()=>showProg(i));$('chips').appendChild(b);});
+  $('prog-desc').textContent='Tocca un programma: la manopola gira e la voce te lo spiega.';}
+function showProg(i,quiet){const mode=chipMode||S[cur].progs;const list=mode==='lav'?WASH_PROGRAMS:DRY_PROGRAMS;const M=mode==='lav'?W:D;const p=list[i];
+  [...$('chips').children].forEach((b,j)=>b.classList.toggle('sel',j===i));
+  $('prog-desc').textContent=(p.t?p.t+' · ':'')+p.d;
+  if(!FAST){const a0=M.knob.rotation.z,a1=-M.angles[i];let el=0;const o=scene.onBeforeRenderObservable.add(()=>{el+=16;const t=Math.min(1,el/500);M.knob.rotation.z=lerp(a0,a1,ease(t));if(t>=1)scene.onBeforeRenderObservable.remove(o);});
+    setLCD(M,mode==='lav'?(p.t||'').split(' ')[0].replace('–','-'):p.s,'',"");beep(700,.04);}
+  if(!quiet)say(p.n+'. '+p.d);}
+$('btn-prev').addEventListener('click',()=>{playing=false;goStep(cur-1);});
+$('btn-next').addEventListener('click',()=>{playing=false;goStep(cur+1);});
+$('btn-play').addEventListener('click',()=>{if(playing){playing=false;runId++;if(synth)synth.cancel();ui();return;}playing=true;ui();goStep(doneUpTo===cur?Math.min(cur+1,S.length-1):cur);});
+$('tab-lav').addEventListener('click',()=>{playing=false;goStep(0);});
+$('tab-asc').addEventListener('click',()=>{playing=false;goStep(S.findIndex(s=>s.mode==='asc'));});
+$('btn-go-dry').addEventListener('click',()=>{playing=false;goStep(S.findIndex(s=>s.mode==='asc'));});
+
+
+
+/* ================= START ================= */
+if(!window.BABYLON){$('loading').textContent='Non riesco a caricare la grafica 3D. Controlla la connessione e ricarica la pagina.';return;}
+try{init();}catch(e){console.error(e);$('loading').textContent='Questo browser non supporta la grafica 3D (WebGL).';return;}
+resetWorld();$('loading').hidden=true;cur=0;ui();
+{const m=location.hash.match(/^#(?:passo)?(\d+)$/);const start=m?clamp(+m[1]-1,0,S.length-1):location.hash==='#asciugatrice'?S.findIndex(s=>s.mode==='asc'):0;setTimeout(()=>goStep(start),600);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[W,D].forEach(M=>M.redrawPanel());});
+})();
+</script>
+</body>
+</html>

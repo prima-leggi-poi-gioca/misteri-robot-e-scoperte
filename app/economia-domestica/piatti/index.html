@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../comune/gira-schermo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lavare i Piatti</title>
+<link rel="stylesheet" href="../comune/guida.css">
+<style>.fumetto p{font-size:17px}.fumetto p b{color:#1F55D8}</style>
+<script>try{if(localStorage.getItem('misteri_aperta7')!=='1')location.replace('../../../index.html#7')}catch(e){}</script>
+<script>/* memoria separata: la copia del libro non tocca i dati delle app originali */(()=>{const p='misteri_app:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,p+k)};S.setItem=function(k,v){return s.call(this,p+k,v)};S.removeItem=function(k){return r.call(this,p+k)}})()</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<style>#tornaLibro{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#1e3a8a;border:2px solid #1d4ed8;border-radius:99px;padding:8px 14px;font:bold 15px 'Segoe UI',Arial,sans-serif;text-decoration:none}@media print{#tornaLibro{display:none}}body{background:linear-gradient(160deg,#2BA3A0,#0F5C5A) fixed!important}body.festa{background:linear-gradient(135deg,#ffcf33,#f7a04b 45%,#d2527a) fixed!important}</style>
+</head>
+<body>
+<script src="../babylon.js"></script>
+<script src="../comune/guida.js"></script>
+<script>
+(function () {
+"use strict";
+const g = Guida;
+const TOP = .9;                         // piano di lavoro
+const VISTE = {
+  cucina: [-Math.PI / 2 + .15, 1.0, 3.2, [.2, .7, 0]],
+  lavello: [-Math.PI / 2 + .05, .85, 1.75, [0, 1.0, -.05]],
+  lavaS: [-Math.PI / 2 - .25, .8, 1.9, [-.3, .95, 0]],
+  lav: [-Math.PI / 2 + .55, .85, 2.3, [.9, .5, -.25]],
+  sopra: [-Math.PI / 2 + .35, .55, 1.55, [1.0, .55, -.45]],
+  sotto: [-Math.PI / 2 + .35, .5, 1.45, [1.0, .3, -.45]]
+};
+let azzeraExtra = () => {};
+
+function costruisci(api) {
+  const { V3, C3, PI, mat, tex, ombra, box, cil, sfera, nodo, morbido, macchia } = api;
+  const sc = api.scene;
+
+  /* ================= CUCINA ================= */
+  const pav = BABYLON.MeshBuilder.CreateGround("pav", { width: 5, height: 3 }, sc); pav.position.set(0, 0, -.8);
+  pav.material = mat("pavM", "#ffffff", .3); pav.material.diffuseTexture = tex("pavT", 256, 256, (c, w, h) => { c.fillStyle = "#b9ab95"; c.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#E9DCC6" : "#E2D2B8"; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); } }); pav.material.diffuseTexture.uScale = 6; pav.material.diffuseTexture.vScale = 4; pav.receiveShadows = true;
+  const piastM = mat("piastrelle", "#ffffff", .5, 60); piastM.diffuseTexture = tex("piT", 256, 256, (c, w, h) => { c.fillStyle = "#c9d3d8"; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = "#EEF3F5"; c.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } }); piastM.diffuseTexture.uScale = 5; piastM.diffuseTexture.vScale = 2;
+  ombra(box("muro", 3.4, 2.6, .06, 0, 1.3, .33, piastM));
+  const bianco = mat("mobili", "#F4F2EE", .4, 60), acciaio = mat("acciaio", "#C8CDD2", .95, 120), granito = mat("granito", "#3C3B39", .6, 90);
+  // mobili bassi (il vano della lavastoviglie resta libero)
+  ombra(box("mobileS", 2.3, .86, .6, -.45, .43, 0, bianco), box("mobileD", .3, .86, .6, 1.45, .43, 0, bianco));
+  box("fondoLavS", .6, .86, .02, 1.0, .43, .29, mat("interno", "#9EA7AE", .8, 80));
+  [-1.2, -.6, .3].forEach(x => box("maniglia", .15, .015, .02, x, .8, -.31, acciaio));
+  // piano di lavoro con il buco del lavello doppio
+  ombra(box("pianoS", 1.13, .04, .6, -1.035, TOP - .02, 0, granito), box("pianoD", 1.13, .04, .6, 1.035, TOP - .02, 0, granito), box("pianoF", .94, .04, .12, 0, TOP - .02, -.24, granito), box("pianoR", .94, .04, .12, 0, TOP - .02, .24, granito));
+  const vasca = (x) => { const d = .2; box("vfondo", .42, .01, .36, x, TOP - d, 0, acciaio); box("vlato", .01, d, .36, x - .21, TOP - d / 2, 0, acciaio); box("vlato", .01, d, .36, x + .21, TOP - d / 2, 0, acciaio); box("vlato", .42, d, .01, x, TOP - d / 2, -.18, acciaio); box("vlato", .42, d, .01, x, TOP - d / 2, .18, acciaio); cil("scarico", .06, .004, x, TOP - d + .007, 0, mat("scaricoM", "#6c747a", .9), null, 16); };
+  vasca(-.235); vasca(.235); box("divisorio", .04, .02, .36, 0, TOP - .01, 0, acciaio);
+  // rubinetto sopra la vasca di destra
+  const rub = nodo("rubinetto", 0, TOP, .26);
+  ombra(cil("rubC", .045, .35, 0, .175, 0, acciaio, rub, 20)); const becco = cil("becco", .03, .3, .12, .34, -.02, acciaio, rub, 16); becco.rotation.z = PI / 2 - .25; becco.rotation.y = .6;
+  const BOCCA = V3(.235, TOP + .3, .05);
+  // acqua insaponata nella vasca di sinistra
+  const acqua = box("acquaVasca", .41, .005, .35, -.235, TOP - .19, 0, mat("acquaM", "#4F9FD0", .9, 120)); acqua.material.alpha = .7;
+  const schiumaV = []; for (let i = 0; i < 26; i++) { const b = sfera("bolla" + i, .04 + Math.random() * .04, -.235 + (Math.random() - .5) * .36, TOP - .19, (Math.random() - .5) * .3, mat("bollaM" + i, "#ffffff", .8, 100), null, 8); b.material.alpha = .85; b.metadata = { alpha: .85 }; b.isVisible = false; schiumaV.push(b); }
+  // scolapiatti sul piano di destra
+  const scola = nodo("scolapiatti", 1.05, TOP, -.02);
+  ombra(box("vassoio", .5, .02, .36, 0, .01, 0, mat("vassM", "#5FA8D3", .5), scola));
+  const filoM = mat("filoScola", "#E0E3E6", .8, 80);
+  for (let k = 0; k < 9; k++) { cil("asta", .006, .14, -.2 + k * .05, .09, -.12, filoM, scola, 6); cil("asta", .006, .1, -.2 + k * .05, .07, .12, filoM, scola, 6); }
+  // pattumiera, detersivo, spugna, paglietta, panno
+  const pattumiera = nodo("pattumiera", -1.45, 0, -.55); ombra(cil("pattC", .32, .45, 0, .225, 0, mat("pattM", "#6B7B86", .7), pattumiera, 24)); cil("pedale", .1, .02, 0, .02, -.17, mat("pedM", "#333", .3), pattumiera);
+  const detersivo = nodo("detersivo", -.55, TOP, .2); ombra(cil("detC", .07, .2, 0, .1, 0, mat("detM", "#7CC46A", .5), detersivo, 18)); cil("detT", .03, .04, 0, .22, 0, bianco, detersivo);
+  const spugna = nodo("spugna", -.55, TOP, .02); box("spugnaG", .1, .025, .065, 0, .0125, 0, mat("spugnaM", "#F2C94C", .1), spugna); box("spugnaV", .1, .012, .065, 0, .031, 0, mat("spugnaVM", "#3E8E4A", .1), spugna);
+  const paglietta = sfera("paglietta", .07, -.62, TOP + .025, -.12, mat("paglM", "#AEB4B9", .9, 60), null, 8); paglietta.scaling.y = .6;
+  const panno = nodo("panno", .75, TOP, -.2);
+  const pannoM = mat("pannoM", "#ffffff", .05); pannoM.diffuseTexture = tex("pannoT", 128, 128, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(200,40,50,.8)"; for (let i = 0; i < w; i += 32) { c.fillRect(i, 0, 14, h); c.fillRect(0, i, w, 14); } });
+  ombra(morbido("pannoP", .22, .02, .16, 0, .01, 0, pannoM, panno, .005));
+
+  /* ================= STOVIGLIE ================= */
+  const piattoM = mat("piattoM", "#FBFBF8", .7, 100), vetroM = mat("vetroB", "#DCEFF7", 1, 150); vetroM.alpha = .35; vetroM.backFaceCulling = false;
+  const potM = mat("potM", "#B9C0C6", .95, 110); potM.backFaceCulling = false;
+  const oggetti = [];
+  function piatto(n, x, y, z) { const nd = nodo(n, x, y, z); ombra(cil(n + "c", .26, .016, 0, .008, 0, piattoM, nd, 32, .2)); const r = BABYLON.MeshBuilder.CreateTorus(n + "r", { diameter: .245, thickness: .012, tessellation: 32 }, sc); r.parent = nd; r.position.y = .016; r.material = piattoM;
+    const sporco = [macchia(n + "s1", .1, .02, .018, .01, "#B5452A", .9, nd), macchia(n + "s2", .05, -.05, .018, -.03, "#C98C3A", .9, nd)]; return reg({ n: nd, nome: "il piatto", sporco, tipo: "piatto" }); }
+  function bicchiere(n, x, y, z) { const nd = nodo(n, x, y, z); const c = BABYLON.MeshBuilder.CreateCylinder(n + "c", { diameterTop: .075, diameterBottom: .06, height: .12, tessellation: 24, cap: BABYLON.Mesh.CAP_START }, sc); c.parent = nd; c.position.y = .06; c.material = vetroM;
+    const sporco = [macchia(n + "s1", .05, 0, .004, 0, "#E8DDB5", .9, nd)]; return reg({ n: nd, nome: "il bicchiere", sporco, tipo: "bicchiere" }); }
+  function pentola(n, x, y, z) { const nd = nodo(n, x, y, z); const c = BABYLON.MeshBuilder.CreateCylinder(n + "c", { diameter: .24, height: .14, tessellation: 32, cap: BABYLON.Mesh.CAP_START }, sc); c.parent = nd; c.position.y = .07; c.material = potM; ombra(c);
+    [-1, 1].forEach(l => box(n + "manico" + l, .05, .015, .03, l * .14, .12, 0, mat(n + "manM", "#2b2b2b", .3), nd));
+    const sporco = [macchia(n + "s1", .17, 0, .004, 0, "#3b2a1a", .9, nd), macchia(n + "s2", .08, .05, .004, .03, "#5a3a1a", .9, nd)]; return reg({ n: nd, nome: "la pentola", sporco, tipo: "pentola", incrostata: true }); }
+  function padella(n, x, y, z) { const nd = nodo(n, x, y, z); const c = BABYLON.MeshBuilder.CreateCylinder(n + "c", { diameterTop: .3, diameterBottom: .24, height: .05, tessellation: 32, cap: BABYLON.Mesh.CAP_START }, sc); c.parent = nd; c.position.y = .025; c.material = mat(n + "M", "#2E3033", .6, 60); c.material.backFaceCulling = false; ombra(c);
+    box(n + "manico", .22, .02, .03, .26, .045, 0, mat(n + "manM", "#1b1b1b", .3), nd);
+    const sporco = [macchia(n + "s1", .14, 0, .004, 0, "#8a5a24", .9, nd), macchia(n + "s2", .06, -.06, .004, .03, "#4a2a10", .9, nd)]; return reg({ n: nd, nome: "la padella", sporco, tipo: "padella", incrostata: true }); }
+  function posata(n, tipo, x, y, z) { const nd = nodo(n, x, y, z); const m = mat(n + "M", "#D5DADF", 1, 150);
+    box(n + "manico", .012, .004, .11, 0, .002, -.05, m, nd);
+    if (tipo === "coltello") box(n + "lama", .016, .003, .09, 0, .002, .05, m, nd);
+    else if (tipo === "forchetta") { [-.006, -.002, .002, .006].forEach(d => box(n + "rebbio", .0025, .003, .04, d, .002, .065, m, nd)); box(n + "collo", .016, .003, .025, 0, .002, .035, m, nd); }
+    else { const c = sfera(n + "conca", .04, 0, .004, .04, m, nd, 10); c.scaling.set(.9, .25, 1.3); }
+    return reg({ n: nd, tipo }); }
+  function reg(o) { o.schiuma = []; for (let i = 0; i < 5; i++) { const b = sfera(o.n.name + "sch" + i, .02 + Math.random() * .015, (Math.random() - .5) * .12, .03, (Math.random() - .5) * .12, mat(o.n.name + "schM" + i, "#ffffff", .6), o.n, 6); b.material.alpha = .9; b.metadata = { alpha: .9 }; b.isVisible = false; o.schiuma.push(b); } oggetti.push(o); return o; }
+  // sporchi da lavare a mano (a sinistra del lavello)
+  const MANO = {
+    bicchieri: [bicchiere("bic1", -.78, TOP, .12), bicchiere("bic2", -.68, TOP, .16)],
+    piatti: [piatto("pia1", -.95, TOP, -.05), piatto("pia2", -.95, TOP + .018, -.05), piatto("pia3", -.95, TOP + .036, -.05)],
+    pentole: [pentola("pen1", -1.3, TOP, .12), padella("pad1", -1.3, TOP, -.18)]
+  };
+  // tanta altra roba (per la lavastoviglie)
+  const TANTA = { piatti: [], bicchieri: [], posate: [], pentole: [] };
+  for (let i = 0; i < 6; i++) TANTA.piatti.push(piatto("lp" + i, -1.1 + (i % 2) * .3, TOP + Math.floor(i / 2) * .018, -.05));
+  for (let i = 0; i < 4; i++) TANTA.bicchieri.push(bicchiere("lb" + i, -.8 + (i % 2) * .09, TOP, .15 - Math.floor(i / 2) * .09));
+  ["forchetta", "coltello", "cucchiaio", "forchetta", "coltello", "cucchiaio"].forEach((t, i) => TANTA.posate.push(posata("lpo" + i, t, -.62 + i * .025, TOP + .004, -.18)));
+  TANTA.pentole.push(pentola("lpen", -1.35, TOP, .15));
+  const tutteTanta = [...TANTA.piatti, ...TANTA.bicchieri, ...TANTA.posate, ...TANTA.pentole];
+  tutteTanta.forEach(o => o.n.setEnabled(false));
+
+  /* ================= LAVASTOVIGLIE ================= */
+  const LS = nodo("lavastoviglie", 1.0, 0, 0);
+  const inox = mat("inoxLS", "#AEB6BD", .9, 90);
+  box("lsL", .02, .78, .56, -.28, .45, 0, inox, LS); box("lsR", .02, .78, .56, .28, .45, 0, inox, LS); box("lsT", .58, .02, .56, 0, .83, 0, inox, LS); box("lsB", .58, .02, .56, 0, .07, 0, inox, LS);
+  const cestM = mat("cestLS", "#E4E7EA", .5, 60);
+  function cestello(n, y) {
+    const c = nodo(n, 0, y, 0, LS);
+    [[.54, .01, .01, 0, 0, -.25], [.54, .01, .01, 0, 0, .25], [.01, .01, .5, -.27, 0, 0], [.01, .01, .5, .27, 0, 0], [.54, .01, .01, 0, .09, -.25], [.54, .01, .01, 0, .09, .25], [.01, .01, .5, -.27, .09, 0], [.01, .01, .5, .27, .09, 0]].forEach(([w, h, d, x, yy, z]) => box(n + "f", w, h, d, x, yy, z, cestM, c));
+    for (let k = -4; k <= 4; k++) box(n + "g", .004, .004, .5, k * .06, 0, 0, cestM, c);
+    for (let k = -3; k <= 3; k++) for (let z = -.2; z <= .21; z += .1) { const d = cil(n + "d", .005, .07, k * .075, .035, z, cestM, c, 5); }
+    return c;
+  }
+  const cSotto = cestello("cestSotto", .12), cSopra = cestello("cestSopra", .5);
+  const cestinoPosate = nodo("cestinoPosate", .19, .005, -.17, cSotto);
+  box("cpF", .12, .1, .005, 0, .05, -.05, cestM, cestinoPosate); box("cpR", .12, .1, .005, 0, .05, .05, cestM, cestinoPosate); box("cpL", .005, .1, .1, -.06, .05, 0, cestM, cestinoPosate); box("cpD", .005, .1, .1, .06, .05, 0, cestM, cestinoPosate); box("cpB", .12, .005, .1, 0, .002, 0, cestM, cestinoPosate);
+  // sportello che si apre in giù, con lo scomparto della pastiglia
+  const sportello = nodo("sportelloLS", 1.0, .08, -.3);
+  ombra(box("antaLS", .58, .76, .03, 0, .38, -.015, mat("antaM", "#DADDE0", .7, 90), sportello));
+  box("manLS", .3, .02, .025, 0, .7, -.04, acciaio, sportello);
+  const dispT = new BABYLON.DynamicTexture("dispLS", { width: 256, height: 64 }, sc, true);
+  const disp = BABYLON.MeshBuilder.CreatePlane("displayLS", { width: .16, height: .04 }, sc); disp.parent = sportello; disp.position.set(-.15, .7, -.032);
+  const dm = mat("dispLSM", "#000", 0); dm.emissiveTexture = dispT; dm.diffuseTexture = dispT; disp.material = dm;
+  const scriviLS = (t, col = "#7CF29A") => { const c = dispT.getContext(); c.fillStyle = "#0d1a14"; c.fillRect(0, 0, 256, 64); c.fillStyle = col; c.font = "bold 34px Arial"; c.textAlign = "center"; c.fillText(t, 128, 45); dispT.update(); };
+  scriviLS("--");
+  box("scomparto", .1, .07, .01, .1, .45, .005, mat("scompM", "#C3C8CC", .5), sportello);
+  const coperchio = nodo("coperchioP", .1, .415, .012, sportello); box("coperchioB", .1, .07, .006, 0, .035, 0, mat("copM", "#A9AFB4", .6), coperchio);
+  const pastiglia = box("pastiglia", .04, .015, .03, -.45, TOP + .008, .22, mat("pastM", "#ffffff", .3)); box("pastBlu", .035, .016, .012, 0, 0, 0, mat("pastBM", "#2F80ED", .4), pastiglia).parent = pastiglia; pastiglia.setEnabled(false);
+
+  /* ================= INDICATORE DEL CLIC ================= */
+  const hl = new BABYLON.HighlightLayer("hl", sc); hl.innerGlow = false; hl.blurHorizontalSize = hl.blurVerticalSize = .6;
+  const freccia = cil("freccia", .06, .09, 0, 0, 0, mat("frecciaM", "#FFB020", .3), null, 16, 0); freccia.rotation.x = PI; freccia.material.emissiveColor = C3("#8a5300"); freccia.isPickable = false; freccia.setEnabled(false);
+  let bersaglio = null;
+  sc.onBeforeRenderObservable.add(() => { if (!bersaglio) return; const p = bersaglio.getAbsolutePosition(); freccia.position.set(p.x, p.y + .22 + Math.sin(performance.now() / 200) * .025, p.z); });
+  // aspetta che la persona clicchi l'oggetto (in "Guarda tutto" va avanti da solo)
+  function clicca(o, testo) {
+    if (api.veloce) return Promise.resolve();
+    const my = api.tok;
+    api.fumetto(testo);
+    bersaglio = o.n; freccia.setEnabled(true);
+    const ms = o.n.getChildMeshes(); ms.forEach(m => { try { hl.addMesh(m, C3("#FFB020")); } catch (e) {} });
+    return new Promise((ok, no) => {
+      const fine = (bene) => { sc.onPointerObservable.remove(obs); sc.onBeforeRenderObservable.remove(guardia); ms.forEach(m => { try { hl.removeMesh(m); } catch (e) {} }); bersaglio = null; freccia.setEnabled(false); api.fumetto(""); bene ? ok() : no(api.CANCEL); };
+      const obs = sc.onPointerObservable.add(pi => { if (pi.type !== BABYLON.PointerEventTypes.POINTERPICK || !pi.pickInfo.hit) return; for (let n = pi.pickInfo.pickedMesh; n; n = n.parent) if (n === o.n) { api.suono(880, .06); fine(true); return; } });
+      const t0 = performance.now();
+      const guardia = sc.onBeforeRenderObservable.add(() => { if (api.tok !== my) fine(false); else if (api.auto && performance.now() - t0 > 1400) fine(true); });
+    });
+  }
+
+  /* ================= AZIONI ================= */
+  function vola(n, to, ms = 700, h = .15, rot) { const from = n.position.clone(), r0 = n.rotation.clone(); return api.anim(ms, e => { n.position = BABYLON.Vector3.Lerp(from, to, e); n.position.y += Math.sin(e * PI) * h; if (rot) n.rotation = BABYLON.Vector3.Lerp(r0, rot, e); }); }
+  const giro = (n, c, r, volte, ms, y) => api.anim(ms, (e, t) => { const a = t * volte * 2 * PI; n.position.set(c.x + Math.cos(a) * r, y !== undefined ? y : c.y, c.z + Math.sin(a) * r); n.rotation.y = a; }, e => e);
+  const casa = { spugna: spugna.position.clone(), panno: panno.position.clone(), paglietta: paglietta.position.clone() };
+  const VASCA_S = V3(-.235, TOP - .17, 0), VASCA_D = V3(.235, TOP - .12, .0), ARIA = V3(.45, TOP + .3, -.25);
+  async function gratta(o) {
+    await vola(paglietta, o.n.position.add(V3(0, .06, 0)), 500);
+    await giro(paglietta, o.n.position.add(V3(0, .03, 0)), .05, 5, 2200);
+    if (!api.veloce) for (let i = 0; i < 6; i++) api.suono(300 + Math.random() * 200, .05, "sawtooth", .015);
+    o.sporco.forEach(m => { m.material.alpha *= .35; });
+    await vola(paglietta, casa.paglietta, 500);
+  }
+  async function lava(o) {
+    await vola(o.n, VASCA_S, 700, .2);
+    await vola(spugna, VASCA_S.add(V3(0, .05, 0)), 400);
+    await api.insieme(giro(spugna, VASCA_S, .06, 4, 2000, VASCA_S.y + .04), api.sparisci(o.sporco, 1800), api.compari(o.schiuma, 800));
+    await vola(spugna, casa.spugna, 400);
+  }
+  async function sciacqua(o) {
+    const sotto = o.tipo === "bicchiere" ? V3(.235, TOP + .05, .03) : V3(.235, TOP - .02, .03);
+    await vola(o.n, sotto, 700, .2, V3(o.tipo === "piatto" ? -.9 : 0, 0, 0));
+    api.acqua(BOCCA, true); if (!api.veloce) api.suono(220, 2, "triangle", .01);
+    await api.sparisci(o.schiuma, 1800); api.acqua(BOCCA, false);
+    await api.tw(o.n, "rotation", V3(o.tipo === "piatto" ? -1.3 : PI * .9, 0, 0), 400); await api.tw(o.n, "rotation", V3(0, 0, 0), 400);
+  }
+  async function asciuga(o, dove, rotFinale) {
+    await vola(o.n, ARIA, 700, .1, V3(-.6, 0, 0));
+    await vola(panno, ARIA.add(V3(0, .04, -.05)), 400);
+    await giro(panno, ARIA.add(V3(0, .03, 0)), .07, 3, 1600);
+    api.brilla(ARIA, 30, .08);
+    await vola(panno, casa.panno, 400);
+    await vola(o.n, dove, 800, .2, rotFinale || V3(0, 0, 0));
+  }
+  async function aMano(o, dove, rot) {
+    if (o.incrostata) { await clicca(o, `👆 Clicca <b>${o.nome}</b>: prima si gratta con la paglietta`); await gratta(o); }
+    await clicca(o, `👆 Clicca <b>${o.nome}</b> per lavarlo con la spugna`); await lava(o);
+    await clicca(o, `👆 Clicca per <b>sciacquarlo</b> sotto l'acqua`); await sciacqua(o);
+    await clicca(o, `👆 Clicca per <b>asciugarlo</b> con il panno`); await asciuga(o, dove, rot);
+  }
+  // mette un oggetto dentro un cestello della lavastoviglie (rimane "attaccato" al cestello)
+  async function dentro(o, cest, locale, rot, ms = 650) {
+    const w = V3(LS.position.x, 0, 0).add(cest.position).add(locale);
+    await vola(o.n, w, ms, .25, rot);
+    o.n.parent = cest; o.n.position = locale.clone(); o.n.rotation = rot.clone();
+  }
+  const esci = (c, ms = 600) => api.tw(c, "position.z", -.42, ms), rientra = (c, ms = 600) => api.tw(c, "position.z", 0, ms);
+  azzeraExtra = () => { scriviLS("--"); bersaglio = null; freccia.setEnabled(false); api.fumetto(""); };
+
+  /* ================= PASSI ================= */
+  const PASSI = [
+    { cap: "A mano", cam: VISTE.lavello, t: "Prepara il lavello",
+      x: "Butta gli avanzi nella pattumiera. Poi tappa la vasca di sinistra e riempila di acqua calda con poche gocce di detersivo. La vasca di destra serve per sciacquare.",
+      trucco: "lava in quest'ordine: prima i bicchieri, poi le posate e i piatti, per ultime le pentole. Così l'acqua resta pulita più a lungo.",
+      fai: async () => { api.acqua(V3(-.235, TOP + .3, .05), true); await api.tw(acqua, "position.y", TOP - .07, 2200); api.acqua(V3(0, 0, 0), false);
+        await vola(detersivo, V3(-.235, TOP + .25, .05), 600, .1); await api.tw(detersivo, "rotation.z", 2.2, 400); await api.compari(schiumaV.map(b => { b.position.y = TOP - .065; return b; }), 900); await api.tw(detersivo, "rotation.z", 0, 300); await vola(detersivo, V3(-.55, TOP, .2), 600, .1); } },
+    { cap: "A mano", cam: VISTE.lavello, t: "I bicchieri",
+      x: "Tocca a te: clicca il bicchiere quando vedi la freccia. Si lava con la spugna, si sciacqua sotto l'acqua e si asciuga con il panno.",
+      fai: async () => { for (const [i, o] of MANO.bicchieri.entries()) await aMano(o, V3(1.3 + i * .09, TOP + .02 + .12, .12), V3(PI, 0, 0)); } },
+    { cap: "A mano", cam: VISTE.lavello, t: "I piatti",
+      x: "Ora i piatti, uno alla volta: clicca, lava con la spugna da tutte e due le parti, sciacqua e asciuga. Poi nello scolapiatti.",
+      fai: async () => { for (const [i, o] of [...MANO.piatti].reverse().entries()) await aMano(o, V3(.93 + i * .05, TOP + .14, -.02), V3(0, 0, PI / 2)); } },
+    { cap: "A mano", cam: VISTE.lavello, t: "Le pentole: prima la paglietta",
+      x: "Nelle pentole c'è lo sporco attaccato: prima grattalo con la paglietta, poi lava, sciacqua e asciuga come il resto.",
+      trucco: "se lo sporco è proprio bruciato, lascia la pentola in ammollo con acqua calda per 10 minuti: poi viene via da solo. La paglietta non si usa sulle padelle antiaderenti.",
+      fai: async () => { await aMano(MANO.pentole[0], V3(.55, TOP, -.18)); await aMano(MANO.pentole[1], V3(1.3, TOP, -.25)); } },
+    { cap: "Lavastoviglie", cam: VISTE.cucina, t: "Troppa roba? La lavastoviglie",
+      x: "Dopo un pranzo con tanta gente i piatti sono troppi: meglio la lavastoviglie. Apri lo sportello: dentro ci sono due cestelli, uno in alto e uno in basso.",
+      fai: async () => { [...MANO.bicchieri, ...MANO.piatti, ...MANO.pentole].forEach(o => o.n.setEnabled(false)); tutteTanta.forEach(o => o.n.setEnabled(true)); api.brilla(V3(-1, TOP + .1, 0), 40, .4);
+        await api.tw(sportello, "rotation.x", -PI / 2 + .03, 900); api.suono(300, .1); } },
+    { cap: "Lavastoviglie", cam: VISTE.lavaS, t: "Togli gli avanzi, non serve sciacquare",
+      x: "Butta gli avanzi nella pattumiera con una forchetta o un tovagliolo. Non serve sciacquare i piatti prima: la lavastoviglie ci pensa da sola, e risparmi acqua.",
+      fai: async () => { const p = TANTA.piatti[5]; const from = p.n.position.clone(); await vola(p.n, V3(-1.45, .7, -.55), 700, .2, V3(0, 0, 1.2)); await api.wait(500); await vola(p.n, from, 700, .2, V3(0, 0, 0)); } },
+    { cap: "Lavastoviglie", cam: VISTE.sopra, t: "In alto: bicchieri e tazze",
+      x: "Tira fuori il cestello di sopra. I bicchieri vanno qui, a testa in giù e un po' inclinati, così l'acqua scivola via e non resta dentro.",
+      fai: async () => { await esci(cSopra); for (const [i, o] of TANTA.bicchieri.entries()) await dentro(o, cSopra, V3(-.18 + i * .12, .14, -.05 - (i % 2) * .1), V3(PI, 0, .18)); await rientra(cSopra); } },
+    { cap: "Lavastoviglie", cam: VISTE.sotto, t: "In basso: i piatti, in fila",
+      x: "Tira fuori il cestello di sotto. I piatti vanno in piedi tra i dentini, in fila, con la parte sporca rivolta verso il centro.",
+      fai: async () => { await esci(cSotto); for (const [i, o] of TANTA.piatti.entries()) await dentro(o, cSotto, V3(-.22 + i * .065, .14, -.1), V3(0, 0, PI / 2 + (i < 3 ? -.12 : .12)), 500); } },
+    { cap: "Lavastoviglie", cam: VISTE.sotto, t: "Le posate nel cestino",
+      x: "Le posate vanno nel cestino, separate. Forchette e cucchiai con il manico in giù; i coltelli con la punta in giù, così non ti tagli quando le togli.",
+      fai: async () => { for (const [i, o] of TANTA.posate.entries()) { const col = o.tipo === "coltello"; await dentro(o, cSotto, V3(.19 + ((i % 3) - 1) * .03, .1, -.17 + (i < 3 ? -.02 : .02)), V3(col ? PI / 2 : -PI / 2, 0, 0), 380); } } },
+    { cap: "Lavastoviglie", cam: VISTE.sotto, t: "Le pentole: paglietta e dove c'è posto",
+      x: "Le pentole prima si grattano con la paglietta. Poi vanno nel cestello di sotto, dove c'è posto, a testa in giù. Controlla che niente blocchi le pale che girano.",
+      fai: async () => { const o = TANTA.pentole[0]; await gratta(o); await dentro(o, cSotto, V3(-.1, .16, .12), V3(PI, 0, 0), 800); await rientra(cSotto); } },
+    { cap: "Lavastoviglie", cam: VISTE.lav, t: "La pastiglia e si parte",
+      x: "Metti la pastiglia di detersivo nel suo scomparto sullo sportello e chiudi il coperchietto. Chiudi la lavastoviglie, scegli il programma Eco e premi avvio.",
+      fai: async () => { pastiglia.setEnabled(true); const sp = V3(1.1, .085 + .03, -.3 - .45); await vola(pastiglia, sp, 900, .4, V3(PI / 2, 0, 0)); await api.tw(coperchio, "rotation.x", -PI / 2 + .1, 1); await api.tw(coperchio, "rotation.x", 0, 400); pastiglia.setEnabled(false); api.suono(500, .06);
+        await api.tw(sportello, "rotation.x", 0, 900); api.suono(260, .1); scriviLS("ECO 50°"); await api.wait(700); api.suono(988, .12); scriviLS("3:10  AVVIO", "#FFD166"); } },
+    { cap: "Fine", cam: VISTE.cucina, t: "Piatti puliti!",
+      x: "Fatto! Quando la lavastoviglie finisce, apri un po' lo sportello e lascia uscire il vapore: così tutto asciuga meglio. Svuota prima il cestello di sotto, così le gocce di sopra non bagnano i piatti.",
+      fai: async () => { api.brilla(V3(1.0, .6, -.3), 80, .3); await api.wait(400); api.brilla(V3(1.05, TOP + .1, 0), 60, .3); } }
+  ];
+  api.unisci([...oggetti.map(o => o.n), spugna, paglietta, panno, detersivo, LS, cSotto, cSopra, sportello, pastiglia, acqua, ...schiumaV, freccia]);
+  return PASSI;
+}
+
+g.avvia({
+  titolo: "Lavare i Piatti", sopratitolo: "A mano o in lavastoviglie",
+  camera: VISTE.cucina, zoomMin: .5, zoomMax: 7, cielo: "#e6ecef",
+  scenaLabel: "Cucina in 3D con lavello doppio, scolapiatti e lavastoviglie",
+  caricamento: "Preparo la cucina…",
+  link: [["Pulizie di casa", "../pulizie/index.html"], ["Cucina · PuntoRealizzo", "../cucina/index.html"]],
+  costruisci, azzera: () => azzeraExtra()
+});
+})();
+</script>
+</body>
+</html>
